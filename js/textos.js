@@ -1,5 +1,5 @@
 // TODOS os textos do app. Fonte: docs/textos-v1.md (aprovado) e Livro seção 13.
-// Placeholders: {N} {H} {X} {MP} {TÍTULO}
+// Placeholders: {N} {H} {LISTA} {MP} {TÍTULO}
 
 export function preencher(texto, valores = {}) {
   return texto.replace(/\{([^}]+)\}/g, (m, chave) => (chave in valores ? String(valores[chave]) : m));
@@ -73,7 +73,7 @@ export const mensagens = {
   raidConcluido: "[RAID CONCLUÍDO: +5 XP]",
   raidConcluidoSemXP: "[RAID CONCLUÍDO. O LIMITE DE XP DE RAIDS DE HOJE FOI ATINGIDO.]",
   levelUp: "[LEVEL UP! NÍVEL {N} ALCANÇADO. +3 PONTOS DE FOCO]",
-  alerta21h: "[ALERTA: O DIA TERMINA EM {H} HORAS. MISSÕES PENDENTES: {X}]",
+  alerta21h: "[ALERTA: O DIA TERMINA EM {H} HORAS. PENDENTES: {LISTA}]",
   penalidade: "[PENALIDADE: −10 HP. MISSÃO DE PUNIÇÃO LIBERADA.]",
   punicaoCumprida: "[PUNIÇÃO CUMPRIDA. O SISTEMA RECONHECE SEU ESFORÇO.]",
   hpZerou: "[HP CRÍTICO. VOCÊ ENTROU NA ZONA DE PENALIDADE. 3 DIAS PARA SAIR.]",
@@ -127,6 +127,12 @@ export const categoriasEntrada = [
   { id: "beneficios", emoji: "🏛️", nome: "Benefícios", exemplos: "Bolsa Família, Pé-de-Meia etc." },
   { id: "outros", emoji: "🎁", nome: "Outros", exemplos: "" },
 ];
+
+// "[ALERTA: O DIA TERMINA EM 3 HORAS. PENDENTES: ÁGUA, MISSÃO PRINCIPAL]"
+export function msgAlerta(horas, nomes) {
+  const texto = preencher(mensagens.alerta21h, { H: horas, LISTA: nomes.join(", ") });
+  return horas === 1 ? texto.replace("1 HORAS", "1 HORA") : texto;
+}
 
 // "[PENALIDADE: −20 HP · −10 CRISTAIS. MISSÃO DE PUNIÇÃO LIBERADA.]" com o total real do dia.
 export function msgPenalidade(hp, cristais) {

@@ -51,7 +51,10 @@
 
 ### Sub-passos da etapa em andamento
 
-_(O Claude Code preenche aqui os sub-passos da etapa atual, marcando ✅ a cada commit. Exemplo: `✅ 1.1.a manifest e ícones`.)_
+- ✅ 1.8.a alerta das 21h com nomes; "falhou hoje" não é pendente
+- ⬜ 1.8.b lançamentos com data passada
+- ⬜ 1.8.c descanso só em dia que não é de treino
+- ⬜ 1.8.d dados fictícios completos
 
 ## v2 a v6 (em esboço)
 

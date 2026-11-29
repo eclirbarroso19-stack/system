@@ -11,7 +11,8 @@ import {
 import { MISSOES_V1, MISSOES_ZONA, nivelDe, missoesPendentes, resumoRaids } from "../nucleo/regras.js";
 import { diaDoJogo, horasAteVirada, noiteDoDia, agora } from "../nucleo/dia.js";
 import { formatarData, nomeDiaSemana } from "../nucleo/formato.js";
-import { mensagens, preencher, msgMissaoConcluida, msgPenalidade } from "../textos.js";
+import { statusMissaoOuro } from "../nucleo/ouro.js";
+import { mensagens, preencher, msgMissaoConcluida, msgPenalidade, msgAlerta } from "../textos.js";
 
 const ICONES = { treino: "⚔️", agua: "💧", principal: "🎯", ouro: "💰", sono: "🌙", caminhada10: "🚶" };
 
@@ -67,11 +68,13 @@ export async function montar(elemento) {
     dia = await lerDia();
     cacador = await lerCacador(); // lê de novo: o Raid ou o Ouro acima podem ter pago XP
     const mp = await lerMP();
-    const temGasto = (await listarPorDia("ouro", dia.dia)).some((l) => l.tipo === "saida");
+    const lancamentos = await listarPorDia("ouro", dia.dia);
+    const temGasto = lancamentos.some((l) => l.tipo === "saida");
+    const ouroImpulso = statusMissaoOuro(lancamentos, dia.semGastos).motivo === "impulso";
 
     const { nivel, xpNoNivel, xpParaProximo } = nivelDe(cacador.xpTotal);
     const hoje = diaDoJogo();
-    const pend = missoesPendentes(dia, { zona }).length;
+    const pendentes = missoesPendentes(dia, { zona, ouroImpulso });
 
     const partes = [];
 
@@ -83,8 +86,8 @@ export async function montar(elemento) {
       ]));
     }
     if (ultimaMsg) for (const t of ultimaMsg) partes.push(mensagemSistema(t));
-    if (noiteDoDia(agora()) && pend > 0) {
-      partes.push(mensagemSistema(preencher(mensagens.alerta21h, { H: horasAteVirada(), X: pend })));
+    if (noiteDoDia(agora()) && pendentes.length > 0) {
+      partes.push(mensagemSistema(msgAlerta(horasAteVirada(), pendentes.map((m) => m.curto))));
     }
 
     // Topo

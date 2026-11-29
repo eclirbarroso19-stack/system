@@ -95,7 +95,7 @@
 | Cumprir uma missão | `[MISSÃO CONCLUÍDA: +10 XP · +1 CRISTAL]` |
 | Cumprir todas | `[MISSÃO DIÁRIA CONCLUÍDA. RECOMPENSA: +30 XP · +5 CRISTAIS]` |
 | Subir de nível | `[LEVEL UP! NÍVEL {N} ALCANÇADO. +3 PONTOS DE FOCO]` |
-| Abrir após 21h com missões pendentes | `[ALERTA: O DIA TERMINA EM {H} HORAS. MISSÕES PENDENTES: {X}]` |
+| Abrir após 21h com missões pendentes | `[ALERTA: O DIA TERMINA EM {H} HORAS. PENDENTES: {LISTA}]` |
 | Penalidade | `[PENALIDADE: −10 HP. MISSÃO DE PUNIÇÃO LIBERADA.]` |
 | Cumprir a punição | `[PUNIÇÃO CUMPRIDA. O SISTEMA RECONHECE SEU ESFORÇO.]` |
 | HP zerou | `[HP CRÍTICO. VOCÊ ENTROU NA ZONA DE PENALIDADE. 3 DIAS PARA SAIR.]` |

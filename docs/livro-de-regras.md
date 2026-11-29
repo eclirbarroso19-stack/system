@@ -133,6 +133,17 @@ O nível 100 leva cerca de **1,5 a 2 anos** de uso consistente (~153 mil XP). Co
 
 O rank do Corpo é a média de FORÇA, AGILIDADE e VITALIDADE.
 
+**Prazos realistas (aprovado em 23/11/2026).** Diagnóstico nunca dá S (seção 12). Nas áreas:
+
+| Rank | O que significa | Tempo típico partindo do zero |
+|---|---|---|
+| A | área organizada e estável | 1 a 2 anos |
+| **S** | excelência **sustentada**: nota 90+ em **4 reavaliações seguidas** (1 ano no topo) **+ um marco concreto** da área | 3 a 5 anos |
+| **S Nacional** | o propósito alcançado (ex.: liberdade financeira) | 10 anos ou mais |
+
+- Marco de Finanças: reserva de emergência completa e investindo todo mês. Os marcos das outras 6 áreas serão definidos com o Eclir na v2, área por área.
+- Base: hábito leva em média 66 dias para ficar automático (Lally, 2009); organizar as finanças leva de 6 a 18 meses e a reserva mais 1 a 3 anos; liberdade financeira pela regra dos 4% leva de 17 a 50 anos, conforme a taxa de poupança.
+
 ### 4.2 Rank do Caçador
 
 Chegar no nível mínimo **libera o Exame de Promoção**.
@@ -176,6 +187,9 @@ A intensidade se ajusta ao rank. No Rank E: 10 flexões, 15 agachamentos e 15 mi
 - **Falhou 3 ou mais das 5 missões:** HP −10 e, no dia seguinte, uma **Missão de Punição** (ex.: 20 min de caminhada extra).
 - **Não fez a Missão de Punição:** HP −10 e Cristais −10.
 - **Cumpriu 50% ou mais:** HP +5. **Descanso planejado:** HP +10.
+- **Descanso planejado só vale em dia que NÃO é de treino** (aprovado em 29/11/2026, após 5 dias de uso real: 3 descansos e 2 treinos em 6 dias). Em dia de treino, a missão 1 só se cumpre treinando ou com a caminhada leve da Checagem de Segurança.
+- **Missão respondida com "NÃO" (sono) ou desmarcada por impulso (Ouro) conta como "falhou hoje", não como pendente.** O alerta das 21h diz o nome das missões pendentes.
+- **Lançamentos do Ouro com data passada** (até 60 dias atrás) entram no mês certo, mas não dão XP nem Cristais e não mexem na missão do dia.
 - **HP chegou a 0: Zona de Penalidade por 3 dias.**
   - Só aparecem missões mínimas e o XP vale metade.
   - Os Portais Ocultos ficam congelados.
@@ -405,7 +419,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 ## 12. Diagnóstico (Teste do Despertar)
 
 - **Despertar Rápido:** 1 pergunta por área, para começar no 1º minuto (v1).
-- **Teto do diagnóstico (23/11/2026):** questionário mede a opinião da pessoa sobre si, não o resultado. Por isso o Despertar Rápido dá no máximo **Rank B** por área e o teste completo no máximo **Rank A**. O **Rank S** de uma área nunca vem de diagnóstico: só é conquistado com o tempo (critério exato em definição; proposta: nota 90+ em 4 reavaliações seguidas + um marco concreto da área).
+- **Teto do diagnóstico (23/11/2026):** questionário mede a opinião da pessoa sobre si, não o resultado. Por isso o Despertar Rápido dá no máximo **Rank B** por área e o teste completo no máximo **Rank A**. O **Rank S** de uma área nunca vem de diagnóstico: só é conquistado com o tempo (ver seção 4.1, "Prazos realistas").
 - **Teste completo:** 7 portais de ~2 min, 1 pergunta por tela, toque único, perguntas em forma de cena. O rank de cada área é revelado com animação. Dá para pausar.
 - **Bases:**
   - Finanças: I-SFB + Espelho do Dinheiro (Klontz)

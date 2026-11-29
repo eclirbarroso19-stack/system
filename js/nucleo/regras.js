@@ -191,17 +191,17 @@ export function areasMaisFracas(ranksArea) {
 
 // ---- Missões diárias, avaliação do dia e Zona de Penalidade (Livro 5) ----
 export const MISSOES_V1 = [
-  { id: "treino", titulo: "Treino ou Recuperação", descricao: "10 flexões, 15 agachamentos e 15 min de caminhada" },
-  { id: "agua", titulo: "Beber 2 L de água", descricao: "Ao longo do dia, até completar 2 litros" },
-  { id: "principal", titulo: "Missão Principal", descricao: "A coisa mais importante de hoje" },
-  { id: "ouro", titulo: "Registro do Ouro sem impulso", descricao: "Registre seus gastos na aba OURO, sem nenhum por impulso" },
-  { id: "sono", titulo: "Dormir antes das 23h", descricao: "Você dormiu antes das 23h na noite passada?" },
+  { id: "treino", curto: "TREINO", titulo: "Treino ou Recuperação", descricao: "10 flexões, 15 agachamentos e 15 min de caminhada" },
+  { id: "agua", curto: "ÁGUA", titulo: "Beber 2 L de água", descricao: "Ao longo do dia, até completar 2 litros" },
+  { id: "principal", curto: "MISSÃO PRINCIPAL", titulo: "Missão Principal", descricao: "A coisa mais importante de hoje" },
+  { id: "ouro", curto: "REGISTRO DO OURO", titulo: "Registro do Ouro sem impulso", descricao: "Registre seus gastos na aba OURO, sem nenhum por impulso" },
+  { id: "sono", curto: "SONO", titulo: "Dormir antes das 23h", descricao: "Você dormiu antes das 23h na noite passada?" },
 ];
 
 export const MISSOES_ZONA = [
-  { id: "agua", titulo: "Beber 2 L de água", descricao: "Ao longo do dia, até completar 2 litros" },
-  { id: "sono", titulo: "Dormir antes das 23h", descricao: "Você dormiu antes das 23h na noite passada?" },
-  { id: "caminhada10", titulo: "Caminhada de 10 min", descricao: "Só 10 minutos. O mínimo para sair da Zona" },
+  { id: "agua", curto: "ÁGUA", titulo: "Beber 2 L de água", descricao: "Ao longo do dia, até completar 2 litros" },
+  { id: "sono", curto: "SONO", titulo: "Dormir antes das 23h", descricao: "Você dormiu antes das 23h na noite passada?" },
+  { id: "caminhada10", curto: "CAMINHADA", titulo: "Caminhada de 10 min", descricao: "Só 10 minutos. O mínimo para sair da Zona" },
 ];
 
 export const DIAS_PARA_SAIR_DA_ZONA = 3;
@@ -295,10 +295,18 @@ export function diasParaAvaliar(ultimoDiaAvaliado, hoje) {
   return lista.slice(-MAX_DIAS_AVALIAR);
 }
 
-// Missões ainda pendentes no dia (considera a Zona).
-export function missoesPendentes(registroDia, { zona = false } = {}) {
+// Missão que já "falhou hoje": sono respondido com NÃO, ou Ouro desmarcado por impulso.
+export function falhouHoje(registroDia, id, { ouroImpulso = false } = {}) {
+  if (registroDia?.missoes?.[id]) return false;
+  if (id === "sono") return registroDia?.sonoRespondido === "nao";
+  if (id === "ouro") return ouroImpulso;
+  return false;
+}
+
+// Missões ainda pendentes no dia (considera a Zona). O que já falhou não é pendente.
+export function missoesPendentes(registroDia, { zona = false, ouroImpulso = false } = {}) {
   const lista = zona ? MISSOES_ZONA : MISSOES_V1;
-  return lista.filter((x) => !registroDia?.missoes?.[x.id]);
+  return lista.filter((x) => !registroDia?.missoes?.[x.id] && !falhouHoje(registroDia, x.id, { ouroImpulso }));
 }
 
 // Recompensa de cada missão ao concluir (Livro 3.1).

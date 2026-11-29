@@ -3,6 +3,7 @@ import { testesRaid } from "./testes-raid.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
 import { testesOuro } from "./testes-ouro.js";
+import { testesAjustes } from "./testes-ajustes.js";
 import { avaliarDia, avaliarPunicao, aplicarHPeZona, processarDiaEncerrado, diasParaAvaliar, missoesPendentes, recompensaDaMissao, MISSOES_V1 } from "../js/nucleo/regras.js";
 import { somarDias, noiteDoDia } from "../js/nucleo/dia.js";
 import { nivelDe, rankDaNota, notaDaOpcao, aplicarXP, xpParaProximo, criarCacadorInicial, criarDiaVazio, corDoRank, areasMaisFracas, calcularGanho, LIMITE_XP_DIA } from "../js/nucleo/regras.js";
@@ -27,7 +28,7 @@ export const testes = [
   { nome: "23:30 conta como o mesmo dia", rodar() { igual(diaDoJogo(new Date(2026, 10, 24, 23, 30)), "2026-11-24"); } },
   { nome: "21:00 -> faltam 7 horas para a virada", rodar() { igual(horasAteVirada(new Date(2026, 10, 24, 21, 0)), 7); } },
   { nome: "preencher() troca os placeholders", rodar() {
-    igual(preencher(mensagens.alerta21h, { H: 7, X: 3 }), "[ALERTA: O DIA TERMINA EM 7 HORAS. MISSÕES PENDENTES: 3]");
+    igual(preencher(mensagens.alerta21h, { H: 7, LISTA: "ÁGUA" }), "[ALERTA: O DIA TERMINA EM 7 HORAS. PENDENTES: ÁGUA]");
   } },
   { nome: "textos: 7 perguntas com 5 opções e 11 categorias de saída", rodar() {
     igual(perguntasDespertar.length, 7);
@@ -317,3 +318,4 @@ testes.push(...testesDeslocamento);
 testes.push(...testesOuro);
 testes.push(...testesTeto);
 testes.push(...testesTreino);
+testes.push(...testesAjustes);
