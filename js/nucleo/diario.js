@@ -7,7 +7,7 @@ import {
   MISSOES_V1, MISSOES_ZONA, RECOMPENSAS, RAID_XP, raidTerminou, registrarRaidConcluido, resumoRaids,
 } from "./regras.js";
 import { faltouTreinoPlanejado } from "./treino.js";
-import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao } from "./ouro.js";
+import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
 
 let _rodando = null;
 
@@ -243,11 +243,21 @@ export async function marcarSemGastos() {
   return sincronizarOuro();
 }
 
-// Registra um lançamento no dia do jogo atual. Devolve { lancamento, sync }.
-export async function registrarLancamento(dados) {
-  const lancamento = criarLancamento(dados, diaDoJogo(), agora().getTime());
+// Lançamento de outro dia não dá XP nem Cristais e não mexe na missão 4.
+async function sincronizarSeForDeHoje(lancamento) {
+  if (mexeNoDia(lancamento, diaDoJogo())) return sincronizarOuro();
+  return { concluida: null, pagouRegistro: false, subiuPara: [], impulso: false };
+}
+
+// Registra um lançamento. data = "AAAA-MM-DD" (padrão: o dia do jogo atual).
+// "dia" é a data escolhida; "quando" é a hora real do registro. Devolve { lancamento, sync }.
+export async function registrarLancamento(dados, data = null) {
+  const hoje = diaDoJogo();
+  const dia = data || hoje;
+  if (!dataDoLancamentoValida(dia, hoje)) throw new Error("Data fora do limite.");
+  const lancamento = criarLancamento(dados, dia, agora().getTime());
   lancamento.id = await adicionar("ouro", lancamento);
-  return { lancamento, sync: await sincronizarOuro() };
+  return { lancamento, sync: await sincronizarSeForDeHoje(lancamento) };
 }
 
 export async function editarLancamento(id, mudancas) {
@@ -255,12 +265,13 @@ export async function editarLancamento(id, mudancas) {
   if (!atual) return null;
   const novo = aplicarEdicao({ ...atual, id }, mudancas);
   await salvar("ouro", novo);
-  return { lancamento: novo, sync: await sincronizarOuro() };
+  return { lancamento: novo, sync: await sincronizarSeForDeHoje(novo) };
 }
 
 export async function apagarLancamento(id) {
+  const atual = await obter("ouro", id);
   await apagar("ouro", id);
-  return sincronizarOuro();
+  return sincronizarSeForDeHoje(atual);
 }
 
 export async function registrarSono(dormiuCedo) {

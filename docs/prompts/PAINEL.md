@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 1.8.a alerta das 21h com nomes; "falhou hoje" não é pendente
-- ⬜ 1.8.b lançamentos com data passada
+- ✅ 1.8.b lançamentos com data passada
 - ⬜ 1.8.c descanso só em dia que não é de treino
 - ⬜ 1.8.d dados fictícios completos
 

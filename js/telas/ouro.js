@@ -5,9 +5,10 @@ import { lerDia } from "../nucleo/cacador.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
+  limitesDaData, dataDoLancamentoValida,
 } from "../nucleo/ouro.js";
 import { diaDoJogo } from "../nucleo/dia.js";
-import { formatarReais, lerReais } from "../nucleo/formato.js";
+import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
 import { mensagens, avisos, preencher } from "../textos.js";
 
 // Janela de tela cheia (fluxo rápido). Devolve { fechar, corpo }.
@@ -92,18 +93,31 @@ export async function montar(elemento) {
     const ehSaida = tipo === "saida";
     const j = telaCheia(ehSaida ? "NOVO GASTO" : "NOVA ENTRADA");
     let valorCentavos = 0;
+    let dataEscolhida = null; // null = hoje
 
     function passoValor() {
+      const hojeAgora = diaDoJogo();
+      const { min, max } = limitesDaData(hojeAgora);
+      const data = el("input", { class: "campo campo-data", type: "date", min, max, value: hojeAgora, "aria-label": "Data" });
       const campo = el("input", { class: "campo campo-valor", inputmode: "decimal", placeholder: "0,00", "aria-label": "Valor em reais" });
       const erro = el("p", { class: "aviso", texto: "" });
       const ok = () => {
         const v = lerReais(campo.value);
         if (!v || v <= 0) { erro.textContent = "Digite um valor maior que zero."; return; }
+        if (!dataDoLancamentoValida(data.value, hojeAgora)) {
+          erro.textContent = `Escolha uma data de ${formatarData(min)} até ${formatarData(max)}.`;
+          return;
+        }
         valorCentavos = v;
+        dataEscolhida = data.value === hojeAgora ? null : data.value;
         passoCategoria();
       };
       campo.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); });
-      j.corpo.replaceChildren(el("label", { class: "rotulo", texto: "Quanto foi? (R$)" }), campo, erro, botao("OK", "primario", ok));
+      j.corpo.replaceChildren(
+        el("label", { class: "rotulo", texto: "Quanto foi? (R$)" }), campo,
+        el("label", { class: "rotulo", texto: "Data" }), data,
+        erro, botao("OK", "primario", ok),
+      );
       setTimeout(() => campo.focus(), 50);
     }
 
@@ -146,11 +160,13 @@ export async function montar(elemento) {
     }
 
     async function salvar(extra) {
-      const r = await registrarLancamento({ tipo, valorCentavos, ...extra });
+      const r = await registrarLancamento({ tipo, valorCentavos, ...extra }, dataEscolhida);
       j.fechar();
       mostrarResultado(r, r.lancamento);
+      mes = mesDoDia(r.lancamento.dia); // mostra o mês em que o lançamento entrou
       await desenhar();
-      toast("Lançamento salvo.", { duracao: 6000, acao: { rotulo: "ADICIONAR NOTA", aoClicar: () => abrirEdicao(r.lancamento) } });
+      const aviso = dataEscolhida ? `Lançamento salvo em ${formatarData(r.lancamento.dia)}.` : "Lançamento salvo.";
+      toast(aviso, { duracao: 6000, acao: { rotulo: "ADICIONAR NOTA", aoClicar: () => abrirEdicao(r.lancamento) } });
     }
 
     passoValor();
@@ -186,14 +202,17 @@ export async function montar(elemento) {
       botao("+ ENTRADA", "entrada", () => novoLancamento("entrada")),
     ]));
 
-    // Lista do dia
-    const lista = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "HOJE" })]);
-    if (!doDia.length) lista.append(el("p", { class: "desc", texto: dia.semGastos ? "Hoje: nenhum gasto registrado." : "Nenhum lançamento hoje." }));
-    for (const l of doDia) {
+    // Lançamentos do mês escolhido, do mais novo para o mais antigo
+    const lista = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "LANÇAMENTOS" })]);
+    if (mes === mesAtual && !doDia.length) lista.append(el("p", { class: "desc", texto: dia.semGastos ? "Hoje: nenhum gasto registrado." : "Nenhum lançamento hoje." }));
+    else if (!doMes.length) lista.append(el("p", { class: "desc", texto: "Nenhum lançamento neste mês." }));
+    const ordenados = [...doMes].sort((a, b) => b.dia.localeCompare(a.dia) || b.quando - a.quando);
+    for (const l of ordenados) {
       const c = categoriaPorId(l.tipo, l.categoria);
       const tags = [];
       if (l.impulso) tags.push(el("span", { class: "tag perigo", texto: "IMPULSO" }));
       if (l.tipo === "saida" && l.essencial === false) tags.push(el("span", { class: "tag", texto: "NÃO ESSENCIAL" }));
+      if (l.dia !== hoje) tags.push(el("span", { class: "l-data", texto: formatarData(l.dia) }));
       const linha = el("button", { class: "lancamento", type: "button" }, [
         el("span", { class: "emoji", texto: c?.emoji || "•" }),
         el("span", { class: "l-nome" }, [el("span", { texto: c?.nome || l.categoria }), ...tags]),

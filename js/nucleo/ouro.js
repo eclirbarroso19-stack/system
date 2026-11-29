@@ -1,5 +1,23 @@
 // Regras do Registro do Ouro (Livro 7.1). Lógica pura, sem DOM e sem banco. Dinheiro em centavos.
 import { categoriasSaida, categoriasEntrada } from "../textos.js";
+import { somarDias } from "./dia.js";
+
+// Livro 5.2: um lançamento pode ter data passada, até 60 dias atrás e nunca no futuro.
+export const DIAS_ATRAS_MAX = 60;
+
+export function limitesDaData(hoje) {
+  return { min: somarDias(hoje, -DIAS_ATRAS_MAX), max: hoje };
+}
+
+export function dataDoLancamentoValida(data, hoje) {
+  const { min, max } = limitesDaData(hoje);
+  return /^\d{4}-\d{2}-\d{2}$/.test(data || "") && somarDias(data, 0) === data && data >= min && data <= max;
+}
+
+// Só o lançamento do próprio dia dá XP/Cristais e mexe na missão 4.
+export function mexeNoDia(lancamento, hoje) {
+  return lancamento?.dia === hoje;
+}
 
 // essencialPadrao: true, false, ou null quando o jogador precisa escolher ("Outros").
 export const CATEGORIAS_SAIDA = categoriasSaida.map((c) => ({

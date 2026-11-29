@@ -1,6 +1,7 @@
 // Testes dos ajustes da etapa 1.8 (v1.1.0). Importado por tests/testes.js.
 import { criarDiaVazio, missoesPendentes } from "../js/nucleo/regras.js";
 import { msgAlerta } from "../js/textos.js";
+import { dataDoLancamentoValida, limitesDaData, mexeNoDia, criarLancamento, resumoPeriodo, statusMissaoOuro } from "../js/nucleo/ouro.js";
 
 function igual(real, esperado) {
   if (real !== esperado) throw new Error(`esperado ${esperado}, veio ${real}`);
@@ -20,5 +21,27 @@ export const testesAjustes = [
   { nome: "Alerta: mostra os nomes das missões pendentes", rodar() {
     igual(msgAlerta(3, ["ÁGUA", "MISSÃO PRINCIPAL"]), "[ALERTA: O DIA TERMINA EM 3 HORAS. PENDENTES: ÁGUA, MISSÃO PRINCIPAL]");
     igual(msgAlerta(1, ["SONO"]), "[ALERTA: O DIA TERMINA EM 1 HORA. PENDENTES: SONO]");
+  } },
+  { nome: "Data do lançamento: de 60 dias atrás até hoje, nunca no futuro", rodar() {
+    const hoje = "2026-11-29";
+    igual(limitesDaData(hoje).min, "2026-09-30");
+    igual(dataDoLancamentoValida(hoje, hoje), true);
+    igual(dataDoLancamentoValida("2026-09-30", hoje), true);
+    igual(dataDoLancamentoValida("2026-09-29", hoje), false); // 61 dias
+    igual(dataDoLancamentoValida("2026-11-30", hoje), false); // futuro
+    igual(dataDoLancamentoValida("2026-11-31", "2026-12-05"), false); // data que não existe
+    igual(dataDoLancamentoValida("", hoje), false);
+  } },
+  { nome: "Data passada: entra no mês certo, guarda a hora real e não mexe no dia de hoje", rodar() {
+    const hoje = "2026-11-29";
+    const quando = new Date(2026, 10, 29, 15, 0).getTime();
+    const l = criarLancamento({ tipo: "saida", valorCentavos: 1500, categoria: "lazer", impulso: true }, "2026-10-15", quando);
+    igual(l.dia, "2026-10-15");
+    igual(l.quando, quando);
+    igual(mexeNoDia(l, hoje), false);
+    igual(mexeNoDia({ ...l, dia: hoje }, hoje), true);
+    igual(resumoPeriodo([l]).saiu, 1500);
+    // a missão 4 de hoje só olha os lançamentos de hoje
+    igual(statusMissaoOuro([l].filter((x) => x.dia === hoje), true).cumprida, true);
   } },
 ];
