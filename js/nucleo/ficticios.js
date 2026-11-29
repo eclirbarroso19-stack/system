@@ -1,23 +1,92 @@
 // Dados FICTÍCIOS para o modo de teste (?teste=1). Nunca roda no app real.
-import { obter, salvar, emModoTeste } from "./db.js";
+import { obter, salvar, adicionar, listarPorDia, emModoTeste } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
+import { criarLancamento } from "./ouro.js";
+import { podeDescansar } from "./treino.js";
 
-// Cria 30 dias anteriores a hoje com missões aleatórias (não mexe no caçador).
-// Devolve quantos dias foram criados.
+const GASTOS = ["mercado", "transporte", "contas", "comida-fora", "lazer", "compras", "saude"];
+const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte"];
+const EMOCOES = ["Alegria", "Confiança", "Medo", "Surpresa", "Tristeza", "Raiva", "Expectativa"];
+
+// Hora local de um dia "AAAA-MM-DD", em milissegundos.
+function horaDoDia(dia, hora) {
+  const [a, m, d] = dia.split("-").map(Number);
+  return new Date(a, m - 1, d, hora).getTime();
+}
+
+// Monta os registros de um dia passado, coerentes com as missões dele. Puro.
+// indice = quantos dias atrás (1 a 30). Devolve { ouro, treinos, checkins }.
+export function registrosFicticios(reg, { indice, diasTreino = [], aleatorio = Math.random }) {
+  const sortear = (lista) => lista[Math.floor(aleatorio() * lista.length)];
+  const entre = (min, max) => min + Math.floor(aleatorio() * (max - min + 1));
+  const dia = reg.dia;
+
+  // Gastos: missão 4 cumprida = sem impulso; não cumprida = há um gasto por impulso.
+  const ouro = [];
+  const gasto = (categoria, impulso, hora) => ouro.push(criarLancamento(
+    { tipo: "saida", valorCentavos: entre(500, 8000), categoria, impulso, nota: "fictício" }, dia, horaDoDia(dia, hora),
+  ));
+  gasto(sortear(GASTOS), false, 12);
+  if (!reg.missoes.ouro) gasto("lazer", true, 20);
+  const entrada = (categoria, valorCentavos) => ouro.push(criarLancamento(
+    { tipo: "entrada", valorCentavos, categoria, nota: "fictício" }, dia, horaDoDia(dia, 9),
+  ));
+  if (indice === 25) entrada("salario", 150000);
+  if (indice % 7 === 3) entrada("renda-extra", entre(3000, 20000));
+
+  // Treinos e descansos: o descanso só existe em dia que não é de treino.
+  const treinos = [];
+  if (reg.missoes.treino) {
+    const descanso = podeDescansar(diasTreino, dia) && indice % 3 !== 0;
+    treinos.push({
+      dia, quando: horaDoDia(dia, 17), recuperacao: descanso, exercicios: [], nota: "fictício",
+      modalidade: descanso ? "Descanso" : sortear(MODALIDADES),
+      minutos: descanso ? 0 : entre(4, 12) * 5,
+      esforco: descanso ? 0 : entre(3, 8),
+    });
+  }
+
+  // Check-ins de humor: sempre o da noite; às vezes o da manhã.
+  const humor = entre(1, 5);
+  const checkins = [{
+    dia, quando: horaDoDia(dia, 21), periodo: "noite", humor, emocao: sortear(EMOCOES), intensidade: entre(1, 10),
+    coisasBoas: ["Coisa boa fictícia"], motivo: "",
+  }];
+  if (aleatorio() < 0.6) {
+    checkins.push({
+      dia, quando: horaDoDia(dia, 7), periodo: "manha", humor: entre(1, 5), emocao: null, intensidade: null,
+      coisasBoas: [], motivo: "",
+    });
+  }
+  return { ouro, treinos, checkins };
+}
+
+// Preenche os 30 dias anteriores a hoje (não mexe no caçador). Só acrescenta o que falta:
+// tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins } com o que foi criado.
 export async function gerarDadosFicticios() {
   if (!emModoTeste()) throw new Error("Só no modo de teste.");
   const hoje = diaDoJogo();
-  let criados = 0;
+  const diasTreino = (await obter("cacador", "eu"))?.diasTreino || [];
+  const criados = { dias: 0, ouro: 0, treinos: 0, checkins: 0 };
   for (let i = 1; i <= 30; i++) {
     const d = somarDias(hoje, -i);
-    if (await obter("dias", d)) continue;
-    const reg = criarDiaVazio(d);
-    for (const m of MISSOES_V1) reg.missoes[m.id] = Math.random() < 0.6;
-    reg.avaliado = true;
-    reg.resultado = { ...avaliarDia(reg), zona: false };
-    await salvar("dias", reg);
-    criados++;
+    let reg = await obter("dias", d);
+    if (!reg) {
+      reg = criarDiaVazio(d);
+      for (const m of MISSOES_V1) reg.missoes[m.id] = Math.random() < 0.6;
+      reg.avaliado = true;
+      reg.resultado = { ...avaliarDia(reg), zona: false };
+      await salvar("dias", reg);
+      criados.dias++;
+    }
+    const novos = registrosFicticios(reg, { indice: i, diasTreino });
+    for (const store of ["ouro", "treinos", "checkins"]) {
+      if ((await listarPorDia(store, d)).length) continue;
+      for (const registro of novos[store]) await adicionar(store, registro);
+      criados[store] += novos[store].length;
+      if (store === "treinos" && novos.treinos[0]?.recuperacao) await salvar("dias", { ...reg, recuperacao: true });
+    }
   }
   return criados;
 }

@@ -1,6 +1,8 @@
 // Testes dos ajustes da etapa 1.8 (v1.1.0). Importado por tests/testes.js.
 import { criarDiaVazio, missoesPendentes } from "../js/nucleo/regras.js";
 import { msgAlerta } from "../js/textos.js";
+import { registrosFicticios } from "../js/nucleo/ficticios.js";
+import { somarDias } from "../js/nucleo/dia.js";
 import { podeDescansar, treinoDoDia } from "../js/nucleo/treino.js";
 import { dataDoLancamentoValida, limitesDaData, mexeNoDia, criarLancamento, resumoPeriodo, statusMissaoOuro } from "../js/nucleo/ouro.js";
 
@@ -53,5 +55,24 @@ export const testesAjustes = [
     igual(podeDescansar([2], terca), false);
     const risco = { respondido: true, temRisco: true, liberadoMedico: false };
     igual(treinoDoDia([1, 3, 5], segunda, risco), "caminhadaLeve");
+  } },
+  { nome: "Dados fictícios: 30 dias com gastos, entradas, treinos, descansos e humor", rodar() {
+    const tudo = { ouro: [], treinos: [], checkins: [] };
+    for (let i = 1; i <= 30; i++) {
+      const reg = criarDiaVazio(somarDias("2026-11-29", -i));
+      reg.missoes.treino = true;
+      reg.missoes.ouro = i % 2 === 0;
+      const r = registrosFicticios(reg, { indice: i, diasTreino: [1, 3, 5], aleatorio: () => 0.5 });
+      // missão 4 coerente com os gastos do dia
+      igual(statusMissaoOuro(r.ouro, false).cumprida, reg.missoes.ouro);
+      for (const k of Object.keys(tudo)) tudo[k].push(...r[k]);
+    }
+    igual(tudo.ouro.some((l) => l.tipo === "saida"), true);
+    igual(tudo.ouro.some((l) => l.tipo === "entrada"), true);
+    igual(tudo.treinos.some((t) => !t.recuperacao), true);
+    igual(tudo.treinos.some((t) => t.recuperacao), true);
+    igual(tudo.treinos.filter((t) => t.recuperacao).every((t) => podeDescansar([1, 3, 5], t.dia)), true);
+    igual(new Set(tudo.checkins.map((c) => c.dia)).size, 30);
+    igual(tudo.checkins.every((c) => c.humor >= 1 && c.humor <= 5), true);
   } },
 ];

@@ -91,7 +91,7 @@ export async function montar(elemento) {
       }),
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
-        toast(n + " dias fictícios criados.");
+        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins.`);
       }),
     ]),
   ]) : null;
