@@ -4,9 +4,9 @@
 > Mantenha `painel-dados.js` igual a este arquivo (mesmos status, próximo passo e diário).
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
-**Atualizado em:** 23/11/2026
-**Etapa atual:** 1.8 (uso real; v1.0 publicada)
-**Próximo passo:** Uso real por 5 dias úteis. Anote o que incomoda e use o Prompt B (modelo da etapa 1.8).
+**Atualizado em:** 29/11/2026
+**Etapa atual:** 1.8 concluída (v1.1.0 publicada)
+**Próximo passo:** v1 concluída. Planejar a v2 com o Claude no projeto
 
 ---
 
@@ -15,13 +15,13 @@
 | Versão | Etapas | Progresso |
 |---|---|---|
 | Etapa 0: Preparação | 4/4 | ██████████ 100% |
-| v1: Primeiro SYSTEM no celular | 7/8 | ████████░░ 90% |
+| v1: Primeiro SYSTEM no celular | 8/8 | ██████████ 100% |
 | v2: Diagnóstico + Dinheiro | 0/7 | ░░░░░░░░░░ 0% |
 | v3: Corpo + Gestão | 0/7 | ░░░░░░░░░░ 0% |
 | v4: Mente + Sombras + Relacionamentos | 0/6 | ░░░░░░░░░░ 0% |
 | v5: Profissional + Espiritualidade + Progressão | 0/7 | ░░░░░░░░░░ 0% |
 | v6: Portais Ocultos + Arte e Som | 0/6 | ░░░░░░░░░░ 0% |
-| **Geral** | **11/45** | **██░░░░░░░░ 25%** |
+| **Geral** | **12/45** | **██░░░░░░░░ 18%** |
 
 > O progresso é pesado pelos dias de cada etapa (🔄 conta metade). O painel visual (`painel.html`) calcula sozinho.
 
@@ -47,7 +47,7 @@
 | ✅ | 1.5 | Registro do Ouro | 2 | `v1/1.5-registro-ouro.md` |
 | ✅ | 1.6 | Treino + Check-in + Ritual | 3 | `v1/1.6-treino-mente.md` |
 | ✅ | 1.7 | Instalar e fechar a v1 | 2 | `v1/1.7-publicar.md` |
-| 🔄 | 1.8 | Uso real e ajustes (5 dias) | 5 | `v1/B-modelo-conserto.md` |
+| ✅ | 1.8 | Uso real e ajustes (5 dias) | 5 | `v1/B-modelo-conserto.md` |
 
 ### Sub-passos da etapa em andamento
 
@@ -72,6 +72,7 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v2/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 29/11/2026 | Etapa 1.8 concluída (v1.1.0), ajustes após 5 dias de uso real: o alerta das 21h diz os nomes das missões pendentes (sono com NÃO e Ouro com impulso contam como falhou hoje); gasto e entrada com data passada (até 60 dias, sem XP, sem mexer na missão 4); descanso planejado só em dia que não é de treino; dados fictícios completos no modo de teste; regras de 29/11 no Livro; 84 testes. Decisões: a data fica na tela do valor (o gasto continua em 3 toques); a lista do Ouro passou a mostrar todos os lançamentos do mês escolhido, para os antigos poderem ser vistos e editados; editar ou apagar lançamento de outro dia não mexe na missão de hoje; textos novos anotados no textos-v1.md. Atenção para a v2: mudar os dias de treino no próprio dia ainda libera o descanso. |
 | 24/11/2026 | Correção 1.0.1 do modo de teste: o deslocamento do AVANÇAR 1 DIA agora fica no localStorage (chave system-teste-deslocamento, só com ?teste=1) e vale em todas as abas; APAGAR TUDO no modo de teste também zera o deslocamento; o banner amarelo mostra a data simulada (ex.: MODO DE TESTE · 01/12/2026) e se atualiza sozinho; 7 testes novos (78 no total). Decisão: o banner se reescreve ao trocar de tela, ao voltar à aba e ao focar a janela. |
 | 23/11/2026 | v1.0 publicada. Etapa 1.7 concluída: botão INSTALAR O SYSTEM e "App instalado ✓" em Ajustes (memória protegida pedida de novo após instalar), erros globais com [ERRO DO SISTEMA] e COPIAR DETALHES, revisão de telas de 320 px (grades sem estouro, botões de 48 px), cache do service worker conferido (com teste), versão 1.0.0, README público; 71 testes. Antes, correção da 1.6: a mensagem de penalidade mostra o total real (ex.: −20 HP · −10 CRISTAIS quando a Punição também não foi feita), com teste. Decisões: o erro mostra só mensagem, pilha, versão, tela e aparelho (sem dados pessoais); console.error de erros foi mantido só onde não há tela para avisar. |
 | 23/11/2026 | Etapa 1.6 concluída: treino.js (MP, Fadiga, treino do dia, PAR-Q), saude.js (dados de Corpo e Mente), tela CORPO (Checagem de Segurança, dias de treino, treino do dia, descanso, histórico, Fadiga), tela MENTE (check-in, Ritual da Noite, gráfico de 7 dias, CVV 188), MP no STATUS e em MISSÕES, aviso de treino faltado; 69 testes. Antes, ajustes da 1.5: XP do Raid no topo, botão do Ouro some com gasto, mês com maiúscula, botões lado a lado, teto do diagnóstico (nota máx. 74 no Despertar Rápido), edição não muda dia nem hora. Decisões: lista vazia de dias de treino = padrão seg/qua/sex; registrar treino num dia que já teve descanso não paga de novo; ritual da noite só pergunta do sono se a missão 5 ainda não foi marcada; Fadiga só calcula com um treino de 28 dias ou mais atrás. |

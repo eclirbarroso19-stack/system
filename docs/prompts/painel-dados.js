@@ -2,9 +2,9 @@
 // O Claude Code atualiza este arquivo junto com o PAINEL.md ao fim de cada etapa.
 // status: "feito" | "andamento" | "aberto"
 window.PAINEL = {
-  atualizadoEm: "23/11/2026",
+  atualizadoEm: "29/11/2026",
   etapaAtual: "1.8",
-  proximoPasso: "Uso real por 5 dias úteis. Anote o que incomoda e use o Prompt B (modelo da etapa 1.8).",
+  proximoPasso: "v1 concluída. Planejar a v2 com o Claude no projeto",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",
@@ -25,7 +25,7 @@ window.PAINEL = {
         { id: "1.5", nome: "Registro do Ouro", dias: 2, status: "feito", arquivo: "v1/1.5-registro-ouro.md" },
         { id: "1.6", nome: "Treino + Check-in + Ritual", dias: 3, status: "feito", arquivo: "v1/1.6-treino-mente.md" },
         { id: "1.7", nome: "Instalar e fechar a v1", dias: 2, status: "feito", arquivo: "v1/1.7-publicar.md" },
-        { id: "1.8", nome: "Uso real e ajustes", dias: 5, status: "andamento", arquivo: "v1/B-modelo-conserto.md" }
+        { id: "1.8", nome: "Uso real e ajustes", dias: 5, status: "feito", arquivo: "v1/B-modelo-conserto.md" }
       ]
     },
     {
@@ -88,6 +88,7 @@ window.PAINEL = {
     }
   ],
   diario: [
+    { data: "29/11/2026", texto: "Etapa 1.8 concluída (v1.1.0), ajustes após 5 dias de uso real: o alerta das 21h diz os nomes das missões pendentes (sono com NÃO e Ouro com impulso contam como falhou hoje); gasto e entrada com data passada (até 60 dias, sem XP, sem mexer na missão 4); descanso planejado só em dia que não é de treino; dados fictícios completos no modo de teste; regras de 29/11 no Livro; 84 testes. Decisões: a data fica na tela do valor (o gasto continua em 3 toques); a lista do Ouro passou a mostrar todos os lançamentos do mês escolhido, para os antigos poderem ser vistos e editados; editar ou apagar lançamento de outro dia não mexe na missão de hoje; textos novos anotados no textos-v1.md. Atenção para a v2: mudar os dias de treino no próprio dia ainda libera o descanso." },
 { data: "24/11/2026", texto: "Correção 1.0.1 do modo de teste: o deslocamento do AVANÇAR 1 DIA agora fica no localStorage (chave system-teste-deslocamento, só com ?teste=1) e vale em todas as abas; APAGAR TUDO no modo de teste também zera o deslocamento; o banner amarelo mostra a data simulada (ex.: MODO DE TESTE · 01/12/2026) e se atualiza sozinho; 7 testes novos (78 no total). Decisão: o banner se reescreve ao trocar de tela, ao voltar à aba e ao focar a janela." },
 { data: "23/11/2026", texto: "v1.0 publicada. Etapa 1.7 concluída: botão INSTALAR O SYSTEM e \"App instalado ✓\" em Ajustes (memória protegida pedida de novo após instalar), erros globais com [ERRO DO SISTEMA] e COPIAR DETALHES, revisão de telas de 320 px (grades sem estouro, botões de 48 px), cache do service worker conferido (com teste), versão 1.0.0, README público; 71 testes. Antes, correção da 1.6: a mensagem de penalidade mostra o total real (ex.: −20 HP · −10 CRISTAIS quando a Punição também não foi feita), com teste. Decisões: o erro mostra só mensagem, pilha, versão, tela e aparelho (sem dados pessoais); console.error de erros foi mantido só onde não há tela para avisar." },
 { data: "23/11/2026", texto: "Etapa 1.6 concluída: regras de MP, Fadiga e treino do dia; telas CORPO (Checagem de Segurança, treino, descanso, histórico) e MENTE (check-in, Ritual da Noite, CVV 188); MP no STATUS e em MISSÕES; 69 testes. Antes, ajustes da 1.5 (teto do diagnóstico 74, botões, mês, XP do Raid). Decisões: dias de treino vazios = seg/qua/sex; Fadiga só com 28 dias de histórico; o ritual só pergunta do sono se a missão 5 ainda está aberta." },
