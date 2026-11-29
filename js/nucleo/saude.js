@@ -5,7 +5,7 @@ import { diaDoJogo, somarDias, agora } from "./dia.js";
 import { ganhar, lerCacador, lerDia } from "./cacador.js";
 import { concluirMissao, registrarSono } from "./diario.js";
 import { RECOMPENSAS } from "./regras.js";
-import { avaliarParq, calcularMP, calcularFadiga } from "./treino.js";
+import { avaliarParq, calcularMP, calcularFadiga, podeDescansar } from "./treino.js";
 
 // ---- Corpo ----
 
@@ -54,7 +54,10 @@ export async function fadigaAtual() {
 }
 
 // Descanso planejado: +15 XP +1 Cristal +10 HP, uma vez por dia (via missão 1).
+// Em dia de treino não vale (devolve null).
 export async function registrarDescanso() {
+  const cacador = await lerCacador();
+  if (!podeDescansar(cacador.diasTreino, diaDoJogo())) return null;
   const concluida = await concluirMissao("treino", { recuperacao: true });
   if (concluida) {
     await adicionar("treinos", {

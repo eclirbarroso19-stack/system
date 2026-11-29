@@ -101,6 +101,7 @@
 | HP zerou | `[HP CRÍTICO. VOCÊ ENTROU NA ZONA DE PENALIDADE. 3 DIAS PARA SAIR.]` |
 | Sair da Zona | `[VOCÊ SOBREVIVEU. HP RESTAURADO PARA 50.]` |
 | Descanso planejado | `[RECUPERAÇÃO CONCLUÍDA. O DESCANSO TAMBÉM É TREINO.]` |
+| Dia de treino (no lugar do botão de descanso) | `Hoje é dia de treino` |
 | Faltou a treino planejado | `[VOCÊ ESTÁ FICANDO FRACO. VOLTE A TREINAR.]` |
 | Gasto marcado como impulso | `[IMPULSO DETECTADO. DA PRÓXIMA VEZ, ESPERE 24 HORAS.]` |
 | Registro do Ouro do dia | `[REGISTRO DO OURO CONCLUÍDO.]` |

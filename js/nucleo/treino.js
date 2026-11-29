@@ -65,6 +65,16 @@ export function treinoDoDia(diasTreino, dia, parq) {
   return diasTreinoEfetivos(diasTreino).includes(diaDaSemana(dia)) ? "treino" : "descanso";
 }
 
+export function ehDiaDeTreino(diasTreino, dia) {
+  return diasTreinoEfetivos(diasTreino).includes(diaDaSemana(dia));
+}
+
+// Livro 5.2: Descanso planejado só vale em dia que NÃO é de treino (mesmo com risco no PAR-Q,
+// em que o dia de treino se cumpre com a caminhada leve).
+export function podeDescansar(diasTreino, dia) {
+  return !ehDiaDeTreino(diasTreino, dia);
+}
+
 // Dia de treino planejado em que não houve treino registrado nem descanso.
 export function faltouTreinoPlanejado(dia, diasTreino, treinosDoDia, teveDescanso = false) {
   const planejado = diasTreinoEfetivos(diasTreino).includes(diaDaSemana(dia));

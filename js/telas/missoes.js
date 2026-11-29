@@ -12,7 +12,8 @@ import { MISSOES_V1, MISSOES_ZONA, nivelDe, missoesPendentes, resumoRaids } from
 import { diaDoJogo, horasAteVirada, noiteDoDia, agora } from "../nucleo/dia.js";
 import { formatarData, nomeDiaSemana } from "../nucleo/formato.js";
 import { statusMissaoOuro } from "../nucleo/ouro.js";
-import { mensagens, preencher, msgMissaoConcluida, msgPenalidade, msgAlerta } from "../textos.js";
+import { podeDescansar } from "../nucleo/treino.js";
+import { mensagens, preencher, msgMissaoConcluida, msgPenalidade, msgAlerta, diaDeTreino } from "../textos.js";
 
 const ICONES = { treino: "⚔️", agua: "💧", principal: "🎯", ouro: "💰", sono: "🌙", caminhada10: "🚶" };
 
@@ -129,10 +130,12 @@ export async function montar(elemento) {
 
       if (m.id === "treino") {
         if (feita) extra.push(el("p", { class: "desc", texto: dia.recuperacao ? "Registrado: descanso planejado." : "Registrado: treino." }));
-        else acoes.push(
-          botao("IR PARA CORPO", "primario", () => { location.hash = "#corpo"; }),
-          botao("DESCANSO PLANEJADO", "fantasma", async () => { const r = await registrarDescanso(); if (r) await concluirResultado(r); else await desenhar(); }),
-        );
+        else {
+          acoes.push(botao("IR PARA CORPO", "primario", () => { location.hash = "#corpo"; }));
+          if (podeDescansar(cacador.diasTreino, hoje)) {
+            acoes.push(botao("DESCANSO PLANEJADO", "fantasma", async () => { const r = await registrarDescanso(); if (r) await concluirResultado(r); else await desenhar(); }));
+          } else extra.push(el("p", { class: "aviso", texto: diaDeTreino }));
+        }
       } else if (m.id === "agua") {
         if (!feita) acoes.push(botao("BEBI 2 L", "primario", () => concluir("agua")));
       } else if (m.id === "caminhada10") {

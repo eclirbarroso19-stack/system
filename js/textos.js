@@ -89,6 +89,9 @@ export const mensagens = {
   tituloNovo: "[TÍTULO DESBLOQUEADO: {TÍTULO}]",
 };
 
+// Aviso no lugar do botão DESCANSO PLANEJADO (Livro 5.2)
+export const diaDeTreino = "Hoje é dia de treino";
+
 // Mensagens da casca do app (etapa 1.1)
 export const sistema = {
   emConstrucao: "[ÁREA EM CONSTRUÇÃO]",

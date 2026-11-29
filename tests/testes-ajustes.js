@@ -1,6 +1,7 @@
 // Testes dos ajustes da etapa 1.8 (v1.1.0). Importado por tests/testes.js.
 import { criarDiaVazio, missoesPendentes } from "../js/nucleo/regras.js";
 import { msgAlerta } from "../js/textos.js";
+import { podeDescansar, treinoDoDia } from "../js/nucleo/treino.js";
 import { dataDoLancamentoValida, limitesDaData, mexeNoDia, criarLancamento, resumoPeriodo, statusMissaoOuro } from "../js/nucleo/ouro.js";
 
 function igual(real, esperado) {
@@ -43,5 +44,14 @@ export const testesAjustes = [
     igual(resumoPeriodo([l]).saiu, 1500);
     // a missão 4 de hoje só olha os lançamentos de hoje
     igual(statusMissaoOuro([l].filter((x) => x.dia === hoje), true).cumprida, true);
+  } },
+  { nome: "Descanso planejado só em dia que não é de treino; caminhada leve continua", rodar() {
+    const segunda = "2026-11-30", terca = "2026-12-01";
+    igual(podeDescansar([1, 3, 5], segunda), false);
+    igual(podeDescansar([1, 3, 5], terca), true);
+    igual(podeDescansar([], segunda), false); // padrão seg/qua/sex
+    igual(podeDescansar([2], terca), false);
+    const risco = { respondido: true, temRisco: true, liberadoMedico: false };
+    igual(treinoDoDia([1, 3, 5], segunda, risco), "caminhadaLeve");
   } },
 ];
