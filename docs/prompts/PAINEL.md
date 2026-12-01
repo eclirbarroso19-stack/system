@@ -4,8 +4,8 @@
 > Mantenha `painel-dados.js` igual a este arquivo (mesmos status, próximo passo e diário).
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
-**Atualizado em:** 29/11/2026
-**Etapa atual:** 1.8 concluída (v1.1.0 publicada)
+**Atualizado em:** 30/11/2026
+**Etapa atual:** ajuste 1.8.1 concluído (v1.1.1 publicada)
 **Próximo passo:** v1 concluída. Planejar a v2 com o Claude no projeto
 
 ---
@@ -55,6 +55,8 @@
 - ✅ 1.8.b lançamentos com data passada
 - ✅ 1.8.c descanso só em dia que não é de treino
 - ✅ 1.8.d dados fictícios completos
+- ✅ 1.8.1.a Ouro: HOJE aberto e DIAS ANTERIORES fechados
+- ✅ 1.8.1.b dias de treino mudam só no dia seguinte
 
 ## v2 a v6 (em esboço)
 
@@ -72,6 +74,7 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v2/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 30/11/2026 | Ajuste 1.8.1 (v1.1.1): na tela OURO o cartão HOJE fica aberto e o resto do mês fica em DIAS ANTERIORES, um dia por linha, que abre ao tocar; mudança nos dias de treino só vale a partir do dia seguinte (a escolha do começo do dia fica guardada no registro do dia); 89 testes. Decisões: dia só com entrada mostra apenas o +R$; ao salvar com data passada, o dia já aparece aberto; a primeira escolha dos dias também só vale no dia seguinte (até lá vale a anterior ou o padrão seg/qua/sex); aviso novo na tela CORPO: A mudança vale a partir de amanhã. Resolve o ponto de atenção anotado na 1.8. |
 | 29/11/2026 | Etapa 1.8 concluída (v1.1.0), ajustes após 5 dias de uso real: o alerta das 21h diz os nomes das missões pendentes (sono com NÃO e Ouro com impulso contam como falhou hoje); gasto e entrada com data passada (até 60 dias, sem XP, sem mexer na missão 4); descanso planejado só em dia que não é de treino; dados fictícios completos no modo de teste; regras de 29/11 no Livro; 84 testes. Decisões: a data fica na tela do valor (o gasto continua em 3 toques); a lista do Ouro passou a mostrar todos os lançamentos do mês escolhido, para os antigos poderem ser vistos e editados; editar ou apagar lançamento de outro dia não mexe na missão de hoje; textos novos anotados no textos-v1.md. Atenção para a v2: mudar os dias de treino no próprio dia ainda libera o descanso. |
 | 24/11/2026 | Correção 1.0.1 do modo de teste: o deslocamento do AVANÇAR 1 DIA agora fica no localStorage (chave system-teste-deslocamento, só com ?teste=1) e vale em todas as abas; APAGAR TUDO no modo de teste também zera o deslocamento; o banner amarelo mostra a data simulada (ex.: MODO DE TESTE · 01/12/2026) e se atualiza sozinho; 7 testes novos (78 no total). Decisão: o banner se reescreve ao trocar de tela, ao voltar à aba e ao focar a janela. |
 | 23/11/2026 | v1.0 publicada. Etapa 1.7 concluída: botão INSTALAR O SYSTEM e "App instalado ✓" em Ajustes (memória protegida pedida de novo após instalar), erros globais com [ERRO DO SISTEMA] e COPIAR DETALHES, revisão de telas de 320 px (grades sem estouro, botões de 48 px), cache do service worker conferido (com teste), versão 1.0.0, README público; 71 testes. Antes, correção da 1.6: a mensagem de penalidade mostra o total real (ex.: −20 HP · −10 CRISTAIS quando a Punição também não foi feita), com teste. Decisões: o erro mostra só mensagem, pilha, versão, tela e aparelho (sem dados pessoais); console.error de erros foi mantido só onde não há tela para avisar. |
