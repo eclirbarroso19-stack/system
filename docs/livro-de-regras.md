@@ -188,6 +188,7 @@ A intensidade se ajusta ao rank. No Rank E: 10 flexões, 15 agachamentos e 15 mi
 - **Não fez a Missão de Punição:** HP −10 e Cristais −10.
 - **Cumpriu 50% ou mais:** HP +5. **Descanso planejado:** HP +10.
 - **Descanso planejado só vale em dia que NÃO é de treino** (aprovado em 29/11/2026, após 5 dias de uso real: 3 descansos e 2 treinos em 6 dias). Em dia de treino, a missão 1 só se cumpre treinando ou com a caminhada leve da Checagem de Segurança.
+- **Mudança nos dias de treino só vale a partir do dia seguinte** (30/11/2026): hoje continua com a escolha que valia quando o dia começou.
 - **Missão respondida com "NÃO" (sono) ou desmarcada por impulso (Ouro) conta como "falhou hoje", não como pendente.** O alerta das 21h diz o nome das missões pendentes.
 - **Lançamentos do Ouro com data passada** (até 60 dias atrás) entram no mês certo, mas não dão XP nem Cristais e não mexem na missão do dia.
 - **HP chegou a 0: Zona de Penalidade por 3 dias.**

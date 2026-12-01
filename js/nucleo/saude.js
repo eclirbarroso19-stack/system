@@ -5,7 +5,7 @@ import { diaDoJogo, somarDias, agora } from "./dia.js";
 import { ganhar, lerCacador, lerDia } from "./cacador.js";
 import { concluirMissao, registrarSono } from "./diario.js";
 import { RECOMPENSAS } from "./regras.js";
-import { avaliarParq, calcularMP, calcularFadiga, podeDescansar } from "./treino.js";
+import { avaliarParq, calcularMP, calcularFadiga, podeDescansar, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
 
 // ---- Corpo ----
 
@@ -26,6 +26,9 @@ export async function marcarLiberadoMedico(liberado) {
 
 export async function salvarDiasTreino(dias) {
   const cacador = await lerCacador();
+  // antes de mudar, o dia de hoje guarda a regra que valia (a nova só vale amanhã)
+  const hoje = await lerDia();
+  if (fixarDiasTreino(hoje, cacador.diasTreino)) await salvar("dias", hoje);
   cacador.diasTreino = [...dias].sort((a, b) => a - b);
   await salvar("cacador", cacador);
 }
@@ -57,7 +60,7 @@ export async function fadigaAtual() {
 // Em dia de treino não vale (devolve null).
 export async function registrarDescanso() {
   const cacador = await lerCacador();
-  if (!podeDescansar(cacador.diasTreino, diaDoJogo())) return null;
+  if (!podeDescansar(diasTreinoDoDia(await lerDia(), cacador.diasTreino), diaDoJogo())) return null;
   const concluida = await concluirMissao("treino", { recuperacao: true });
   if (concluida) {
     await adicionar("treinos", {

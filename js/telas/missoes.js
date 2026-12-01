@@ -12,7 +12,7 @@ import { MISSOES_V1, MISSOES_ZONA, nivelDe, missoesPendentes, resumoRaids } from
 import { diaDoJogo, horasAteVirada, noiteDoDia, agora } from "../nucleo/dia.js";
 import { formatarData, nomeDiaSemana } from "../nucleo/formato.js";
 import { statusMissaoOuro } from "../nucleo/ouro.js";
-import { podeDescansar } from "../nucleo/treino.js";
+import { podeDescansar, diasTreinoDoDia } from "../nucleo/treino.js";
 import { mensagens, preencher, msgMissaoConcluida, msgPenalidade, msgAlerta, diaDeTreino } from "../textos.js";
 
 const ICONES = { treino: "⚔️", agua: "💧", principal: "🎯", ouro: "💰", sono: "🌙", caminhada10: "🚶" };
@@ -132,7 +132,7 @@ export async function montar(elemento) {
         if (feita) extra.push(el("p", { class: "desc", texto: dia.recuperacao ? "Registrado: descanso planejado." : "Registrado: treino." }));
         else {
           acoes.push(botao("IR PARA CORPO", "primario", () => { location.hash = "#corpo"; }));
-          if (podeDescansar(cacador.diasTreino, hoje)) {
+          if (podeDescansar(diasTreinoDoDia(dia, cacador.diasTreino), hoje)) {
             acoes.push(botao("DESCANSO PLANEJADO", "fantasma", async () => { const r = await registrarDescanso(); if (r) await concluirResultado(r); else await desenhar(); }));
           } else extra.push(el("p", { class: "aviso", texto: diaDeTreino }));
         }

@@ -9,6 +9,19 @@ export function diasTreinoEfetivos(diasTreino) {
   return Array.isArray(diasTreino) && diasTreino.length ? diasTreino : DIAS_TREINO_PADRAO;
 }
 
+// Livro 5.2: mudar os dias de treino só vale a partir do dia seguinte. Cada registro do dia
+// guarda a escolha que valia quando o dia começou (registro antigo, sem ela, usa a atual).
+export function diasTreinoDoDia(registroDoDia, diasTreinoAtuais) {
+  return Array.isArray(registroDoDia?.diasTreino) ? registroDoDia.diasTreino : diasTreinoAtuais;
+}
+
+// Guarda a escolha no registro do dia, se ainda não houver. Devolve true se precisa salvar.
+export function fixarDiasTreino(registroDoDia, diasTreinoAtuais) {
+  if (Array.isArray(registroDoDia.diasTreino)) return false;
+  registroDoDia.diasTreino = [...(diasTreinoAtuais || [])];
+  return true;
+}
+
 // Checagem de Segurança: respostas = array de booleans (true = SIM). Qualquer SIM = risco.
 export function avaliarParq(respostas) {
   return { temRisco: respostas.some(Boolean) };

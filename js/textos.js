@@ -91,6 +91,8 @@ export const mensagens = {
 
 // Aviso no lugar do botão DESCANSO PLANEJADO (Livro 5.2)
 export const diaDeTreino = "Hoje é dia de treino";
+// Aviso embaixo dos dias de treino, quando a escolha mudou hoje (Livro 5.2)
+export const mudancaAmanha = "A mudança vale a partir de amanhã.";
 
 // Mensagens da casca do app (etapa 1.1)
 export const sistema = {

@@ -3,12 +3,12 @@ import { el, botao, barra, mensagemSistema, modal, levelUp } from "../ui.js";
 import { lerCacador, lerDia } from "../nucleo/cacador.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarData } from "../nucleo/formato.js";
-import { treinoDoDia, diasTreinoEfetivos, cargaDaSemana, cargaTreino, podeDescansar } from "../nucleo/treino.js";
+import { treinoDoDia, diasTreinoEfetivos, cargaDaSemana, cargaTreino, podeDescansar, diasTreinoDoDia } from "../nucleo/treino.js";
 import {
   salvarParq, salvarDiasTreino, registrarTreino, registrarDescanso, treinosRecentes, fadigaAtual,
 } from "../nucleo/saude.js";
 import { listar } from "../nucleo/db.js";
-import { checagemSeguranca, mensagens, avisos, preencher, msgMissaoConcluida, diaDeTreino } from "../textos.js";
+import { checagemSeguranca, mensagens, avisos, preencher, msgMissaoConcluida, diaDeTreino, mudancaAmanha } from "../textos.js";
 
 const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte", "Outro"];
 const EXERCICIOS_RANK_E = ["10 flexões", "15 agachamentos", "15 min de caminhada"];
@@ -92,7 +92,8 @@ export async function montar(elemento) {
     if (!cacador.parq?.respondido) return passoParq();
     const hoje = diaDoJogo();
     const dia = await lerDia();
-    const tipo = treinoDoDia(cacador.diasTreino, hoje, cacador.parq);
+    const regraHoje = diasTreinoDoDia(dia, cacador.diasTreino);
+    const tipo = treinoDoDia(regraHoje, hoje, cacador.parq);
     const partes = [];
     for (const t of mensagensTela) partes.push(mensagemSistema(t));
 
@@ -113,6 +114,7 @@ export async function montar(elemento) {
     partes.push(el("div", { class: "cartao" }, [
       el("h2", { class: "subtitulo-azul", texto: "DIAS DE TREINO" }),
       el("div", { class: "bolinhas" }, bolinhas),
+      ...(String(diasTreinoEfetivos(regraHoje)) !== String([...efetivos]) ? [el("p", { class: "aviso", texto: mudancaAmanha })] : []),
     ]));
 
     // Cartão de hoje
@@ -133,7 +135,7 @@ export async function montar(elemento) {
       hojeCartao.append(
         el("p", { class: "desc", texto: `${checagemSeguranca.caminhadaLeve}. Converse com um médico antes de treinar pesado.` }),
         botao("REGISTRAR CAMINHADA", "primario", () => abrirRegistro(15, "Caminhada/Corrida")),
-        podeDescansar(cacador.diasTreino, hoje)
+        podeDescansar(regraHoje, hoje)
           ? botao("DESCANSO PLANEJADO", "fantasma", () => descansar())
           : el("p", { class: "aviso", texto: diaDeTreino }),
       );

@@ -6,7 +6,7 @@ import {
   criarDiaVazio, diasParaAvaliar, processarDiaEncerrado, recompensaDaMissao,
   MISSOES_V1, MISSOES_ZONA, RECOMPENSAS, RAID_XP, raidTerminou, registrarRaidConcluido, resumoRaids,
 } from "./regras.js";
-import { faltouTreinoPlanejado } from "./treino.js";
+import { faltouTreinoPlanejado, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
 import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
 
 let _rodando = null;
@@ -24,7 +24,10 @@ async function _abrirDia() {
   const hoje = diaDoJogo();
 
   let diaHoje = await obter("dias", hoje);
-  if (!diaHoje) { diaHoje = criarDiaVazio(hoje); await salvar("dias", diaHoje); }
+  const novoDia = !diaHoje;
+  if (novoDia) diaHoje = criarDiaVazio(hoje);
+  const fixou = fixarDiasTreino(diaHoje, cacador.diasTreino); // regra de treino de hoje
+  if (novoDia || fixou) await salvar("dias", diaHoje);
 
   let ultimo = await lerMeta("ultimoDiaAvaliado");
   if (!ultimo) { ultimo = somarDias(hoje, -1); await gravarMeta("ultimoDiaAvaliado", ultimo); }
@@ -70,7 +73,7 @@ async function _abrirDia() {
     const arriscado = cac.parq?.temRisco && !cac.parq?.liberadoMedico;
     if (cac.parq?.respondido && !arriscado) {
       const treinosOntem = (await listarPorDia("treinos", diaOntem)).filter((t) => !t.recuperacao);
-      if (faltouTreinoPlanejado(diaOntem, cac.diasTreino, treinosOntem, !!ontem.missoes.treino)) fila.push("faltouTreino");
+      if (faltouTreinoPlanejado(diaOntem, diasTreinoDoDia(ontem, cac.diasTreino), treinosOntem, !!ontem.missoes.treino)) fila.push("faltouTreino");
     }
   }
 
