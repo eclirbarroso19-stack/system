@@ -1,6 +1,7 @@
 // Regras do Registro do Ouro (Livro 7.1). Lógica pura, sem DOM e sem banco. Dinheiro em centavos.
 import { categoriasSaida, categoriasEntrada } from "../textos.js";
-import { somarDias } from "./dia.js";
+import { somarDias, diaDaSemana } from "./dia.js";
+import { formatarReais } from "./formato.js";
 
 // Livro 5.2: um lançamento pode ter data passada, até 60 dias atrás e nunca no futuro.
 export const DIAS_ATRAS_MAX = 60;
@@ -90,6 +91,34 @@ export function planoDoOuro({ lancamentosDoDia = [], semGastos = false, missaoMa
     pagarRegistro: !jaPagou && !st.cumprida && temRegistro,
     pagaMissao: st.cumprida && !missaoMarcada && !jaPagou,
   };
+}
+
+// ---- Lista por dia (tela OURO) ----
+// Separa os lançamentos em { hoje: [...], anteriores: [{dia, lancamentos, saiu, entrou}] }.
+// Dias do mais recente ao mais antigo (só os que têm lançamento); dentro do dia, o mais novo primeiro.
+export function agruparPorDia(lancamentos = [], hoje) {
+  const ordenados = [...lancamentos].sort((a, b) => b.dia.localeCompare(a.dia) || b.quando - a.quando);
+  const anteriores = [];
+  for (const l of ordenados) {
+    if (l.dia === hoje) continue;
+    let grupo = anteriores[anteriores.length - 1];
+    if (grupo?.dia !== l.dia) anteriores.push((grupo = { dia: l.dia, lancamentos: [], saiu: 0, entrou: 0 }));
+    grupo.lancamentos.push(l);
+    if (l.tipo === "entrada") grupo.entrou += l.valorCentavos; else grupo.saiu += l.valorCentavos;
+  }
+  return { hoje: ordenados.filter((l) => l.dia === hoje), anteriores };
+}
+
+const SEMANA_CURTA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+// Ex.: "▸ Sáb 28/11 · 3 lançamentos · −R$ 230,28". Dia só com entrada mostra apenas o "+R$".
+export function tituloDoDia({ dia, lancamentos, saiu, entrou }, aberto = false) {
+  const [, m, d] = dia.split("-");
+  const n = lancamentos.length;
+  const partes = [`${aberto ? "▾" : "▸"} ${SEMANA_CURTA[diaDaSemana(dia)]} ${d}/${m}`, `${n} ${n === 1 ? "lançamento" : "lançamentos"}`];
+  if (saiu > 0) partes.push(`−${formatarReais(saiu)}`);
+  if (entrou > 0) partes.push(`+${formatarReais(entrou)}`);
+  return partes.join(" · ");
 }
 
 // ---- Meses ("AAAA-MM") ----

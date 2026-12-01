@@ -5,7 +5,7 @@ import { lerDia } from "../nucleo/cacador.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
-  limitesDaData, dataDoLancamentoValida,
+  limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia,
 } from "../nucleo/ouro.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
@@ -27,6 +27,7 @@ export async function montar(elemento) {
   const mesAtual = mesDoDia(hoje);
   let mes = mesAtual;
   let mensagensTela = [];
+  const diasAbertos = new Set(); // dias anteriores que o jogador abriu
 
   // Mensagens do Sistema depois de salvar/editar/apagar.
   function mostrarResultado(r, lancamento) {
@@ -164,6 +165,7 @@ export async function montar(elemento) {
       j.fechar();
       mostrarResultado(r, r.lancamento);
       mes = mesDoDia(r.lancamento.dia); // mostra o mês em que o lançamento entrou
+      diasAbertos.add(r.lancamento.dia); // e deixa o dia dele aberto
       await desenhar();
       const aviso = dataEscolhida ? `Lançamento salvo em ${formatarData(r.lancamento.dia)}.` : "Lançamento salvo.";
       toast(aviso, { duracao: 6000, acao: { rotulo: "ADICIONAR NOTA", aoClicar: () => abrirEdicao(r.lancamento) } });
@@ -172,11 +174,44 @@ export async function montar(elemento) {
     passoValor();
   }
 
+  // Uma linha de lançamento; tocar abre a edição.
+  function linhaLancamento(l) {
+    const c = categoriaPorId(l.tipo, l.categoria);
+    const tags = [];
+    if (l.impulso) tags.push(el("span", { class: "tag perigo", texto: "IMPULSO" }));
+    if (l.tipo === "saida" && l.essencial === false) tags.push(el("span", { class: "tag", texto: "NÃO ESSENCIAL" }));
+    const linha = el("button", { class: "lancamento", type: "button" }, [
+      el("span", { class: "emoji", texto: c?.emoji || "•" }),
+      el("span", { class: "l-nome" }, [el("span", { texto: c?.nome || l.categoria }), ...tags]),
+      el("strong", { class: l.tipo === "entrada" ? "entrada-valor" : "", texto: `${l.tipo === "entrada" ? "+" : "−"}${formatarReais(l.valorCentavos)}` }),
+    ]);
+    linha.addEventListener("click", () => abrirEdicao(l));
+    return linha;
+  }
+
+  // Dia anterior: cabeçalho que abre e fecha a lista (sem redesenhar a tela).
+  function blocoDoDia(grupo) {
+    const itens = el("div", { class: "dia-itens" }, grupo.lancamentos.map(linhaLancamento));
+    const cabecalho = el("button", { class: "dia-cabecalho", type: "button" });
+    const atualizar = () => {
+      const aberto = diasAbertos.has(grupo.dia);
+      cabecalho.textContent = tituloDoDia(grupo, aberto);
+      cabecalho.setAttribute("aria-expanded", String(aberto));
+      itens.hidden = !aberto;
+    };
+    cabecalho.addEventListener("click", () => {
+      if (!diasAbertos.delete(grupo.dia)) diasAbertos.add(grupo.dia);
+      atualizar();
+    });
+    atualizar();
+    return el("div", {}, [cabecalho, itens]);
+  }
+
   async function desenhar() {
     const lim = limitesDoMes(mes);
     const doMes = await listarEntreDias("ouro", lim.inicio, lim.fim);
     const r = resumoPeriodo(doMes);
-    const doDia = doMes.filter((l) => l.dia === hoje).sort((a, b) => b.quando - a.quando);
+    const { hoje: doDia, anteriores } = agruparPorDia(doMes, hoje);
     const dia = await lerDia();
 
     const numero = (rotulo, valor, negativo) => el("div", { class: "num" }, [
@@ -202,33 +237,30 @@ export async function montar(elemento) {
       botao("+ ENTRADA", "entrada", () => novoLancamento("entrada")),
     ]));
 
-    // Lançamentos do mês escolhido, do mais novo para o mais antigo
-    const lista = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "LANÇAMENTOS" })]);
-    if (mes === mesAtual && !doDia.length) lista.append(el("p", { class: "desc", texto: dia.semGastos ? "Hoje: nenhum gasto registrado." : "Nenhum lançamento hoje." }));
-    else if (!doMes.length) lista.append(el("p", { class: "desc", texto: "Nenhum lançamento neste mês." }));
-    const ordenados = [...doMes].sort((a, b) => b.dia.localeCompare(a.dia) || b.quando - a.quando);
-    for (const l of ordenados) {
-      const c = categoriaPorId(l.tipo, l.categoria);
-      const tags = [];
-      if (l.impulso) tags.push(el("span", { class: "tag perigo", texto: "IMPULSO" }));
-      if (l.tipo === "saida" && l.essencial === false) tags.push(el("span", { class: "tag", texto: "NÃO ESSENCIAL" }));
-      if (l.dia !== hoje) tags.push(el("span", { class: "l-data", texto: formatarData(l.dia) }));
-      const linha = el("button", { class: "lancamento", type: "button" }, [
-        el("span", { class: "emoji", texto: c?.emoji || "•" }),
-        el("span", { class: "l-nome" }, [el("span", { texto: c?.nome || l.categoria }), ...tags]),
-        el("strong", { class: l.tipo === "entrada" ? "entrada-valor" : "", texto: `${l.tipo === "entrada" ? "+" : "−"}${formatarReais(l.valorCentavos)}` }),
-      ]);
-      linha.addEventListener("click", () => abrirEdicao(l));
-      lista.append(linha);
+    // HOJE (só no mês atual): sempre aberto
+    if (mes === mesAtual) {
+      const cartaoHoje = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "HOJE" })]);
+      if (!doDia.length) cartaoHoje.append(el("p", { class: "desc", texto: dia.semGastos ? "Hoje: nenhum gasto registrado." : "Nenhum lançamento hoje." }));
+      cartaoHoje.append(...doDia.map(linhaLancamento));
+      if (!dia.semGastos && !doDia.some((l) => l.tipo === "saida")) {
+        cartaoHoje.append(botao("HOJE NÃO GASTEI NADA", "primario", async () => {
+          const s = await marcarSemGastos();
+          mostrarResultado({ sync: s }, null);
+          await desenhar();
+        }));
+      }
+      partes.push(cartaoHoje);
     }
-    if (!dia.semGastos && !doDia.some((l) => l.tipo === "saida") && mes === mesAtual) {
-      lista.append(botao("HOJE NÃO GASTEI NADA", "primario", async () => {
-        const s = await marcarSemGastos();
-        mostrarResultado({ sync: s }, null);
-        await desenhar();
-      }));
+
+    // DIAS ANTERIORES do mês escolhido: um por linha, fechados
+    if (anteriores.length) {
+      partes.push(el("div", { class: "cartao" }, [
+        el("h2", { class: "subtitulo-azul", texto: "DIAS ANTERIORES" }),
+        ...anteriores.map(blocoDoDia),
+      ]));
+    } else if (mes !== mesAtual) {
+      partes.push(el("div", { class: "cartao" }, [el("p", { class: "desc", texto: "Nenhum lançamento neste mês." })]));
     }
-    partes.push(lista);
 
     // Resumo do mês: essencial × não essencial, impulsos e top 3
     const mesCartao = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "O MÊS" })]);
