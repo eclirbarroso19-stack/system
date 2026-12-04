@@ -6,6 +6,8 @@ import { diaDoJogo } from "../nucleo/dia.js";
 import { adicionar, salvar } from "../nucleo/db.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { radar } from "../radar.js";
+import { rascunhos } from "../nucleo/rascunho.js";
+import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 
 // Vai para uma rota; se já está nela, força o redesenho (o hashchange não dispara sozinho).
 function ir(hash) {
@@ -18,6 +20,7 @@ export async function montar(elemento, arg) {
   const refazer = arg === "refazer";
   const respostas = new Array(perguntasDespertar.length).fill(null);
   let nome = "";
+  const ligar = criarLigador();
 
   const mostrar = (...filhos) => elemento.replaceChildren(...filhos);
 
@@ -40,9 +43,10 @@ export async function montar(elemento, arg) {
     if (refazer) elemento.append(el("div", { class: "grupo-botoes" }, [botao("Voltar", "fantasma", () => { ir("#ajustes"); })]));
   }
 
-  function passoNome() {
+  async function passoNome() {
     const campo = el("input", { type: "text", class: "campo", maxlength: "30", autocomplete: "off", placeholder: "Seu nome" });
-    campo.value = nome;
+    const recuperado = await ligar(campo, "despertar:nome");
+    if (!campo.value) campo.value = nome;
     const continuar = botao("Continuar", "primario", () => {
       const v = campo.value.trim();
       if (!v) { campo.focus(); return; }
@@ -53,6 +57,7 @@ export async function montar(elemento, arg) {
     mostrar(
       el("label", { class: "pergunta", texto: abertura.perguntaNome }, []),
       campo,
+      ...(recuperado ? [avisoRascunho()] : []),
       el("div", { class: "grupo-botoes" }, [continuar]),
     );
     campo.focus();
@@ -107,6 +112,7 @@ export async function montar(elemento, arg) {
       for (const a of AREAS) cacador.ranksArea[a] = { nota: notasArea[a], rank: rankDaNota(notasArea[a]), provisorio: true };
     }
     await salvar("cacador", cacador);
+    if (!refazer) await rascunhos.descartar("despertar:nome");
     resultado(cacador);
   }
 

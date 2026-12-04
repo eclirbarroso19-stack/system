@@ -7,6 +7,7 @@ import {
   MISSOES_V1, MISSOES_ZONA, RECOMPENSAS, RAID_XP, raidTerminou, registrarRaidConcluido, resumoRaids,
 } from "./regras.js";
 import { faltouTreinoPlanejado, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
+import { rascunhos } from "./rascunho.js";
 import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
 
 let _rodando = null;
@@ -19,6 +20,7 @@ export function abrirDia() {
 }
 
 async function _abrirDia() {
+  await rascunhos.limparVelhos(); // rascunhos de dias que já viraram
   let cacador = await lerCacador();
   if (!cacador) return;
   const hoje = diaDoJogo();

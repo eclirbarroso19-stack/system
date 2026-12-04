@@ -111,6 +111,9 @@ export const avisos = {
   cvvTel: "tel:188",
 };
 
+// Aviso quando o texto de um campo volta do rascunho automático
+export const rascunhoRecuperado = "rascunho recuperado";
+
 // Botão CVV da tela MENTE e o modal que ele abre
 export const cvv = {
   botao: "💙 CVV 188 · apoio emocional 24h",

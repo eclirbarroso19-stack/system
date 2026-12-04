@@ -6,6 +6,8 @@ import { agora } from "../nucleo/dia.js";
 import { checkinDeHoje, registrarCheckinManha, registrarRitualNoite, humorUltimos7Dias, lerMP } from "../nucleo/saude.js";
 import { graficoHumor } from "../radar.js";
 import { avisos, cvv, mensagens, preencher } from "../textos.js";
+import { rascunhos } from "../nucleo/rascunho.js";
+import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 
 const HUMORES = [
   { v: 1, emoji: "😞", nome: "Péssimo" },
@@ -34,6 +36,7 @@ function botoesDeHumor(aoEscolher, atual = null) {
 
 export async function montar(elemento) {
   let mensagensTela = [];
+  const ligar = criarLigador();
 
   function abrirCvv() {
     modal({
@@ -97,6 +100,9 @@ export async function montar(elemento) {
       const boas = [1, 2, 3].map((n) => el("input", { class: "campo", type: "text", maxlength: "100", placeholder: `Coisa boa ${n}`, autocomplete: "off" }));
       const motivo = el("input", { class: "campo", type: "text", maxlength: "140", placeholder: "Meu motivo para levantar hoje foi…", autocomplete: "off" });
       const erro = el("p", { class: "aviso", texto: "" });
+      const textos = [...boas, motivo];
+      const chaves = ["ritual:boa1", "ritual:boa2", "ritual:boa3", "ritual:motivo"];
+      const recuperados = await Promise.all(textos.map((campo, i) => ligar(campo, chaves[i])));
 
       cartaoNoite.append(
         el("p", { class: "rotulo", texto: "1. Como foi o seu humor hoje?" }),
@@ -109,6 +115,7 @@ export async function montar(elemento) {
         ...boas,
         el("p", { class: "rotulo", texto: "4. Qual foi o seu motivo para levantar hoje?" }),
         motivo,
+        ...(recuperados.some(Boolean) ? [avisoRascunho()] : []),
       );
       if (perguntarSono) {
         const sim = botao("SIM", "primario", () => { estado.dormiu = true; sim.classList.add("ligado"); nao.classList.remove("ligado"); });
@@ -125,6 +132,7 @@ export async function montar(elemento) {
           motivo: motivo.value.trim(),
           dormiu: perguntarSono ? estado.dormiu : null,
         });
+        await rascunhos.descartar(...chaves);
         mensagensTela = r ? [mensagens.ritualNoite] : [];
         await desenhar();
         for (const n of r?.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));

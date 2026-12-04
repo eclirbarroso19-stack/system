@@ -127,6 +127,14 @@
 
 ---
 
+## 4.2 Rascunho automático
+
+| Onde | Texto |
+|---|---|
+| Embaixo de um texto que voltou sem ter sido salvo | `rascunho recuperado` |
+
+---
+
 ## 5. Categorias da v1
 
 ### 5.1 Saídas (gastos)

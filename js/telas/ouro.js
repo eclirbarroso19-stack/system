@@ -10,6 +10,8 @@ import {
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
 import { mensagens, avisos, preencher } from "../textos.js";
+import { rascunhos } from "../nucleo/rascunho.js";
+import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 
 // Janela de tela cheia (fluxo rápido). Devolve { fechar, corpo }.
 function telaCheia(titulo) {
@@ -38,7 +40,7 @@ export async function montar(elemento) {
     for (const n of r.sync.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));
   }
 
-  function abrirEdicao(l) {
+  async function abrirEdicao(l) {
     const j = telaCheia("EDITAR LANÇAMENTO");
     const ehSaida = l.tipo === "saida";
     const valor = el("input", { class: "campo", inputmode: "decimal", value: formatarReais(l.valorCentavos).replace("R$ ", "") });
@@ -59,12 +61,15 @@ export async function montar(elemento) {
     imp.value = l.impulso ? "1" : "0";
     const nota = el("input", { class: "campo", type: "text", maxlength: "120", placeholder: "Nota (opcional)", value: l.nota || "" });
     const erro = el("p", { class: "aviso", texto: "" });
+    const chaveNota = `ouro:nota:${l.id}`;
+    const recuperado = await criarLigador()(nota, chaveNota);
 
     j.corpo.append(
       el("label", { class: "rotulo", texto: "Valor" }), valor,
       el("label", { class: "rotulo", texto: "Categoria" }), cat,
       ...(ehSaida ? [el("label", { class: "rotulo", texto: "Essencial?" }), ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
       el("label", { class: "rotulo", texto: "Nota" }), nota,
+      ...(recuperado ? [avisoRascunho()] : []),
       erro,
       el("div", { class: "acoes" }, [
         botao("SALVAR", "primario", async () => {
@@ -74,6 +79,7 @@ export async function montar(elemento) {
             valorCentavos: v, categoria: cat.value, nota: nota.value.trim(),
             ...(ehSaida ? { essencial: ess.value === "1", impulso: imp.value === "1" } : {}),
           });
+          await rascunhos.descartar(chaveNota);
           j.fechar();
           if (r) mostrarResultado(r, r.lancamento);
           await desenhar();
@@ -81,6 +87,7 @@ export async function montar(elemento) {
         botao("APAGAR", "perigo", async () => {
           if (!confirm("Apagar este lançamento?")) return;
           const s = await apagarLancamento(l.id);
+          await rascunhos.descartar(chaveNota);
           j.fechar();
           mostrarResultado({ sync: s }, null);
           await desenhar();

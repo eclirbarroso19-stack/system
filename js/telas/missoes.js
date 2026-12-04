@@ -14,6 +14,8 @@ import { formatarData, nomeDiaSemana } from "../nucleo/formato.js";
 import { statusMissaoOuro } from "../nucleo/ouro.js";
 import { podeDescansar, diasTreinoDoDia } from "../nucleo/treino.js";
 import { mensagens, preencher, msgMissaoConcluida, msgPenalidade, msgAlerta, diaDeTreino } from "../textos.js";
+import { rascunhos } from "../nucleo/rascunho.js";
+import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 
 const ICONES = { treino: "⚔️", agua: "💧", principal: "🎯", ouro: "💰", sono: "🌙", caminhada10: "🚶" };
 
@@ -37,6 +39,7 @@ export async function montar(elemento) {
   for (const chave of await consumirFila()) fila.push(typeof chave === "string" ? mensagens[chave] : msgPenalidade(chave.hp, chave.cristais));
 
   let ultimaMsg = null; // resultado da última ação (mensagem no topo)
+  const ligar = criarLigador();
 
   async function concluir(id, opcoes) {
     const r = await concluirMissao(id, opcoes);
@@ -157,13 +160,20 @@ export async function montar(elemento) {
       } else if (m.id === "principal") {
         const campo = el("input", { type: "text", class: "campo", maxlength: "120", placeholder: "Qual é a missão principal de hoje?" });
         campo.value = dia.principalTexto || "";
-        campo.addEventListener("change", () => salvarPrincipalTexto(campo.value.trim()));
+        // enquanto não for salvo (Raid ou JÁ CONCLUÍ), o texto fica no rascunho
+        const salvarCampo = async () => {
+          await salvarPrincipalTexto(campo.value.trim());
+          await rascunhos.descartar("principal");
+        };
         if (feita) extra.push(el("p", { class: "desc", texto: dia.principalTexto ? `Concluída: ${dia.principalTexto}` : "Concluída." }));
-        else extra.push(campo);
+        else {
+          const recuperado = await ligar(campo, "principal");
+          extra.push(campo, ...(recuperado ? [avisoRascunho()] : []));
+        }
         const rr = resumoRaids(dia.raids);
         if (rr.n > 0) extra.push(el("p", { class: "desc", texto: `Raids hoje: ${rr.n} (${rr.minutos} min)` }));
         const concluirPrincipal = async () => {
-          await salvarPrincipalTexto(campo.value.trim());
+          await salvarCampo();
           await cancelarRaid(); // cancelar não dá XP
           await concluir("principal");
         };
@@ -186,7 +196,7 @@ export async function montar(elemento) {
           acoes.push(botao("CANCELAR RAID", "fantasma", async () => { await cancelarRaid(); await desenhar(); }));
           if (!feita) acoes.push(botao("JÁ CONCLUÍ", "primario", concluirPrincipal));
         } else {
-          const iniciar = (min) => async () => { if (!feita) await salvarPrincipalTexto(campo.value.trim()); await iniciarRaid(min); await desenhar(); };
+          const iniciar = (min) => async () => { if (!feita) await salvarCampo(); await iniciarRaid(min); await desenhar(); };
           acoes.push(
             botao("RAID DE FOCO 25 MIN", "fantasma", iniciar(25)),
             botao("RAID DE FOCO 50 MIN", "fantasma", iniciar(50)),
