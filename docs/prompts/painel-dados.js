@@ -2,7 +2,7 @@
 // O Claude Code atualiza este arquivo junto com o PAINEL.md ao fim de cada etapa.
 // status: "feito" | "andamento" | "aberto"
 window.PAINEL = {
-  atualizadoEm: "30/11/2026",
+  atualizadoEm: "04/12/2026",
   etapaAtual: "1.8",
   proximoPasso: "v1 concluída. Planejar a v2 com o Claude no projeto",
   versoes: [
@@ -88,6 +88,7 @@ window.PAINEL = {
     }
   ],
   diario: [
+    { data: "04/12/2026", texto: "Ajuste 1.8.2 (v1.1.2): o botão vermelho da tela MENTE mostra 💙 CVV 188 · apoio emocional 24h e abre uma explicação com LIGAR 188 e FECHAR; rascunho automático nos campos de texto (Ritual da Noite, Missão Principal, nota do Ouro e nome no Despertar), gravado após 1 s de pausa com o dia do jogo, recuperado ao reabrir e apagado ao concluir/salvar ou quando o dia vira; 95 testes. Decisões: os rascunhos ficam na gaveta meta (sem mudar a versão dos dados); o texto da Missão Principal só é salvo de vez no RAID DE FOCO ou em JÁ CONCLUÍ; campos de número e a confirmação de APAGAR ficaram sem rascunho; o texto também é gravado na hora ao minimizar o app." },
     { data: "30/11/2026", texto: "Ajuste 1.8.1 (v1.1.1): na tela OURO o cartão HOJE fica aberto e o resto do mês fica em DIAS ANTERIORES, um dia por linha, que abre ao tocar; mudança nos dias de treino só vale a partir do dia seguinte (a escolha do começo do dia fica guardada no registro do dia); 89 testes. Decisões: dia só com entrada mostra apenas o +R$; ao salvar com data passada, o dia já aparece aberto; a primeira escolha dos dias também só vale no dia seguinte (até lá vale a anterior ou o padrão seg/qua/sex); aviso novo na tela CORPO: A mudança vale a partir de amanhã. Resolve o ponto de atenção anotado na 1.8." },
     { data: "29/11/2026", texto: "Etapa 1.8 concluída (v1.1.0), ajustes após 5 dias de uso real: o alerta das 21h diz os nomes das missões pendentes (sono com NÃO e Ouro com impulso contam como falhou hoje); gasto e entrada com data passada (até 60 dias, sem XP, sem mexer na missão 4); descanso planejado só em dia que não é de treino; dados fictícios completos no modo de teste; regras de 29/11 no Livro; 84 testes. Decisões: a data fica na tela do valor (o gasto continua em 3 toques); a lista do Ouro passou a mostrar todos os lançamentos do mês escolhido, para os antigos poderem ser vistos e editados; editar ou apagar lançamento de outro dia não mexe na missão de hoje; textos novos anotados no textos-v1.md. Atenção para a v2: mudar os dias de treino no próprio dia ainda libera o descanso." },
 { data: "24/11/2026", texto: "Correção 1.0.1 do modo de teste: o deslocamento do AVANÇAR 1 DIA agora fica no localStorage (chave system-teste-deslocamento, só com ?teste=1) e vale em todas as abas; APAGAR TUDO no modo de teste também zera o deslocamento; o banner amarelo mostra a data simulada (ex.: MODO DE TESTE · 01/12/2026) e se atualiza sozinho; 7 testes novos (78 no total). Decisão: o banner se reescreve ao trocar de tela, ao voltar à aba e ao focar a janela." },
