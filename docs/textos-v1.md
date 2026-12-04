@@ -116,6 +116,17 @@
 
 ---
 
+## 4.1 Botão CVV (tela MENTE)
+
+| Onde | Texto |
+|---|---|
+| Botão vermelho | `💙 CVV 188 · apoio emocional 24h` |
+| Título do modal | `CVV 188` |
+| Texto do modal | `O CVV (Centro de Valorização da Vida) oferece conversa gratuita e sigilosa, 24 horas, com voluntários treinados. Ligue quando sentir que precisa desabafar ou se pensar em tirar a própria vida. Em emergência médica, ligue SAMU 192.` |
+| Botões do modal | `LIGAR 188` (abre `tel:188`) e `FECHAR` |
+
+---
+
 ## 5. Categorias da v1
 
 ### 5.1 Saídas (gastos)

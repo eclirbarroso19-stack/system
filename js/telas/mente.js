@@ -1,11 +1,11 @@
 // Tela MENTE: check-in da manhã, Ritual da Noite, MP e CVV 188.
 // Privacidade: nenhum dado emocional vai para console ou log; só IndexedDB e backup.
-import { el, botao, mensagemSistema, levelUp } from "../ui.js";
+import { el, botao, mensagemSistema, modal, levelUp } from "../ui.js";
 import { lerDia } from "../nucleo/cacador.js";
 import { agora } from "../nucleo/dia.js";
 import { checkinDeHoje, registrarCheckinManha, registrarRitualNoite, humorUltimos7Dias, lerMP } from "../nucleo/saude.js";
 import { graficoHumor } from "../radar.js";
-import { avisos, mensagens, preencher } from "../textos.js";
+import { avisos, cvv, mensagens, preencher } from "../textos.js";
 
 const HUMORES = [
   { v: 1, emoji: "😞", nome: "Péssimo" },
@@ -34,6 +34,17 @@ function botoesDeHumor(aoEscolher, atual = null) {
 
 export async function montar(elemento) {
   let mensagensTela = [];
+
+  function abrirCvv() {
+    modal({
+      titulo: cvv.titulo,
+      conteudo: cvv.texto,
+      botoes: [
+        { rotulo: cvv.fechar, tipo: "fantasma" },
+        { rotulo: cvv.ligar, tipo: "perigo", href: avisos.cvvTel },
+      ],
+    });
+  }
 
   async function desenhar() {
     const dia = await lerDia();
@@ -127,7 +138,9 @@ export async function montar(elemento) {
       graficoHumor(await humorUltimos7Dias()),
     ]));
 
-    partes.push(el("a", { class: "cvv", href: avisos.cvvTel, texto: `${avisos.cvv} · conversar agora` }));
+    const botaoCvv = el("button", { class: "cvv", type: "button", "aria-haspopup": "dialog", texto: cvv.botao });
+    botaoCvv.addEventListener("click", abrirCvv);
+    partes.push(botaoCvv);
     elemento.replaceChildren(el("h1", { class: "titulo-tela", texto: "MENTE" }), ...partes);
   }
 

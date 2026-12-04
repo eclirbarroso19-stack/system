@@ -111,6 +111,15 @@ export const avisos = {
   cvvTel: "tel:188",
 };
 
+// Botão CVV da tela MENTE e o modal que ele abre
+export const cvv = {
+  botao: "💙 CVV 188 · apoio emocional 24h",
+  titulo: "CVV 188",
+  texto: "O CVV (Centro de Valorização da Vida) oferece conversa gratuita e sigilosa, 24 horas, com voluntários treinados. Ligue quando sentir que precisa desabafar ou se pensar em tirar a própria vida. Em emergência médica, ligue SAMU 192.",
+  ligar: "LIGAR 188",
+  fechar: "FECHAR",
+};
+
 // Categorias de saída (tipo: "essencial" | "nao-essencial" | "escolhe")
 export const categoriasSaida = [
   { id: "moradia", emoji: "🏠", nome: "Moradia", tipo: "essencial", exemplos: "aluguel, condomínio, IPTU" },

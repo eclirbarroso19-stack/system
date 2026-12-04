@@ -189,7 +189,8 @@ body.sem-menu main#tela { padding-bottom: 32px; }
 .slider { flex: 1; height: 48px; accent-color: var(--roxo); }
 .linha-hist { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #1d1d33; font-size: 0.95rem; }
 .linha-hist span:last-child { color: var(--texto2); text-align: right; }
-.cvv { position: fixed; right: 12px; bottom: calc(var(--alt-menu) + 12px + env(safe-area-inset-bottom)); z-index: 12; display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--perigo); color: #fff; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 1px; text-decoration: none; box-shadow: 0 0 14px #FF3B5C88; }
+a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.cvv { border: 0; cursor: pointer; max-width: calc(100vw - 24px); text-align: left; position: fixed; right: 12px; bottom: calc(var(--alt-menu) + 12px + env(safe-area-inset-bottom)); z-index: 12; display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--perigo); color: #fff; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 1px; text-decoration: none; box-shadow: 0 0 14px #FF3B5C88; }
 .humores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .humor { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--fundo); border: 1px solid #2a2a44; border-radius: 10px; color: var(--texto); font: inherit; font-size: 0.7rem; cursor: pointer; }
 .humor .emoji { font-size: 1.6rem; }

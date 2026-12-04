@@ -50,7 +50,7 @@ export function botao(rotulo, tipo = "", aoClicar) {
   return b;
 }
 
-// Janela modal. botoes: [{rotulo, tipo, aoClicar}]. Devolve {fechar}.
+// Janela modal. botoes: [{rotulo, tipo, aoClicar, href}] (com href vira link). Devolve {fechar}.
 export function modal({ titulo, conteudo, botoes = [] }) {
   const fundo = el("div", { class: "modal-fundo" });
   const caixa = el("div", { class: "modal", role: "dialog", "aria-modal": "true" });
@@ -59,6 +59,12 @@ export function modal({ titulo, conteudo, botoes = [] }) {
   if (conteudo) caixa.append(typeof conteudo === "string" ? el("p", { texto: conteudo }) : conteudo);
   const area = el("div", { class: "botoes" });
   for (const b of botoes) {
+    if (b.href) {
+      const link = el("a", { class: `botao ${b.tipo || ""}`.trim(), href: b.href, texto: b.rotulo });
+      link.addEventListener("click", () => setTimeout(fechar, 0)); // fecha depois de o link abrir
+      area.append(link);
+      continue;
+    }
     area.append(botao(b.rotulo, b.tipo || "", () => { fechar(); if (b.aoClicar) b.aoClicar(); }));
   }
   caixa.append(area);
