@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 2.3.a regras puras do Espelho
-- ⬜ 2.3.b tela do Espelho
+- ✅ 2.3.b tela do Espelho
 - ⬜ 2.3.c fechamento
 
 ## v2: Diagnóstico completo + Dinheiro

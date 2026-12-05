@@ -1,7 +1,9 @@
 // Tela OURO: Dungeon do Ouro. Registro rápido, lista do dia e resumo do mês.
 import { el, botao, barra, mensagemSistema, toast, levelUp } from "../ui.js";
 import { listarEntreDias } from "../nucleo/db.js";
-import { lerDia } from "../nucleo/cacador.js";
+import { lerDia, lerCacador } from "../nucleo/cacador.js";
+import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
+import { espelho as textosEspelho } from "../textos-v2.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
@@ -214,6 +216,25 @@ export async function montar(elemento) {
     return el("div", {}, [cabecalho, itens]);
   }
 
+  // Espelho do Dinheiro: convite, retomada ou, depois de feito, o compromisso com o "refazer".
+  async function cartaoEspelho() {
+    const cacador = await lerCacador();
+    if (!espelhoDisponivel(cacador)) return null;
+    const andamento = await servicoEspelho.carregar();
+    const filhos = [el("h2", { class: "subtitulo-azul", texto: `💰 ${textosEspelho.cartao}` })];
+    if (cacador.compromissoOuro) {
+      filhos.push(el("p", { class: "rotulo", texto: textosEspelho.compromisso }), el("p", { class: "compromisso", texto: cacador.compromissoOuro }));
+    }
+    if (andamento || !cacador.espelho) {
+      filhos.push(el("div", { class: "grupo-botoes" }, [
+        botao(andamento ? textosEspelho.continuar : textosEspelho.comecar, "primario", () => { location.hash = "#espelho"; }),
+      ]));
+    } else {
+      filhos.push(el("a", { class: "link-discreto", href: "#espelho/refazer", texto: textosEspelho.refazer }));
+    }
+    return el("div", { class: "cartao destaque-noite" }, filhos);
+  }
+
   async function desenhar() {
     const lim = limitesDoMes(mes);
     const doMes = await listarEntreDias("ouro", lim.inicio, lim.fim);
@@ -228,6 +249,8 @@ export async function montar(elemento) {
 
     const partes = [];
     for (const t of mensagensTela) partes.push(mensagemSistema(t));
+    const doEspelho = await cartaoEspelho();
+    if (doEspelho) partes.push(doEspelho);
 
     // Resumo do mês, com seletor
     partes.push(el("div", { class: "cartao" }, [

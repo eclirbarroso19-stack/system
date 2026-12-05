@@ -2,7 +2,7 @@
 import { el, botao, cartaNeon, letraRank, mensagemSistema } from "./ui.js";
 import { botaoCvv } from "./cvv-ui.js";
 import { avisos, perguntasDespertar, preencher } from "./textos.js";
-import { fofa as t } from "./textos-v2.js";
+import { fofa as t, espelho as textosEspelho } from "./textos-v2.js";
 import { VILOES, servicoFofa, msgDerrota, msgRecusa, comparacaoDaFofa } from "./nucleo/fofa.js";
 import { diaDoJogo } from "./nucleo/dia.js";
 import { rascunhos } from "./nucleo/rascunho.js";
@@ -39,6 +39,8 @@ export function cartaArmas(f) {
     linhas: [
       ...f.armas.areas.map(linhaArea),
       ...f.armas.desafios.map((d) => linha(`${dadosArea(d.area).emoji} ${preencher(t.melhorArma, { "TÍTULO": d.titulo })}`)),
+      // Espelho do Dinheiro: o Vigilante é arma
+      ...(f.armas.vigilante ? [linha(`💰 ${preencher(t.melhorArma, { "TÍTULO": textosEspelho.armaVigilante })}`)] : []),
     ],
   });
 }

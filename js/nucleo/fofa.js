@@ -154,6 +154,32 @@ export function deveLembrarVilao(cacador, dia) {
   return diaDaSemana(dia) === 5 && v.recusadaEm !== dia && v.lembradoEm !== dia;
 }
 
+// ---- Espelho do Dinheiro (etapa 2.3) ----
+// O vilão do Espelho assume o lugar do vilão financeiro: vira o pessoal e o primeiro da carta.
+function assumirVilaoFinanceiro(cacador, id, respostasFinancas, hoje) {
+  const entrada = entradaVilao(id, "financas", respostasFinancas);
+  return {
+    ...cacador,
+    fofa: { ...cacador.fofa, viloes: [entrada, ...cacador.fofa.viloes.filter((v) => v.area !== "financas")] },
+    vilao: cacador.vilao?.id === id ? cacador.vilao : { id, area: "financas", aceitouMissao: false, desde: hoje },
+  };
+}
+
+// Vigilante não é vilão: é arma na carta ARMAS.
+const comArmaDoEspelho = (cacador) => ({
+  ...cacador, fofa: { ...cacador.fofa, armas: { ...cacador.fofa.armas, vigilante: !!cacador.espelho.armaVigilante } },
+});
+
+// Leva o resultado do Espelho (cacador.espelho) para a FOFA e o vilão. Puro.
+// Sem FOFA (teste pela metade) não muda nada: o aplicarFofa cuida disso no fim do teste.
+export function aplicarEspelho(cacador, respostasFinancas, hoje) {
+  if (!cacador.espelho || !cacador.fofa) return cacador;
+  const novo = comArmaDoEspelho(cacador);
+  const notas = Object.fromEntries(AREAS.map((a) => [a, cacador.ranksArea[a]?.nota]));
+  if (!cacador.espelho.vilao || areaMaisFraca(notas) !== "financas" || !respostasFinancas) return novo;
+  return assumirVilaoFinanceiro(novo, cacador.espelho.vilao, respostasFinancas, hoje);
+}
+
 // Grava a FOFA e o vilão no caçador ao concluir um teste completo. Puro.
 // anterior = o teste completo concluído antes deste (só existe numa reavaliação).
 // Reavaliação: se a área do vilão subiu de rank, ele é derrotado e outro assume; senão, continua.
@@ -185,7 +211,12 @@ export function aplicarFofa(cacador, registro, hoje, anterior = null) {
   if (derrotado) {
     novo.viloesDerrotados = [...(cacador.viloesDerrotados || []), { id: antigo.id, area: antigo.area, quando: hoje }];
   }
-  return novo;
+  if (!cacador.espelho) return novo;
+  const comArma = comArmaDoEspelho(novo);
+  const doEspelho = cacador.espelho.vilao;
+  // só escolhe o vilão quando ele é novo; o derrotado agora não volta por causa do Espelho
+  const troca = !continua && area === "financas" && doEspelho && !(derrotado && doEspelho === antigo.id);
+  return troca ? assumirVilaoFinanceiro(comArma, doEspelho, registro.portais.financas.respostas, hoje) : comArma;
 }
 
 // O último teste completo concluído (ou null).

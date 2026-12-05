@@ -37,6 +37,7 @@ const ARQUIVOS = [
   "./js/radar.js",
   "./js/telas/despertar.js",
   "./js/telas/teste.js",
+  "./js/telas/espelho.js",
   "./js/abertura.js",
   "./js/instalacao.js",
   "./js/erros.js",

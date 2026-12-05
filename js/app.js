@@ -13,7 +13,7 @@ import { iniciarErros, mostrarErro } from "./erros.js";
 iniciarErros(); // erros globais viram [ERRO DO SISTEMA: ...]
 iniciarInstalacao(); // captura beforeinstallprompt cedo, antes de abrir Ajustes
 
-const ROTAS = ["missoes", "status", "ouro", "corpo", "mente", "ajustes", "despertar", "teste"];
+const ROTAS = ["missoes", "status", "ouro", "corpo", "mente", "ajustes", "despertar", "teste", "espelho"];
 const PADRAO = "missoes";
 const tela = document.getElementById("tela");
 
@@ -34,7 +34,7 @@ async function mostrar() {
     } else if (rota === "despertar" && arg !== "refazer") {
       rota = PADRAO;
     }
-    document.body.classList.toggle("sem-menu", rota === "despertar" || rota === "teste");
+    document.body.classList.toggle("sem-menu", rota === "despertar" || rota === "teste" || rota === "espelho");
 
     document.querySelectorAll("[data-rota]").forEach((a) => a.classList.toggle("ativo", a.dataset.rota === rota));
     document.getElementById("engrenagem").classList.toggle("ativo", rota === "ajustes");

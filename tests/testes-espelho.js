@@ -1,5 +1,9 @@
 // Espelho do Dinheiro (etapa 2.3). Respostas e dados aqui são fictícios.
-import { CENAS_ESPELHO, ESCALA_ESPELHO, COMPROMISSOS, resultadoEspelho, perfilSugerido } from "../js/nucleo/espelho.js";
+import { CENAS_ESPELHO, ESCALA_ESPELHO, COMPROMISSOS, resultadoEspelho, perfilSugerido, criarServicoEspelho, proximaCena } from "../js/nucleo/espelho.js";
+import { aplicarFofa } from "../js/nucleo/fofa.js";
+import { aplicarPortalNoCacador } from "../js/nucleo/teste.js";
+import { AREAS, criarCacadorInicial } from "../js/nucleo/regras.js";
+import { registroFicticio } from "./testes-fofa.js";
 import { espelho as textos, cenasEspelho, perfisBaus } from "../js/textos-v2.js";
 
 function igual(real, esperado) {
@@ -70,3 +74,102 @@ export const testesEspelho = [
     for (const t of Object.values(COMPROMISSOS)) tem(etapa, `"${t}"`);
   } },
 ];
+
+const seis = (v) => [v, v, v, v, v, v];
+
+// Caçador fictício com o teste completo feito (ou só com o Portal das Finanças).
+function mundo(areas = {}, { soFinancas = false } = {}) {
+  const registro = { id: 1, ...registroFicticio(areas) };
+  if (soFinancas) { registro.status = "andamento"; registro.portais = { financas: registro.portais.financas }; }
+  let cacador = criarCacadorInicial("Fictício");
+  for (const a of Object.keys(registro.portais)) cacador = aplicarPortalNoCacador(cacador, a, registro.portais[a].respostas);
+  if (!soFinancas) cacador = aplicarFofa(cacador, registro, "2026-11-24");
+  const m = { cacador, registros: [registro], registro };
+  const guardar = (r) => { m.registros[r.id - 1] = structuredClone(r); };
+  m.servico = criarServicoEspelho({
+    listar: async () => structuredClone(m.registros),
+    adicionar: async (r) => { const id = m.registros.length + 1; guardar({ ...r, id }); return id; },
+    salvar: async (r) => guardar(r),
+    lerCacador: async () => structuredClone(m.cacador),
+    salvarCacador: async (c) => { m.cacador = structuredClone(c); },
+    salvarComCacador: async (r, c) => { guardar(r); m.cacador = structuredClone(c); },
+    hoje: () => "2026-12-05",
+    quando: () => 1,
+  });
+  m.fazer = async (somas, peDeMeia = false) => {
+    for (const [i, v] of respostas(somas).entries()) await m.servico.responder(i, v);
+    return m.servico.concluir(peDeMeia);
+  };
+  return m;
+}
+
+testesEspelho.push(
+  { nome: "espelho: não abre antes do Portal das Finanças", async rodar() {
+    const m = mundo();
+    m.cacador = criarCacadorInicial("Fictício");
+    igual(await m.servico.responder(0, 4), null);
+    igual(m.registros.length, 1);
+  } },
+  { nome: "espelho: grava a cada toque, retoma e só conclui com as 8", async rodar() {
+    const m = mundo();
+    await m.servico.responder(0, 3);
+    await m.servico.responder(1, 2);
+    const parado = await m.servico.carregar();
+    igual(proximaCena(parado), 2); igual(parado.tipo, "espelho"); igual(m.registros.length, 2);
+    igual(await m.servico.concluir(false), null);
+    igual(m.cacador.espelho, undefined);
+  } },
+  { nome: "espelho: não muda o rank de Finanças, não dá XP e grava compromisso e perfil", async rodar() {
+    const m = mundo({ financas: seis(1) });
+    const antes = JSON.stringify([m.cacador.ranksArea, m.cacador.atributos, m.cacador.xpTotal]);
+    const x = await m.fazer({ status: 7 });
+    igual(JSON.stringify([m.cacador.ranksArea, m.cacador.atributos, m.cacador.xpTotal]), antes);
+    igual(x.registro.status, "concluido"); igual(x.registro.resultado.roteiro, "status"); igual(x.registro.recebePeDeMeia, false);
+    igual(m.cacador.compromissoOuro, COMPROMISSOS.status); igual(m.cacador.perfilSugerido, "endividado");
+    await m.servico.escolherPerfil("organizado");
+    igual(m.cacador.perfilSugerido, "organizado");
+  } },
+  { nome: "espelho: com Finanças mais fraca, o vilão pessoal passa a ser o do Espelho", async rodar() {
+    const m = mundo({ financas: seis(0) });
+    igual(m.cacador.vilao.id, "mapinguari");
+    m.cacador.vilao.aceitouMissao = true;
+    await m.fazer({ status: 8 });
+    igual(m.cacador.vilao.id, "boto"); igual(m.cacador.vilao.aceitouMissao, false); igual(m.cacador.vilao.desde, "2026-12-05");
+    igual(m.cacador.fofa.viloes[0].id, "boto");
+    igual(m.cacador.fofa.viloes.filter((v) => v.area === "financas").length, 1);
+  } },
+  { nome: "espelho: mesmo vilão de antes mantém a missão aceita", async rodar() {
+    const m = mundo({ financas: seis(0) });
+    m.cacador.vilao.aceitouMissao = true;
+    await m.fazer({ evita: 8 });
+    igual(m.cacador.vilao.id, "mapinguari"); igual(m.cacador.vilao.aceitouMissao, true);
+  } },
+  { nome: "espelho: sem Finanças mais fraca o vilão pessoal não muda", async rodar() {
+    const m = mundo({ gestao: seis(0) });
+    await m.fazer({ status: 8 });
+    igual(m.cacador.vilao.id, "iara"); igual(m.cacador.espelho.vilao, "boto");
+  } },
+  { nome: "espelho: Vigilante vira arma na carta ARMAS e não troca o vilão", async rodar() {
+    const m = mundo({ financas: seis(0) });
+    await m.fazer({ vigilante: 8 });
+    igual(m.cacador.fofa.armas.vigilante, true); igual(m.cacador.vilao.id, "mapinguari");
+    await m.fazer({ evita: 6 }); // refazer sem Vigilante tira a arma
+    igual(m.cacador.fofa.armas.vigilante, false);
+  } },
+  { nome: "espelho: feito no meio do teste, vale quando a FOFA nascer", async rodar() {
+    const m = mundo({ financas: seis(0) }, { soFinancas: true });
+    await m.fazer({ idolatra: 6, vigilante: 5 });
+    igual(m.cacador.vilao, null); igual(m.cacador.fofa, null);
+    let c = m.cacador;
+    const inteiro = registroFicticio({ financas: seis(0) });
+    for (const a of AREAS) c = aplicarPortalNoCacador(c, a, inteiro.portais[a].respostas);
+    c = aplicarFofa(c, inteiro, "2026-12-06");
+    igual(c.vilao.id, "curupira"); igual(c.fofa.viloes[0].id, "curupira"); igual(c.fofa.armas.vigilante, true);
+  } },
+  { nome: "espelho: vilão derrotado na reavaliação não volta por causa do Espelho", async rodar() {
+    const m = mundo({ financas: seis(0) });
+    await m.fazer({ status: 8 });
+    const c = aplicarFofa(m.cacador, registroFicticio({ financas: seis(1) }), "2027-02-22", m.registro);
+    igual(c.fofa.derrotado, "boto"); igual(c.vilao.id === "boto", false);
+  } },
+);
