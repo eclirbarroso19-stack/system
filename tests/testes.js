@@ -1,6 +1,7 @@
 import { testesDeslocamento } from "./testes-deslocamento.js";
 import { testesRaid } from "./testes-raid.js";
 import { testesMigracao } from "./testes-migracao.js";
+import { testesTeste } from "./testes-teste.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
 import { testesOuro } from "./testes-ouro.js";
@@ -317,7 +318,7 @@ testes.push(
   } },
 );
 
-testes.push(...testesMigracao);
+testes.push(...testesMigracao, ...testesTeste);
 testes.push(...testesRaid);
 testes.push(...testesDeslocamento);
 testes.push(...testesOuro);

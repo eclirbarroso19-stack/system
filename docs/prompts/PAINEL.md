@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 2.1.a migração dos dados 1 → 2
-- ⬜ 2.1.b regras puras do teste
+- ✅ 2.1.b regras puras do teste
 - ⬜ 2.1.c gravação e retomada
 - ⬜ 2.1.d tela do teste
 - ⬜ 2.1.e STATUS, Ajustes e dados fictícios
