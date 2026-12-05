@@ -14,8 +14,9 @@ const saida = (v, categoria = "mercado", extra = {}) => ({ tipo: "saida", valorC
 const entrada = (v) => ({ tipo: "entrada", valorCentavos: v, categoria: "salario" });
 
 export const testesOuro = [
-  { nome: "Ouro: 11 categorias de saída e 4 de entrada, com essencialPadrao", rodar() {
-    igual(CATEGORIAS_SAIDA.length, 11);
+  { nome: "Ouro: 12 categorias de saída e 4 de entrada, com essencialPadrao", rodar() {
+    igual(CATEGORIAS_SAIDA.length, 12);
+    igual(CATEGORIAS_SAIDA.find((c) => c.id === "doacao").essencialPadrao, false);
     igual(CATEGORIAS_ENTRADA.length, 4);
     igual(CATEGORIAS_SAIDA.find((c) => c.id === "mercado").essencialPadrao, true);
     igual(CATEGORIAS_SAIDA.find((c) => c.id === "lazer").essencialPadrao, false);

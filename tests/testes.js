@@ -4,6 +4,7 @@ import { testesMigracao } from "./testes-migracao.js";
 import { testesFofa } from "./testes-fofa.js";
 import { testesEspelho } from "./testes-espelho.js";
 import { testesCartas } from "./testes-cartas.js";
+import { testesBaus } from "./testes-baus.js";
 import { testesTeste } from "./testes-teste.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
@@ -38,10 +39,10 @@ export const testes = [
   { nome: "preencher() troca os placeholders", rodar() {
     igual(preencher(mensagens.alerta21h, { H: 7, LISTA: "ÁGUA" }), "[ALERTA: O DIA TERMINA EM 7 HORAS. PENDENTES: ÁGUA]");
   } },
-  { nome: "textos: 7 perguntas com 5 opções e 11 categorias de saída", rodar() {
+  { nome: "textos: 7 perguntas com 5 opções e 12 categorias de saída", rodar() {
     igual(perguntasDespertar.length, 7);
     igual(perguntasDespertar.every((p) => p.opcoes.length === 5), true);
-    igual(categoriasSaida.length, 11);
+    igual(categoriasSaida.length, 12);
   } },
   { nome: "VERSAO_APP do sw.js é igual à de config.js", async rodar() {
     if (!noNode) return; // no navegador, este teste é pulado
@@ -321,7 +322,7 @@ testes.push(
   } },
 );
 
-testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas);
+testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas, ...testesBaus);
 testes.push(...testesRaid);
 testes.push(...testesDeslocamento);
 testes.push(...testesOuro);

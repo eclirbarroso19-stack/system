@@ -135,6 +135,7 @@ export const categoriasSaida = [
   { id: "comida-fora", emoji: "🍔", nome: "Comida fora e delivery", tipo: "nao-essencial", exemplos: "lanche, restaurante, iFood" },
   { id: "lazer", emoji: "🎮", nome: "Lazer e assinaturas", tipo: "nao-essencial", exemplos: "streaming, jogos, passeios, apps" },
   { id: "compras", emoji: "👕", nome: "Compras pessoais", tipo: "nao-essencial", exemplos: "roupa, salão, eletrônicos" },
+  { id: "doacao", emoji: "🤲", nome: "Doação e dízimo", tipo: "nao-essencial", exemplos: "oferta, dízimo, ajuda a alguém" },
   { id: "outros", emoji: "📦", nome: "Outros", tipo: "escolhe", exemplos: "o que não couber acima" },
 ];
 

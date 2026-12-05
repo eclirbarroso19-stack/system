@@ -1,5 +1,30 @@
-// Baús (Livro 7.1.1). Por enquanto só as constantes que a migração 1 -> 2 usa.
-// As regras completas chegam na etapa 2.4. Lógica pura, sem DOM.
+// Os 6 Baús do Caçador e a Dungeon do Ouro (Livro 7.1 e 7.1.1). Regras puras, sem DOM e sem banco.
+// Os Baús são envelopes de mentira: o app só anota de quem é cada pedaço. Dinheiro em centavos.
+import { nomesBaus, andaresDungeon } from "../textos-v2.js";
+import { resumoPeriodo, mesDoDia, somarMes } from "./ouro.js";
+
+export const BAUS = nomesBaus;
+export const ORDEM_BAUS = ["necessidades", "liberdade", "educacao", "longoPrazo", "diversao", "doacao", "guerra"];
+export const BAUS_MENSAIS = ["necessidades", "educacao", "diversao", "doacao"]; // zeram no dia 1º
+export const BAUS_DE_GUARDAR = ["liberdade", "longoPrazo"]; // não têm gasto: têm o GUARDEI
+export const DIVERSAO_MINIMA = 5; // perfis endividado e renda muito baixa
+export const PASSO_PERCENTUAL = 5;
+
+// % padrão de cada perfil (o Livro dá faixas; aqui viraram números que somam 100).
+export const PERFIS = {
+  organizado: { necessidades: 55, liberdade: 10, educacao: 10, longoPrazo: 10, diversao: 10, doacao: 5 },
+  endividado: { necessidades: 70, liberdade: 0, educacao: 0, longoPrazo: 0, diversao: 5, doacao: 0, guerra: 25 },
+  "renda-baixa": { necessidades: 85, liberdade: 0, educacao: 5, longoPrazo: 5, diversao: 5, doacao: 0 },
+  jovem: { necessidades: 30, liberdade: 20, educacao: 20, longoPrazo: 10, diversao: 20, doacao: 0 },
+};
+// Perfis em que a Liberdade começa só no simbólico (R$ 1 por dia no GUARDEI).
+export const PERFIS_SIMBOLICOS = ["endividado", "renda-baixa"];
+export const SIMBOLICO_CENTAVOS = 100;
+
+export const temGuerra = (perfil) => "guerra" in (PERFIS[perfil] || {});
+export const bausDoPerfil = (perfil) => ORDEM_BAUS.filter((b) => b in (PERFIS[perfil] || PERFIS.organizado));
+// Baús de onde pode sair um gasto (Liberdade e Longo Prazo não têm gasto).
+export const bausDeGasto = (perfil) => bausDoPerfil(perfil).filter((b) => !BAUS_DE_GUARDAR.includes(b));
 
 // Categoria de saída -> Baú (textos-v2.md, "Para qual Baú vai cada gasto").
 // "dividas" vai para o Baú de Guerra; em "outros" o jogador escolhe (null).
@@ -23,3 +48,140 @@ export function bauDaCategoria(categoria, { temGuerra = false } = {}) {
   const bau = MAPA_BAU[categoria] ?? null;
   return bau === "guerra" && !temGuerra ? "necessidades" : bau;
 }
+
+// O Baú de um gasto. Lançamento sem o campo "bau" (feito antes dos Baús) usa o da categoria.
+export function bauDoLancamento(l, opcoes = {}) {
+  if (l.bau === undefined) return bauDaCategoria(l.categoria, opcoes);
+  return l.bau === "guerra" && !opcoes.temGuerra ? "necessidades" : l.bau;
+}
+
+// Devolve { ok, total, erro: null | "invalido" | "soma" | "diversao" }.
+export function validarPercentuais(p, perfil) {
+  const chaves = Object.keys(PERFIS[perfil] || {});
+  const valores = chaves.map((b) => p?.[b]);
+  const total = valores.reduce((s, v) => s + (Number.isInteger(v) ? v : 0), 0);
+  const sobrando = Object.keys(p || {}).some((b) => !chaves.includes(b));
+  let erro = null;
+  if (!chaves.length || sobrando || valores.some((v) => !Number.isInteger(v) || v < 0)) erro = "invalido";
+  else if (total !== 100) erro = "soma";
+  else if (PERFIS_SIMBOLICOS.includes(perfil) && p.diversao < DIVERSAO_MINIMA) erro = "diversao";
+  return { ok: !erro, total, erro };
+}
+
+// Divide uma entrada pelas %, sem perder nenhum centavo: o resto vai para Necessidades.
+export function distribuir(valorCentavos, percentuais) {
+  if (!Number.isInteger(valorCentavos) || valorCentavos < 0) throw new Error("Valor inválido.");
+  const partes = {};
+  let usado = 0;
+  for (const [bau, pct] of Object.entries(percentuais)) {
+    partes[bau] = Math.floor((valorCentavos * pct) / 100);
+    usado += partes[bau];
+  }
+  partes.necessidades = (partes.necessidades || 0) + (valorCentavos - usado);
+  return partes;
+}
+
+// Divisão feita à mão: centavos inteiros, nenhum negativo e a soma igual à entrada.
+export function distribuicaoValida(partes, valorCentavos) {
+  const valores = Object.values(partes || {});
+  return valores.every((v) => Number.isInteger(v) && v >= 0) && valores.reduce((s, v) => s + v, 0) === valorCentavos;
+}
+
+// Entradas do mês que ainda não foram divididas nos Baús.
+export function semDistribuir(lancamentos, ym) {
+  return lancamentos.filter((l) => l.tipo === "entrada" && !l.distribuicao && mesDoDia(l.dia) === ym);
+}
+
+// Verde; amarela a partir de 80% usado; vermelha quando passa de 100%.
+export function corDaBarra(usado, planejado) {
+  if (usado > planejado) return "vermelha";
+  return planejado > 0 && usado * 100 >= planejado * 80 ? "amarela" : "verde";
+}
+
+const somar = (lista, valor) => lista.reduce((s, l) => s + valor(l), 0);
+const planejadoDe = (bau, lista) => somar(lista, (l) => (l.tipo === "entrada" ? l.distribuicao?.[bau] || 0 : 0));
+const gastoDe = (bau, lista, opcoes) => somar(lista, (l) => (l.tipo === "saida" && bauDoLancamento(l, opcoes) === bau ? l.valorCentavos : 0));
+const movimento = (tipo, bau, lista) => somar(lista, (l) => (l.tipo === tipo && l.bau === bau ? l.valorCentavos : 0));
+
+// Planejado (distribuições do mês) x usado (gastos do Baú). Nos Baús de guardar, "usado" é o que foi guardado.
+// Devolve { planejado, usado, pct, cor }.
+export function saldoDoMes(bau, ym, lancamentos, opcoes = {}) {
+  const doMes = lancamentos.filter((l) => mesDoDia(l.dia) === ym);
+  const planejado = planejadoDe(bau, doMes);
+  const guardar = BAUS_DE_GUARDAR.includes(bau);
+  const usado = guardar ? movimento("guardei", bau, doMes) : gastoDe(bau, doMes, opcoes);
+  const pct = planejado > 0 ? Math.round((usado / planejado) * 100) : usado > 0 ? 100 : 0;
+  return { planejado, usado, pct, cor: guardar ? "verde" : corDaBarra(usado, planejado) };
+}
+
+// Liberdade e Longo Prazo: o que foi guardado (mais as sobras mandadas para lá) menos as retiradas.
+export function acumulado(bau, lancamentos) {
+  return movimento("guardei", bau, lancamentos) + movimento("sobra", bau, lancamentos) - movimento("retirada", bau, lancamentos);
+}
+
+// Baú de Guerra: acumula mês a mês. Disponível = o que veio de antes + o que entrou no mês.
+// desde = "AAAA-MM" em que os Baús foram criados (gastos de antes não contam contra ele).
+// Pagar mais do que havia não deixa o Baú negativo no mês seguinte.
+export function guerraNoMes(ym, lancamentos, desde = ym) {
+  let mes = desde < ym ? desde : ym;
+  let veio = 0;
+  for (;;) {
+    const doMes = lancamentos.filter((l) => mesDoDia(l.dia) === mes);
+    const disponivel = veio + planejadoDe("guerra", doMes) + movimento("sobra", "guerra", doMes);
+    const usado = gastoDe("guerra", doMes, { temGuerra: true });
+    const resta = Math.max(0, disponivel - usado);
+    if (mes === ym) {
+      const pct = disponivel > 0 ? Math.round((usado / disponivel) * 100) : usado > 0 ? 100 : 0;
+      return { planejado: disponivel, usado, resta, pct, cor: corDaBarra(usado, disponivel) };
+    }
+    veio = resta;
+    mes = somarMes(mes, 1);
+  }
+}
+
+// Fecha um mês: os 4 Baús mensais zeram. A sobra é a conta deles juntos (o que um estourou sai da sobra
+// dos outros, porque o dinheiro é um só). Liberdade, Longo Prazo e Guerra acumulam.
+export function fecharMes(ym, lancamentos, opcoes = {}) {
+  const porBau = Object.fromEntries(BAUS_MENSAIS.map((b) => [b, saldoDoMes(b, ym, lancamentos, opcoes)]));
+  const sobra = Math.max(0, somar(Object.values(porBau), (s) => s.planejado - s.usado));
+  return { mes: ym, sobra, porBau };
+}
+
+// Para onde a sobra pode ir.
+export const destinosDaSobra = (perfil) => ["liberdade", "longoPrazo", ...(temGuerra(perfil) ? ["guerra"] : [])];
+
+// ---- Dungeon do Ouro ----
+export const ANDARES = andaresDungeon;
+export const MESES_PARA_RESERVA = 3;
+
+// Quantos meses seguidos, terminando no mês passado, fecharam com sobra no Registro do Ouro.
+export function mesesComSobra(lancamentos, mesAtual) {
+  let n = 0;
+  for (let mes = somarMes(mesAtual, -1); ; mes = somarMes(mes, -1), n++) {
+    if (resumoPeriodo(lancamentos.filter((l) => mesDoDia(l.dia) === mes)).sobrou <= 0) return n;
+  }
+}
+
+// Diagnóstico no vermelho: Finanças p1 (contas) ou p3 (dívidas) com 0 ou 1.
+export function noVermelho(respostasFinancas) {
+  return !!respostasFinancas && (respostasFinancas[0] <= 1 || respostasFinancas[2] <= 1);
+}
+
+// estado: { andar (o salvo, se houver), respostasFinancas, atrasadas (nº de dívidas atrasadas),
+// dividasEmDia (true/false/null enquanto não há monstros: etapa 2.5), mesesComSobra }.
+// O andar nunca desce sozinho: subir é conquista. 4 e 5 ficam com cadeado na v2.
+export function andarAtual({ andar, respostasFinancas, atrasadas = 0, dividasEmDia = null, mesesComSobra: meses = 0 }) {
+  let a = andar ?? (noVermelho(respostasFinancas) || atrasadas > 0 ? 1 : 2);
+  if (a === 1 && dividasEmDia === true && !atrasadas) a = 2;
+  if (a === 2 && !atrasadas && meses >= MESES_PARA_RESERVA) a = 3;
+  return a;
+}
+
+// Barra até o próximo andar. Nos andares 1 e 3 a medida chega na etapa 2.5.
+export function progressoDoAndar(andar, meses = 0) {
+  if (andar !== 2) return { feito: 0, total: 1 };
+  return { feito: Math.min(meses, MESES_PARA_RESERVA), total: MESES_PARA_RESERVA };
+}
+
+// ---- Jovem Pé-de-Meia ----
+export const seladoPodeAbrir = (selado, hoje) => !!selado?.formatura && hoje >= selado.formatura;

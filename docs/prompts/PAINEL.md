@@ -6,7 +6,7 @@
 
 **Atualizado em:** 05/12/2026
 **Etapa atual:** 2.4
-**Próximo passo:** começar a etapa 2.4, Dungeon do Ouro + 6 Baús (`v2/2.4-dungeon-baus.md`)
+**Próximo passo:** sub-passo 2.4.b, dados dos Baús (`v2/2.4-dungeon-baus.md`)
 
 ---
 
@@ -51,9 +51,10 @@
 
 ### Sub-passos da etapa em andamento
 
-- ✅ 2.3.a regras puras do Espelho
-- ✅ 2.3.b tela do Espelho
-- ✅ 2.3.c fechamento (versão 2.2.0)
+- ✅ 2.4.a regras puras dos Baús e da Dungeon
+- ⬜ 2.4.b dados
+- ⬜ 2.4.c tela da Dungeon
+- ⬜ 2.4.d fechamento
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -62,7 +63,7 @@
 | ✅ | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
 | ✅ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
 | ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
-| ⬜ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
+| 🔄 | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ⬜ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
 | ⬜ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ⬜ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
