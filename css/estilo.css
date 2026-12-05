@@ -233,3 +233,8 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .carta-botao { cursor: pointer; }
 .carta-botao .carta-linha { margin: 0; }
 .carta-fechar { margin: -4px 0 14px; }
+.antes-depois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+.antes-depois .carta-miolo { padding: 10px 8px; }
+.antes-depois .carta-titulo { gap: 4px; font-size: 0.75rem; letter-spacing: 0; }
+.antes-depois .carta-linha { font-size: 0.9rem; }
+.sem-quebra { white-space: nowrap; }

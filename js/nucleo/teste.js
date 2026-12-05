@@ -5,12 +5,13 @@
 import { AREAS, rankDaNota, notaDaOpcao } from "./regras.js";
 import { diasEntre, diaDoJogo, agora } from "./dia.js";
 import { listar, adicionar, salvar, obter, gravarJuntos } from "./db.js";
-import { aplicarFofa } from "./fofa.js";
+import { aplicarFofa, ultimoConcluido } from "./fofa.js";
 
 export const PORTAIS = AREAS; // um portal por área, na ordem fixa
 export const DESAFIOS_POR_PORTAL = 6;
 export const TETO_TESTE_COMPLETO = 89; // Livro 12: o teste completo dá no máximo Rank A
 export const PRAZO_PORTAL_DIAS = 7;
+export const PRAZO_REAVALIACAO_DIAS = 90; // Livro 4.3
 
 // Atributo inicial de cada área. Corpo tem 3 próprios; Mente não tem (o MP vem dos check-ins).
 export const ATRIBUTO_DA_AREA = {
@@ -57,6 +58,11 @@ export function precisaCuidado(area, respostas) {
 export function portalExpirado(portal, hoje) {
   if (!portal || portal.concluidoEm || !portal.iniciadoEm) return false;
   return diasEntre(portal.iniciadoEm, hoje) > PRAZO_PORTAL_DIAS;
+}
+
+// 90 dias depois do último teste completo, ele pode ser refeito.
+export function reavaliacaoDisponivel(cacador, hoje) {
+  return !!cacador?.testeCompleto && diasEntre(cacador.testeCompleto, hoje) >= PRAZO_REAVALIACAO_DIAS;
 }
 
 // Onde o jogador está. portalAtual 0–6 e desafioAtual 0–5 (o primeiro sem resposta).
@@ -121,12 +127,8 @@ export function aplicarPortalNoCacador(cacador, area, respostas) {
 // Fim dos 7 portais: título Desperto. Sem XP extra (o Livro não prevê).
 export function concluirNoCacador(cacador, hoje) {
   const titulos = cacador.titulos || [];
-  return {
-    ...cacador,
-    testeCompleto: hoje,
-    titulo: TITULO_DESPERTO,
-    titulos: titulos.includes(TITULO_DESPERTO) ? titulos : [...titulos, TITULO_DESPERTO],
-  };
+  if (titulos.includes(TITULO_DESPERTO)) return { ...cacador, testeCompleto: hoje }; // reavaliação não troca o título em uso
+  return { ...cacador, testeCompleto: hoje, titulo: TITULO_DESPERTO, titulos: [...titulos, TITULO_DESPERTO] };
 }
 
 // ---- Gravação e retomada ----
@@ -154,7 +156,13 @@ export function criarServicoTeste(banco) {
     // Ao fechar um portal, registro e caçador são gravados juntos (ou os dois, ou nenhum).
     async responder(area, desafio, valor) {
       const hoje = banco.hoje();
-      let registro = (await emAndamento()) || novoRegistro(hoje, banco.quando());
+      let registro = await emAndamento();
+      if (!registro) {
+        // teste já feito: só começa outro quando a reavaliação estiver disponível
+        const atual = await banco.lerCacador();
+        if (atual.testeCompleto && !reavaliacaoDisponivel(atual, hoje)) return null;
+        registro = novoRegistro(hoje, banco.quando());
+      }
       if (registro.id !== undefined && estadoDoTeste(registro, hoje).expirou) registro = zerarPortal(registro, area);
       const r = responder(registro, area, desafio, valor, hoje);
       if (!r) return null;
@@ -164,7 +172,10 @@ export function criarServicoTeste(banco) {
         return { ...r, cacador: null };
       }
       let cacador = aplicarPortalNoCacador(await banco.lerCacador(), area, r.registro.portais[area].respostas);
-      if (r.concluiu) cacador = aplicarFofa(concluirNoCacador(cacador, hoje), r.registro, hoje);
+      if (r.concluiu) {
+        const anterior = ultimoConcluido(await banco.listar()); // o atual ainda está "andamento" no banco
+        cacador = aplicarFofa(concluirNoCacador(cacador, hoje), r.registro, hoje, anterior);
+      }
       await banco.salvarComCacador(r.registro, cacador);
       return { ...r, cacador };
     },

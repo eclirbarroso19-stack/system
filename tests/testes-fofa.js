@@ -1,6 +1,6 @@
 // FOFA e vilão pessoal (etapa 2.2). Respostas e dados aqui são fictícios.
 import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa, vilaoComMissao } from "../js/nucleo/fofa.js";
-import { notaDoPortal } from "../js/nucleo/teste.js";
+import { notaDoPortal, criarServicoTeste, reavaliacaoDisponivel } from "../js/nucleo/teste.js";
 import { AREAS, criarCacadorInicial, criarDiaVazio, avaliarDia, missoesPendentes, RECOMPENSAS } from "../js/nucleo/regras.js";
 import { msgMissaoConcluida } from "../js/textos.js";
 import { fofa as textosFofa, textosViloes } from "../js/textos-v2.js";
@@ -150,5 +150,80 @@ testesFofa.push(
     igual(missoesPendentes(dia).length, 5);
     igual(RECOMPENSAS.secundaria.xp, 5); igual(RECOMPENSAS.secundaria.cristais, 0);
     igual(msgMissaoConcluida(5, 0), "[MISSÃO CONCLUÍDA: +5 XP]");
+  } },
+);
+
+// Faz os 7 portais pelo serviço do teste: todas as áreas com 2, menos as informadas.
+async function testeInteiro(mundo, respostas = {}) {
+  let r;
+  for (const a of AREAS) for (let i = 0; i < 6; i++) r = await mundo.servico.responder(a, i, (respostas[a] || seis(2))[i]);
+  return r;
+}
+
+function mundoTeste() {
+  const mundo = { hoje: "2026-11-24", registros: [], cacador: criarCacadorInicial("Fictício") };
+  const guardar = (r) => { mundo.registros[r.id - 1] = structuredClone(r); };
+  mundo.servico = criarServicoTeste({
+    listar: async () => structuredClone(mundo.registros),
+    adicionar: async (r) => { const id = mundo.registros.length + 1; guardar({ ...r, id }); return id; },
+    salvar: async (r) => guardar(r),
+    lerCacador: async () => structuredClone(mundo.cacador),
+    salvarComCacador: async (r, c) => { guardar(r); mundo.cacador = structuredClone(c); },
+    hoje: () => mundo.hoje,
+    quando: () => 1,
+  });
+  return mundo;
+}
+
+testesFofa.push(
+  { nome: "reavaliação: disponível com 90 dias, não com 89 nem sem teste", rodar() {
+    const c = { ...criarCacadorInicial("Fictício"), testeCompleto: "2026-11-24" };
+    igual(reavaliacaoDisponivel(c, "2027-02-21"), false); // 89 dias
+    igual(reavaliacaoDisponivel(c, "2027-02-22"), true); // 90 dias
+    igual(reavaliacaoDisponivel(criarCacadorInicial("Fictício"), "2027-06-01"), false);
+  } },
+  { nome: "reavaliação: antes dos 90 dias não começa outro teste", async rodar() {
+    const m = mundoTeste();
+    await testeInteiro(m);
+    m.hoje = "2027-01-10";
+    igual(await m.servico.responder("financas", 0, 4), null);
+    igual(m.registros.length, 1);
+  } },
+  { nome: "reavaliação: área do vilão sobe de rank = vilão derrotado e outro assume", async rodar() {
+    const m = mundoTeste();
+    await testeInteiro(m, { financas: [0, 1, 1, 1, 1, 1] });
+    igual(m.cacador.vilao.id, "mapinguari"); igual(m.cacador.fofa.antes, undefined);
+    m.cacador.vilao.aceitouMissao = true;
+    m.cacador.fofa.oportunidade = "Curso fictício";
+    m.cacador.titulo = "Título fictício";
+    m.hoje = "2027-02-22";
+    await testeInteiro(m, { financas: seis(3), gestao: seis(1) });
+    igual(m.registros.length, 2); igual(m.cacador.testeCompleto, "2027-02-22");
+    igual(m.cacador.fofa.derrotado, "mapinguari");
+    igual(m.cacador.viloesDerrotados.map((v) => v.id).join(), "mapinguari");
+    igual(m.cacador.vilao.id, "iara"); igual(m.cacador.vilao.aceitouMissao, false); igual(m.cacador.vilao.desde, "2027-02-22");
+    igual(m.cacador.fofa.antes.brechas.areas[0].area, "financas");
+    igual(m.cacador.fofa.brechas.areas[0].area, "gestao");
+    igual(m.cacador.fofa.oportunidade, "Curso fictício");
+    igual(m.cacador.titulo, "Título fictício"); igual(m.cacador.titulos.filter((t) => t === "Desperto").length, 1);
+  } },
+  { nome: "reavaliação: sem subida de rank o vilão continua, mesmo com outra área mais fraca", async rodar() {
+    const m = mundoTeste();
+    await testeInteiro(m, { financas: [0, 1, 1, 1, 1, 1] });
+    m.cacador.vilao.aceitouMissao = true;
+    m.hoje = "2027-02-22";
+    await testeInteiro(m, { financas: [1, 1, 0, 1, 1, 1], gestao: seis(0) }); // continua rank D
+    igual(m.cacador.vilao.id, "mapinguari"); igual(m.cacador.vilao.aceitouMissao, true); igual(m.cacador.vilao.desde, "2026-11-24");
+    igual(m.cacador.fofa.derrotado, null); igual(m.cacador.viloesDerrotados, undefined);
+    igual(m.cacador.fofa.viloes[0].id, "mapinguari"); igual(m.cacador.fofa.viloes[0].brecha, "As dívidas");
+    igual(m.cacador.fofa.brechas.areas[0].area, "gestao");
+  } },
+  { nome: "reavaliação: o vilão derrotado não volta mesmo se a área ainda é a mais fraca", async rodar() {
+    const m = mundoTeste();
+    await testeInteiro(m, { financas: seis(0) });
+    m.hoje = "2027-02-22";
+    await testeInteiro(m, { financas: seis(1) }); // E -> D, ainda a mais fraca
+    igual(m.cacador.fofa.derrotado, "mapinguari");
+    igual(m.cacador.vilao.id, "boiuna");
   } },
 );

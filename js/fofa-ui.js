@@ -11,7 +11,7 @@ import { avisoRascunho } from "./rascunho-ui.js";
 export const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
 const nomeArea = (area) => `${dadosArea(area).emoji} ${dadosArea(area).nome}`;
 const linha = (texto, classe = "") => el("p", { class: `carta-linha ${classe}`.trim(), texto });
-const linhaArea = ({ area, rank }) => el("p", { class: "carta-linha forte" }, [`${nomeArea(area)} · RANK `, letraRank(rank)]);
+const linhaArea = ({ area, rank }) => el("p", { class: "carta-linha forte" }, [`${nomeArea(area)} · `, el("span", { class: "sem-quebra" }, ["RANK ", letraRank(rank)])]);
 
 // Campo opcional: rascunho automático enquanto digita e grava ao sair do campo.
 function campoFofa(nome, rotulo, exemplos, valor, ligar) {
@@ -70,6 +70,13 @@ export function cartaViloes(f, ligar) {
       campoFofa("ameaca", t.ameaca, t.ameacaExemplos, f.ameaca, ligar),
     ],
   });
+}
+
+export const mensagemDerrota = (id) => mensagemSistema(preencher(t.derrotado, { "VILÃO": VILOES[id].nome.toUpperCase() }));
+
+// As duas cartas BRECHAS lado a lado.
+export function antesDepois(f) {
+  return el("div", { class: "antes-depois" }, [cartaBrechas(f.antes, t.antes), cartaBrechas(f, t.depois)]);
 }
 
 // Carta do vilão pessoal, com ACEITAR / AGORA NÃO. "AGORA NÃO" não grava nada.
@@ -133,7 +140,7 @@ export function secaoFofa(cacador, ligar) {
   const f = cacador.fofa;
   const cartas = [
     { icone: "⚔️", titulo: t.armas, cor: "var(--azul)", resumo: nomes(f.armas.areas), completa: (a) => cartaArmas(a) },
-    { icone: "🩸", titulo: t.brechas, cor: "var(--roxo)", resumo: nomes(f.brechas.areas), completa: (a) => cartaBrechas(a) },
+    { icone: "🩸", titulo: t.brechas, cor: "var(--roxo)", resumo: nomes(f.brechas.areas), completa: (a) => (a.antes ? el("div", {}, [antesDepois(a), cartaBrechas(a)]) : cartaBrechas(a)) },
     { icone: "🌀", titulo: t.portais, cor: "var(--roxo)", resumo: `🔒 ${t.portalOculto}`, completa: (a) => cartaPortais(a, ligar) },
     { icone: "👹", titulo: t.viloes, cor: "var(--azul)", resumo: f.viloes.map((v) => VILOES[v.id].nome).join(" · "), completa: (a) => cartaViloes(a, ligar) },
   ].map((c) => {
@@ -154,6 +161,7 @@ export function secaoFofa(cacador, ligar) {
   return [
     el("h2", { class: "subtitulo azul", texto: t.secao }),
     ...cartas,
+    ...(f.derrotado ? [mensagemDerrota(f.derrotado)] : []),
     cartaVilao(cacador),
   ];
 }

@@ -1,6 +1,6 @@
 // FOFA em jogo e vilão pessoal (Livro 8, 9 e 12). Regras puras, sem DOM.
 // Privacidade: nada daqui vai para log ou console.
-import { AREAS, rankDaNota } from "./regras.js";
+import { AREAS, ORDEM_RANKS, rankDaNota } from "./regras.js";
 import { portaisTeste, textosViloes, cadeadosPortais } from "../textos-v2.js";
 import { listar, obter, salvar } from "./db.js";
 
@@ -91,26 +91,55 @@ export function montarFofa(registroTeste) {
 
 export const CAMPOS_FOFA = ["oportunidade", "ameaca"];
 
-// Grava a FOFA e o vilão no caçador ao concluir o teste completo. Puro.
-export function aplicarFofa(cacador, registro, hoje) {
+// A área subiu de rank entre dois testes completos?
+export function subiuDeRank(anterior, atual, area) {
+  const antes = anterior?.portais?.[area]?.rank;
+  const depois = atual?.portais?.[area]?.rank;
+  return !!antes && !!depois && ORDEM_RANKS.indexOf(depois) > ORDEM_RANKS.indexOf(antes);
+}
+
+// Grava a FOFA e o vilão no caçador ao concluir um teste completo. Puro.
+// anterior = o teste completo concluído antes deste (só existe numa reavaliação).
+// Reavaliação: se a área do vilão subiu de rank, ele é derrotado e outro assume; senão, continua.
+export function aplicarFofa(cacador, registro, hoje, anterior = null) {
   const nova = montarFofa(registro);
+  const antigo = cacador.vilao;
+  const derrotado = !!antigo && subiuDeRank(anterior, registro, antigo.area);
+  const continua = !!antigo && !derrotado;
+
+  if (continua) {
+    const atual = entradaVilao(antigo.id, antigo.area, registro.portais[antigo.area].respostas);
+    nova.viloes = [atual, ...nova.viloes.filter((v) => v.id !== antigo.id)];
+  } else if (derrotado) {
+    // o derrotado não volta na hora (as outras brechas sempre trazem outro vilão)
+    nova.viloes = nova.viloes.filter((v) => v.id !== antigo.id);
+  }
   const { id, area } = nova.viloes[0];
-  return {
+
+  const novo = {
     ...cacador,
     fofa: { ...nova, oportunidade: cacador.fofa?.oportunidade || "", ameaca: cacador.fofa?.ameaca || "", quando: hoje },
-    vilao: { id, area, aceitouMissao: false, desde: hoje },
+    vilao: continua ? antigo : { id, area, aceitouMissao: false, desde: hoje },
   };
+  if (anterior) {
+    novo.fofa.antes = { brechas: cacador.fofa?.brechas || montarFofa(anterior).brechas };
+    novo.fofa.derrotado = derrotado ? antigo.id : null;
+  }
+  if (derrotado) {
+    novo.viloesDerrotados = [...(cacador.viloesDerrotados || []), { id: antigo.id, area: antigo.area, quando: hoje }];
+  }
+  return novo;
+}
+
+// O último teste completo concluído (ou null).
+export function ultimoConcluido(registros) {
+  return registros.filter((r) => r.tipo === "completo" && r.status === "concluido").pop() || null;
 }
 
 // O vilão cuja missão secundária aparece hoje (ou null). Na Zona só existem as missões mínimas.
 export function vilaoComMissao(cacador) {
   if (!cacador?.vilao?.aceitouMissao || cacador.zona?.ativa) return null;
   return VILOES[cacador.vilao.id] || null;
-}
-
-// O último teste completo concluído (ou null).
-export function ultimoConcluido(registros) {
-  return registros.filter((r) => r.tipo === "completo" && r.status === "concluido").pop() || null;
 }
 
 // ---- Gravação ----

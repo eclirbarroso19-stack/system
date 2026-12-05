@@ -4,13 +4,13 @@ import { el, botao, barra, mensagemSistema, mensagemComRank } from "../ui.js";
 import { botaoCvv } from "../cvv-ui.js";
 import { avisos, mensagens, perguntasDespertar, preencher } from "../textos.js";
 import { portaisTeste, testeCompleto as t } from "../textos-v2.js";
-import { PORTAIS, DESAFIOS_POR_PORTAL, servicoTeste, estadoDoTeste, notaDoPortal, precisaCuidado } from "../nucleo/teste.js";
+import { PORTAIS, DESAFIOS_POR_PORTAL, servicoTeste, estadoDoTeste, notaDoPortal, precisaCuidado, reavaliacaoDisponivel } from "../nucleo/teste.js";
 import { AREAS } from "../nucleo/regras.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { radar } from "../radar.js";
 import { criarLigador } from "../rascunho-ui.js";
-import { cartaArmas, cartaBrechas, cartaPortais, cartaViloes, cartaVilao, emSequencia, passoInimigo } from "../fofa-ui.js";
+import { cartaArmas, cartaBrechas, cartaPortais, cartaViloes, cartaVilao, antesDepois, mensagemDerrota, emSequencia, passoInimigo } from "../fofa-ui.js";
 import { servicoFofa } from "../nucleo/fofa.js";
 
 const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
@@ -33,7 +33,7 @@ export async function montar(elemento, arg) {
   }
   const cacador = await lerCacador();
   const inicial = await servicoTeste.carregar();
-  if (!inicial.registro && cacador.testeCompleto) { location.replace("#status"); return; }
+  if (!inicial.registro && cacador.testeCompleto && !reavaliacaoDisponivel(cacador, diaDoJogo())) { location.replace("#status"); return; }
 
   const mostrar = (...filhos) => { elemento.replaceChildren(...filhos); window.scrollTo(0, 0); };
   const pausar = () => botao(t.pausar, "fantasma", () => { location.hash = "#status"; });
@@ -171,17 +171,20 @@ export async function montar(elemento, arg) {
 }
 
 // Parte final do resultado, depois dos ranks: radar, 4 cartas (uma por vez), o inimigo e o vilão.
+// Na reavaliação (existe f.antes): derrota do vilão e as BRECHAS antes × depois.
 export function montarResultado({ cacador }) {
   const ligar = criarLigador();
   const f = cacador.fofa;
   return [emSequencia([
     { criar: () => radar(Object.fromEntries(AREAS.map((a) => [a, cacador.ranksArea[a].nota]))) },
-    { criar: () => mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })) },
+    ...(f.antes
+      ? [...(f.derrotado ? [{ criar: () => mensagemDerrota(f.derrotado), espera: 1500 }] : []), { criar: () => antesDepois(f), espera: 1500 }]
+      : [{ criar: () => mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })) }]),
     { criar: () => cartaArmas(f) },
     { criar: () => cartaBrechas(f) },
     { criar: () => cartaPortais(f, ligar) },
     { criar: () => cartaViloes(f, ligar) },
-    passoInimigo(),
+    ...(!f.antes || f.derrotado ? [passoInimigo()] : []), // o inimigo só se apresenta quando é novo
     { criar: () => cartaVilao(cacador), espera: 400 },
     { criar: () => el("div", { class: "grupo-botoes" }, [botao(t.entrar, "primario", () => { location.hash = "#status"; })]) },
   ])];

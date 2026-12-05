@@ -4,8 +4,9 @@ import { lerCacador } from "../nucleo/cacador.js";
 import { lerMP } from "../nucleo/saude.js";
 import { nivelDe, AREAS, areasMaisFracas, aplicarTetoDiagnostico } from "../nucleo/regras.js";
 import { perguntasDespertar } from "../textos.js";
-import { testeCompleto } from "../textos-v2.js";
-import { servicoTeste } from "../nucleo/teste.js";
+import { testeCompleto, fofa as textosFofa } from "../textos-v2.js";
+import { servicoTeste, reavaliacaoDisponivel } from "../nucleo/teste.js";
+import { diaDoJogo } from "../nucleo/dia.js";
 import { radar } from "../radar.js";
 import { servicoFofa } from "../nucleo/fofa.js";
 import { secaoFofa } from "../fofa-ui.js";
@@ -71,14 +72,15 @@ export async function montar(elemento) {
     ]);
   }));
 
-  // Teste do Despertar completo: o cartão some depois de concluído.
-  const emAndamento = !c.testeCompleto && !!(await servicoTeste.carregar()).registro;
-  const teste = c.testeCompleto ? null : el("div", { class: "cartao destaque-noite" }, [
-    el("h2", { class: "subtitulo-azul", texto: testeCompleto.cartao }),
+  // Cartão do teste: antes do 1º teste completo, ou na reavaliação (90 dias depois).
+  const aberto = !!(await servicoTeste.carregar()).registro;
+  const mostrarTeste = !c.testeCompleto || aberto || reavaliacaoDisponivel(c, diaDoJogo());
+  const teste = mostrarTeste ? el("div", { class: "cartao destaque-noite" }, [
+    el("h2", { class: "subtitulo-azul", texto: c.testeCompleto ? textosFofa.reavaliacao : testeCompleto.cartao }),
     el("div", { class: "grupo-botoes" }, [
-      botao(emAndamento ? testeCompleto.continuar : testeCompleto.comecar, "primario", () => { location.hash = "#teste"; }),
+      botao(aberto ? testeCompleto.continuar : testeCompleto.comecar, "primario", () => { location.hash = "#teste"; }),
     ]),
-  ]);
+  ]) : null;
 
   elemento.replaceChildren(
     el("h1", { class: "titulo-tela", texto: "STATUS" }),

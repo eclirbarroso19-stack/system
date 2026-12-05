@@ -51,9 +51,9 @@ export function deslocamentoTeste() {
   } catch { return 0; }
 }
 
-export function avancarDiaTeste() {
+export function avancarDiaTeste(dias = 1) {
   if (!modoTeste()) return;
-  try { localStorage.setItem(CHAVE_DESLOCAMENTO, String(deslocamentoTeste() + UM_DIA)); } catch { /* sem localStorage */ }
+  try { localStorage.setItem(CHAVE_DESLOCAMENTO, String(deslocamentoTeste() + dias * UM_DIA)); } catch { /* sem localStorage */ }
 }
 
 export function zerarDeslocamentoTeste() {

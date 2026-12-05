@@ -90,6 +90,13 @@ export async function montar(elemento) {
         location.hash = "#missoes";
         window.dispatchEvent(new Event("hashchange"));
       }),
+      botao("AVANÇAR 90 DIAS", "fantasma", async () => {
+        avancarDiaTeste(90);
+        await abrirDia();
+        toast("90 dias avançaram. Veja a aba STATUS.");
+        location.hash = "#status";
+        window.dispatchEvent(new Event("hashchange"));
+      }),
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
         const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";
