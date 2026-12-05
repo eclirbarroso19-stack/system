@@ -2,9 +2,9 @@
 // O Claude Code atualiza este arquivo junto com o PAINEL.md ao fim de cada etapa.
 // status: "feito" | "andamento" | "aberto"
 window.PAINEL = {
-  atualizadoEm: "04/12/2026",
-  etapaAtual: "1.8",
-  proximoPasso: "v1 concluída. Planejar a v2 com o Claude no projeto",
+  atualizadoEm: "05/12/2026",
+  etapaAtual: "2.1",
+  proximoPasso: "Começar a v2: etapa 2.1, Teste do Despertar completo (v2/2.1-teste-despertar.md)",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",
@@ -31,13 +31,13 @@ window.PAINEL = {
     {
       id: "2", nome: "v2", subtitulo: "Diagnóstico completo + Dinheiro",
       etapas: [
-        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.5", nome: "Monstros + Missão da Reserva", dias: 3, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.6", nome: "Relatório do Mês", dias: 3, status: "aberto", arquivo: "v2/esboco.md" },
-        { id: "2.7", nome: "Uso real e ajustes", dias: 5, status: "aberto", arquivo: "v2/esboco.md" }
+        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "aberto", arquivo: "v2/2.1-teste-despertar.md" },
+        { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "aberto", arquivo: "v2/2.2-fofa-vilao.md" },
+        { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "aberto", arquivo: "v2/2.3-espelho-dinheiro.md" },
+        { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "aberto", arquivo: "v2/2.4-dungeon-baus.md" },
+        { id: "2.5", nome: "Monstros + Missão da Reserva", dias: 3, status: "aberto", arquivo: "v2/2.5-monstros-reserva.md" },
+        { id: "2.6", nome: "Relatório do Mês + Exame Rank D", dias: 3, status: "aberto", arquivo: "v2/2.6-relatorio-mes.md" },
+        { id: "2.7", nome: "Uso real e ajustes", dias: 5, status: "aberto", arquivo: "v2/2.7-uso-real.md" }
       ]
     },
     {
@@ -88,6 +88,7 @@ window.PAINEL = {
     }
   ],
   diario: [
+    { data: "05/12/2026", texto: "Prompts da v2 escritos pelo Claude no projeto (2.1 a 2.7), a partir do desenho aprovado em textos-v2.md. Livro atualizado com o XP das conquistas do Ouro (tabela 3.1). CLAUDE.md passa a apontar também para textos-v2.md." },
     { data: "04/12/2026", texto: "Ajuste 1.8.2 (v1.1.2): o botão vermelho da tela MENTE mostra 💙 CVV 188 · apoio emocional 24h e abre uma explicação com LIGAR 188 e FECHAR; rascunho automático nos campos de texto (Ritual da Noite, Missão Principal, nota do Ouro e nome no Despertar), gravado após 1 s de pausa com o dia do jogo, recuperado ao reabrir e apagado ao concluir/salvar ou quando o dia vira; 95 testes. Decisões: os rascunhos ficam na gaveta meta (sem mudar a versão dos dados); o texto da Missão Principal só é salvo de vez no RAID DE FOCO ou em JÁ CONCLUÍ; campos de número e a confirmação de APAGAR ficaram sem rascunho; o texto também é gravado na hora ao minimizar o app." },
     { data: "30/11/2026", texto: "Ajuste 1.8.1 (v1.1.1): na tela OURO o cartão HOJE fica aberto e o resto do mês fica em DIAS ANTERIORES, um dia por linha, que abre ao tocar; mudança nos dias de treino só vale a partir do dia seguinte (a escolha do começo do dia fica guardada no registro do dia); 89 testes. Decisões: dia só com entrada mostra apenas o +R$; ao salvar com data passada, o dia já aparece aberto; a primeira escolha dos dias também só vale no dia seguinte (até lá vale a anterior ou o padrão seg/qua/sex); aviso novo na tela CORPO: A mudança vale a partir de amanhã. Resolve o ponto de atenção anotado na 1.8." },
     { data: "29/11/2026", texto: "Etapa 1.8 concluída (v1.1.0), ajustes após 5 dias de uso real: o alerta das 21h diz os nomes das missões pendentes (sono com NÃO e Ouro com impulso contam como falhou hoje); gasto e entrada com data passada (até 60 dias, sem XP, sem mexer na missão 4); descanso planejado só em dia que não é de treino; dados fictícios completos no modo de teste; regras de 29/11 no Livro; 84 testes. Decisões: a data fica na tela do valor (o gasto continua em 3 toques); a lista do Ouro passou a mostrar todos os lançamentos do mês escolhido, para os antigos poderem ser vistos e editados; editar ou apagar lançamento de outro dia não mexe na missão de hoje; textos novos anotados no textos-v1.md. Atenção para a v2: mudar os dias de treino no próprio dia ainda libera o descanso." },

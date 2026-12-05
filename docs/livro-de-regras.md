@@ -117,9 +117,13 @@ O nível 100 leva cerca de **1,5 a 2 anos** de uso consistente (~153 mil XP). Co
 | Missão de conexão | 10 | 1 |
 | Ritual espiritual | 10 | 1 |
 | Meta mensal dos Baús | até 300 (proporcional à %) | até 30 |
+| Monstro (dívida) derrotado | 50 | 5 |
+| Guardião do rio da Reserva (25/50/75%) | 50 | 5 |
+| Guardião da Cheia (reserva 100%) | 150 | 15 |
+| Andar da Dungeon do Ouro concluído | 200 | 20 |
 | **Boss Semanal derrotado** | **o XP que falta para o próximo nível** | 20 |
 
-**Contra "farm":** no máximo **300 XP por dia** (sem contar o Boss e a meta mensal) e **1 Boss por semana**.
+**Contra "farm":** no máximo **300 XP por dia** (sem contar o Boss, a meta mensal e as conquistas do Ouro: monstros, guardiões e andares) e **1 Boss por semana**.
 
 ---
 

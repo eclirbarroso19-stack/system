@@ -10,7 +10,7 @@ O Eclir é iniciante em programação (1º semestre de ADS), mora em Jutaí-AM (
 
 1. **Leia `docs/prompts/PAINEL.md`** para saber em que etapa estamos e o que já foi feito.
 2. **Leia o arquivo da etapa** em `docs/prompts/vN/` e siga a seção "Especificação" à risca.
-3. **Não faça perguntas.** O Eclir só consegue mandar cerca de 2 mensagens por dia. Dúvida de regra se resolve pelo Livro (`docs/livro-de-regras.md`). Dúvida de texto, por `docs/textos-v1.md`. Se nada resolver, escolha a opção mais simples, siga em frente e anote a decisão no Diário de Bordo do PAINEL.
+3. **Não faça perguntas.** O Eclir só consegue mandar cerca de 2 mensagens por dia. Dúvida de regra se resolve pelo Livro (`docs/livro-de-regras.md`). Dúvida de texto, por `docs/textos-v1.md` e `docs/textos-v2.md`. Se nada resolver, escolha a opção mais simples, siga em frente e anote a decisão no Diário de Bordo do PAINEL.
 4. **Trabalhe em sub-passos.** Ao terminar cada sub-passo da etapa: rode os testes, marque o sub-passo no PAINEL e faça um commit. Se a mensagem acabar no meio, o próximo prompt retoma do PAINEL.
 5. **Ao terminar a etapa:**
    - atualize `docs/prompts/PAINEL.md` **e** `docs/prompts/painel-dados.js` (os dois sempre iguais);
@@ -25,7 +25,7 @@ O Eclir é iniciante em programação (1º semestre de ADS), mora em Jutaí-AM (
 ## 2. Ordem de autoridade
 
 `docs/livro-de-regras.md` (regras do jogo) > arquivo da etapa > este CLAUDE.md > seu bom senso.
-Textos que aparecem no app vêm **literalmente** de `docs/textos-v1.md`. Não invente textos de sistema novos sem necessidade.
+Textos que aparecem no app vêm **literalmente** de `docs/textos-v1.md` (v1) e `docs/textos-v2.md` (v2). Não invente textos de sistema novos sem necessidade.
 
 ## 3. Regras técnicas (não negociáveis)
 
@@ -94,7 +94,7 @@ system/
 ├─ js/
 │  ├─ config.js            # VERSAO_APP, VERSAO_DADOS
 │  ├─ app.js               # inicia, rotas por hash (#missoes, #status...), menu
-│  ├─ textos.js            # TODOS os textos do app (vindos de docs/textos-v1.md)
+│  ├─ textos.js            # TODOS os textos do app (vindos de docs/textos-v1.md e textos-v2.md)
 │  ├─ ui.js                # componentes: mensagemSistema(), barra(), botao(), modal()
 │  ├─ nucleo/              # lógica pura, sem DOM
 │  │  ├─ dia.js            # diaDoJogo(), virada às 4h, horasAteVirada()
@@ -113,7 +113,7 @@ system/
 
 ## 7. Modelo de dados (completo desde a v1, Livro 16.1)
 
-O banco IndexedDB se chama `system`. A versão dos dados é `VERSAO_DADOS = 1`. Crie **todas** as stores já na v1, mesmo as que só serão usadas depois, para nenhuma versão futura perder dados.
+O banco IndexedDB se chama `system`. A versão dos dados é `VERSAO_DADOS = 1` na v1 e passa a `2` na etapa 2.1 (migração só acrescenta campos). Crie **todas** as stores já na v1, mesmo as que só serão usadas depois, para nenhuma versão futura perder dados.
 
 | Store | Chave | Conteúdo principal | Usada a partir de |
 |---|---|---|---|
@@ -144,7 +144,7 @@ O banco IndexedDB se chama `system`. A versão dos dados é `VERSAO_DADOS = 1`. 
 
 - **XP do nível N para N+1** = `50 + 30 × N`.
   - O nível é calculado a partir do `xpTotal`. **XP nunca diminui.**
-  - Limite de **300 XP por dia** (o Boss e a meta mensal ficam fora do limite).
+  - Limite de **300 XP por dia** (o Boss, a meta mensal e as conquistas do Ouro ficam fora do limite).
 - **Recompensas:** tabela do Livro 3.1.
 - **Rank da área** pela nota:
   - 0–19 E · 20–39 D · 40–59 C · 60–74 B · 75–89 A · 90–100 S.
