@@ -1,6 +1,6 @@
 // Teste do Despertar completo (etapa 2.1). Respostas e dados aqui são fictícios.
-import { PORTAIS, TETO_TESTE_COMPLETO, notaDoPortal, precisaCuidado, portalExpirado, estadoDoTeste } from "../js/nucleo/teste.js";
-import { AREAS } from "../js/nucleo/regras.js";
+import { PORTAIS, TETO_TESTE_COMPLETO, notaDoPortal, precisaCuidado, portalExpirado, estadoDoTeste, criarServicoTeste } from "../js/nucleo/teste.js";
+import { AREAS, criarCacadorInicial } from "../js/nucleo/regras.js";
 import { portaisTeste, testeCompleto } from "../js/textos-v2.js";
 
 function igual(real, esperado) {
@@ -10,7 +10,90 @@ function igual(real, esperado) {
 const noNode = typeof process !== "undefined" && !!process.versions?.node;
 const seis = (v) => [v, v, v, v, v, v];
 
+// Banco de mentira, na memória. Guarda cópias, como o IndexedDB.
+function bancoFalso() {
+  const mundo = { hoje: "2026-11-24", registros: [], cacador: criarCacadorInicial("Fictício"), gravacoes: 0 };
+  for (const a of AREAS) mundo.cacador.ranksArea[a] = { nota: 50, rank: "C", provisorio: true };
+  const guardar = (r) => { mundo.registros[r.id - 1] = structuredClone(r); mundo.gravacoes++; };
+  mundo.servico = criarServicoTeste({
+    listar: async () => structuredClone(mundo.registros),
+    adicionar: async (r) => { const id = mundo.registros.length + 1; guardar({ ...r, id }); return id; },
+    salvar: async (r) => guardar(r),
+    lerCacador: async () => structuredClone(mundo.cacador),
+    salvarComCacador: async (r, c) => { guardar(r); mundo.cacador = structuredClone(c); },
+    hoje: () => mundo.hoje,
+    quando: () => 1,
+  });
+  return mundo;
+}
+
+async function fazerPortal(mundo, area, valor, de = 0, ate = 6) {
+  let r;
+  for (let i = de; i < ate; i++) r = await mundo.servico.responder(area, i, valor);
+  return r;
+}
+
 export const testesTeste = [
+  { nome: "teste: cada toque grava na hora e a retomada volta no mesmo desafio", async rodar() {
+    const m = bancoFalso();
+    igual((await m.servico.carregar()).registro, null);
+    await fazerPortal(m, "financas", 2, 0, 3);
+    igual(m.registros.length, 1); igual(m.gravacoes, 3);
+    const { registro, estado } = await m.servico.carregar();
+    igual(registro.status, "andamento"); igual(registro.tipo, "completo");
+    igual(estado.portalAtual, 0); igual(estado.desafioAtual, 3);
+    // voltar e trocar uma resposta não cria outra
+    await m.servico.responder("financas", 0, 4);
+    igual(m.registros[0].portais.financas.respostas.join(), "4,2,2,,,");
+    igual(m.cacador.ranksArea.financas.provisorio, true);
+  } },
+  { nome: "teste: portal fechado atualiza o rank e o atributo na hora", async rodar() {
+    const m = bancoFalso();
+    const r = await fazerPortal(m, "financas", 3);
+    igual(r.fechou, true); igual(r.concluiu, false);
+    igual(m.cacador.ranksArea.financas.nota, 75); igual(m.cacador.ranksArea.financas.rank, "A");
+    igual(m.cacador.ranksArea.financas.provisorio, false);
+    igual(m.cacador.ranksArea.corpo.provisorio, true);
+    igual(m.cacador.atributos.financas, 75);
+    igual(m.cacador.testeCompleto, null);
+    // um toque atrasado num portal já fechado é ignorado
+    igual(await m.servico.responder("financas", 5, 0), null);
+    igual(m.cacador.ranksArea.financas.nota, 75);
+  } },
+  { nome: "teste: o 7º portal conclui, dá o título Desperto uma vez e não dá XP", async rodar() {
+    const m = bancoFalso();
+    let r;
+    for (const a of AREAS) r = await fazerPortal(m, a, 4);
+    igual(r.concluiu, true);
+    igual(m.registros.length, 1); igual(m.registros[0].status, "concluido"); igual(m.registros[0].concluidoEm, "2026-11-24");
+    igual(m.cacador.testeCompleto, "2026-11-24"); igual(m.cacador.titulo, "Desperto");
+    igual(m.cacador.titulos.join(), "O Mais Fraco de Todos,Desperto");
+    igual(m.cacador.xpTotal, 0); igual(m.cacador.rankCacador, "E");
+    igual(Object.values(m.cacador.ranksArea).every((v) => v.rank === "A" && !v.provisorio), true);
+    igual(m.cacador.atributos.forca, 89); igual(m.cacador.atributos.espirito, 89);
+    igual((await m.servico.carregar()).registro, null);
+  } },
+  { nome: "teste: RECOMEÇAR ESTE PORTAL zera só o portal atual", async rodar() {
+    const m = bancoFalso();
+    await fazerPortal(m, "financas", 2);
+    await fazerPortal(m, "corpo", 2, 0, 4);
+    await m.servico.recomecarPortal();
+    const { registro, estado } = await m.servico.carregar();
+    igual(registro.portais.corpo, undefined); igual(registro.portais.financas.nota, 50);
+    igual(estado.portalAtual, 1); igual(estado.desafioAtual, 0);
+  } },
+  { nome: "teste: portal parado há 8 dias recomeça só ele", async rodar() {
+    const m = bancoFalso();
+    await fazerPortal(m, "financas", 2);
+    await fazerPortal(m, "corpo", 2, 0, 4);
+    m.hoje = "2026-12-02";
+    const { registro, estado } = await m.servico.carregar();
+    igual(estado.expirou, true); igual(estado.desafioAtual, 0);
+    igual(registro.portais.corpo, undefined); igual(m.registros[0].portais.corpo, undefined);
+    igual(registro.portais.financas.nota, 50);
+    await m.servico.responder("corpo", 0, 1);
+    igual(m.registros[0].portais.corpo.iniciadoEm, "2026-12-02");
+  } },
   { nome: "teste: 7 portais na ordem das áreas, 6 desafios com 5 opções (42)", rodar() {
     igual(PORTAIS.join(), AREAS.join());
     igual(Object.keys(portaisTeste).join(), AREAS.join());

@@ -1,8 +1,10 @@
-// Teste do Despertar completo (Livro 12): 7 portais de 6 desafios. Lógica pura, sem DOM.
+// Teste do Despertar completo (Livro 12): 7 portais de 6 desafios. Sem DOM.
+// Em cima ficam as regras puras; no fim, a gravação em "diagnosticos".
 // Os textos ficam em textos-v2.js. Respostas = índices de 0 a 4 (null = ainda sem resposta).
 // Privacidade: nenhuma resposta vai para log ou console.
 import { AREAS, rankDaNota, notaDaOpcao } from "./regras.js";
-import { diasEntre } from "./dia.js";
+import { diasEntre, diaDoJogo, agora } from "./dia.js";
+import { listar, adicionar, salvar, obter, gravarJuntos } from "./db.js";
 
 export const PORTAIS = AREAS; // um portal por área, na ordem fixa
 export const DESAFIOS_POR_PORTAL = 6;
@@ -70,3 +72,120 @@ export function estadoDoTeste(registro, hoje) {
   }
   return { portalAtual: indice, desafioAtual: desafio, concluido: false, expirou };
 }
+
+export const TITULO_DESPERTO = "Desperto";
+
+export function novoRegistro(hoje, quando) {
+  return { tipo: "completo", status: "andamento", dia: hoje, quando, iniciadoEm: hoje, concluidoEm: null, portais: {} };
+}
+
+// Grava uma resposta no portal atual. A 6ª fecha o portal; o 7º portal fechado conclui o teste.
+// Devolve { registro (cópia nova), fechou, concluiu } ou null se não é mais o portal atual.
+export function responder(registro, area, desafio, valor, hoje) {
+  if (registro.status !== "andamento" || PORTAIS[estadoDoTeste(registro, hoje).portalAtual] !== area) return null;
+  if (!Number.isInteger(valor) || valor < 0 || valor > 4) throw new Error("Resposta inválida.");
+  if (!Number.isInteger(desafio) || desafio < 0 || desafio >= DESAFIOS_POR_PORTAL) throw new Error("Desafio inválido.");
+  const novo = structuredClone(registro);
+  const portal = novo.portais[area]
+    || { respostas: new Array(DESAFIOS_POR_PORTAL).fill(null), iniciadoEm: hoje, concluidoEm: null, nota: null, rank: null };
+  portal.respostas[desafio] = valor;
+  novo.portais[area] = portal;
+  const fechou = portalCompleto(portal.respostas);
+  if (fechou) {
+    const { nota, rank } = notaDoPortal(area, portal.respostas);
+    Object.assign(portal, { concluidoEm: hoje, nota, rank });
+  }
+  const concluiu = PORTAIS.every((a) => novo.portais[a]?.concluidoEm);
+  if (concluiu) Object.assign(novo, { status: "concluido", concluidoEm: hoje });
+  return { registro: novo, fechou, concluiu };
+}
+
+// Zera só um portal ainda aberto. Os fechados não mudam.
+export function zerarPortal(registro, area) {
+  const novo = structuredClone(registro);
+  if (!novo.portais[area]?.concluidoEm) delete novo.portais[area];
+  return novo;
+}
+
+// O portal fechado vale na hora: rank medido (não provisório) e atributos iniciais.
+export function aplicarPortalNoCacador(cacador, area, respostas) {
+  const { nota, rank, atributos } = notaDoPortal(area, respostas);
+  return {
+    ...cacador,
+    ranksArea: { ...cacador.ranksArea, [area]: { nota, rank, provisorio: false } },
+    atributos: { ...cacador.atributos, ...atributos },
+  };
+}
+
+// Fim dos 7 portais: título Desperto. Sem XP extra (o Livro não prevê).
+export function concluirNoCacador(cacador, hoje) {
+  const titulos = cacador.titulos || [];
+  return {
+    ...cacador,
+    testeCompleto: hoje,
+    titulo: TITULO_DESPERTO,
+    titulos: titulos.includes(TITULO_DESPERTO) ? titulos : [...titulos, TITULO_DESPERTO],
+  };
+}
+
+// ---- Gravação e retomada ----
+// As dependências entram por parâmetro para os testes rodarem sem banco.
+export function criarServicoTeste(banco) {
+  async function emAndamento() {
+    const lista = await banco.listar();
+    return lista.filter((r) => r.tipo === "completo" && r.status === "andamento").pop() || null;
+  }
+
+  return {
+    // Teste em andamento (ou null). Portal expirado volta zerado.
+    async carregar() {
+      let registro = await emAndamento();
+      if (!registro) return { registro: null, estado: estadoDoTeste(null, banco.hoje()) };
+      const estado = estadoDoTeste(registro, banco.hoje());
+      if (estado.expirou) {
+        registro = zerarPortal(registro, PORTAIS[estado.portalAtual]);
+        await banco.salvar(registro);
+      }
+      return { registro, estado };
+    },
+
+    // Chamada a cada toque: grava na hora. O registro nasce na primeira resposta.
+    // Ao fechar um portal, registro e caçador são gravados juntos (ou os dois, ou nenhum).
+    async responder(area, desafio, valor) {
+      const hoje = banco.hoje();
+      let registro = (await emAndamento()) || novoRegistro(hoje, banco.quando());
+      if (registro.id !== undefined && estadoDoTeste(registro, hoje).expirou) registro = zerarPortal(registro, area);
+      const r = responder(registro, area, desafio, valor, hoje);
+      if (!r) return null;
+      if (!r.fechou) {
+        if (r.registro.id === undefined) r.registro.id = await banco.adicionar(r.registro);
+        else await banco.salvar(r.registro);
+        return { ...r, cacador: null };
+      }
+      let cacador = aplicarPortalNoCacador(await banco.lerCacador(), area, r.registro.portais[area].respostas);
+      if (r.concluiu) cacador = concluirNoCacador(cacador, hoje);
+      await banco.salvarComCacador(r.registro, cacador);
+      return { ...r, cacador };
+    },
+
+    // RECOMEÇAR ESTE PORTAL: zera só o portal atual.
+    async recomecarPortal() {
+      const registro = await emAndamento();
+      if (!registro) return null;
+      const novo = zerarPortal(registro, PORTAIS[estadoDoTeste(registro, banco.hoje()).portalAtual]);
+      await banco.salvar(novo);
+      return novo;
+    },
+  };
+}
+
+// O que o app usa, ligado ao IndexedDB.
+export const servicoTeste = criarServicoTeste({
+  listar: () => listar("diagnosticos"),
+  adicionar: (r) => adicionar("diagnosticos", r),
+  salvar: (r) => salvar("diagnosticos", r),
+  lerCacador: () => obter("cacador", "eu"),
+  salvarComCacador: (r, c) => gravarJuntos({ diagnosticos: [r], cacador: [c] }),
+  hoje: () => diaDoJogo(),
+  quando: () => agora().getTime(),
+});
