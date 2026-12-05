@@ -7,8 +7,13 @@ function igual(real, esperado) {
   if (real !== esperado) throw new Error(`esperado ${esperado}, veio ${real}`);
 }
 
+const noNode = typeof process !== "undefined" && !!process.versions?.node;
+
 // Roda f com location/localStorage falsos e restaura tudo no fim.
+// Só no Node: o navegador não deixa trocar o location, e estes testes chamam limparTudo(),
+// que não pode nunca encostar num banco de verdade.
 async function comAmbiente(busca, f, guardado = {}) {
+  if (!noNode) return; // no navegador, estes testes são pulados
   const antes = { location: globalThis.location, localStorage: globalThis.localStorage, sessionStorage: globalThis.sessionStorage };
   const dados = { ...guardado };
   const falso = {

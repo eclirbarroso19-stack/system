@@ -2,9 +2,9 @@
 // O Claude Code atualiza este arquivo junto com o PAINEL.md ao fim de cada etapa.
 // status: "feito" | "andamento" | "aberto"
 window.PAINEL = {
-  atualizadoEm: "05/12/2026",
-  etapaAtual: "2.1",
-  proximoPasso: "Começar a v2: etapa 2.1, Teste do Despertar completo (v2/2.1-teste-despertar.md)",
+  atualizadoEm: "04/12/2026",
+  etapaAtual: "2.2",
+  proximoPasso: "Começar a etapa 2.2, FOFA em jogo + vilão pessoal (v2/2.2-fofa-vilao.md)",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",
@@ -31,7 +31,7 @@ window.PAINEL = {
     {
       id: "2", nome: "v2", subtitulo: "Diagnóstico completo + Dinheiro",
       etapas: [
-        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "andamento", arquivo: "v2/2.1-teste-despertar.md" },
+        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "feito", arquivo: "v2/2.1-teste-despertar.md" },
         { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "aberto", arquivo: "v2/2.2-fofa-vilao.md" },
         { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "aberto", arquivo: "v2/2.3-espelho-dinheiro.md" },
         { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "aberto", arquivo: "v2/2.4-dungeon-baus.md" },
@@ -88,6 +88,7 @@ window.PAINEL = {
     }
   ],
   diario: [
+    { data: "04/12/2026", texto: "Etapa 2.1 concluída (v2.0.0): Teste do Despertar completo (7 portais, 42 desafios), resposta gravada a cada toque, pausa e retomada, portal com mais de 7 dias recomeça, rank e atributos valendo ao fechar cada portal, mensagem calma com CVV 188 na Mente e no Espírito, título Desperto, migração dos dados 1 → 2 (no aparelho e no backup) e teste fictício pela metade no modo de teste; 115 testes, também conferidos no Chrome sem janela em 360 e 320 px. Decisões: o registro do teste só nasce na primeira resposta; nos portais sensíveis a mensagem calma vem antes do rank; dentro do teste o botão CVV é azul (sem vermelho) e aparece, com o aviso de psicólogo, em todas as telas do Portal da Mente; o fechamento do 7º portal não tem PAUSAR (para não perder a tela final); portal expirado zera sem aviso; refazer o Despertar Rápido no meio do teste não marca área medida como provisória; os 7 testes de deslocamento passam a ser pulados no navegador (falhavam no tests.html desde a 1.0.1). Atenção para a 2.4: na migração, gasto antigo de Dívidas ficou no Baú Necessidades (ainda não há perfil) e Outros ficou sem Baú; gastos lançados depois da 2.1 e antes da 2.4 não terão o campo bau." },
     { data: "05/12/2026", texto: "Prompts da v2 escritos pelo Claude no projeto (2.1 a 2.7), a partir do desenho aprovado em textos-v2.md. Livro atualizado com o XP das conquistas do Ouro (tabela 3.1). CLAUDE.md passa a apontar também para textos-v2.md." },
     { data: "04/12/2026", texto: "Ajuste 1.8.2 (v1.1.2): o botão vermelho da tela MENTE mostra 💙 CVV 188 · apoio emocional 24h e abre uma explicação com LIGAR 188 e FECHAR; rascunho automático nos campos de texto (Ritual da Noite, Missão Principal, nota do Ouro e nome no Despertar), gravado após 1 s de pausa com o dia do jogo, recuperado ao reabrir e apagado ao concluir/salvar ou quando o dia vira; 95 testes. Decisões: os rascunhos ficam na gaveta meta (sem mudar a versão dos dados); o texto da Missão Principal só é salvo de vez no RAID DE FOCO ou em JÁ CONCLUÍ; campos de número e a confirmação de APAGAR ficaram sem rascunho; o texto também é gravado na hora ao minimizar o app." },
     { data: "30/11/2026", texto: "Ajuste 1.8.1 (v1.1.1): na tela OURO o cartão HOJE fica aberto e o resto do mês fica em DIAS ANTERIORES, um dia por linha, que abre ao tocar; mudança nos dias de treino só vale a partir do dia seguinte (a escolha do começo do dia fica guardada no registro do dia); 89 testes. Decisões: dia só com entrada mostra apenas o +R$; ao salvar com data passada, o dia já aparece aberto; a primeira escolha dos dias também só vale no dia seguinte (até lá vale a anterior ou o padrão seg/qua/sex); aviso novo na tela CORPO: A mudança vale a partir de amanhã. Resolve o ponto de atenção anotado na 1.8." },
