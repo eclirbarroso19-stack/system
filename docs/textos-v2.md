@@ -670,3 +670,26 @@ Passou de andar: `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]` + XP (valor definido na
 - Melhor sequência do mês.
 
 **Fechamento:** `[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/6. +{XP} XP.]`
+
+## Ajuste 2.4.1: Pergaminho dos Baús — APROVADO 05/12
+
+Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspirado na ideia geral dos "potes" de dinheiro (sem citar livro nenhum).
+
+**Quando aparece:** na primeira vez que o caçador abre o OURO, antes do `CONFIGURAR OS BAÚS`, numa tela que rola (Pergaminho). Botão no fim: `ENTENDI. CONFIGURAR OS BAÚS`. Depois disso, cada carta mostra só o lembrete curto, e um ⓘ no topo da Dungeon reabre o Pergaminho. O Baú de Guerra só aparece no Pergaminho de quem tem esse Baú no perfil.
+
+**Abertura:** `[O SISTEMA REVELA A LEI DOS BAÚS: QUEM NÃO DÁ DESTINO AO DINHEIRO VÊ O DINHEIRO ESCOLHER O DESTINO SOZINHO.]`
+*Quem prospera não começa ganhando mais. Começa cuidando bem do pouco. Antes de gastar, cada real que entra recebe uma missão. Os Baús são essas missões.*
+
+| Baú | Pergaminho (1ª vez) | Lembrete na carta |
+|---|---|---|
+| 🏠 Necessidades | O que mantém sua casa de pé: aluguel, luz, rancho, gasolina. Se ele engole tudo, a missão é fazer caber, não fingir que não existe. | Viver bem, sem desperdício. |
+| 🕊️ Liberdade | O dinheiro que nunca se gasta. É a semente que um dia trabalha por você. Até R$ 1 por dia ensina sua cabeça que você é alguém que guarda. | Só entra. Trabalha pelo seu eu do futuro. |
+| 📚 Educação | Investir em você: curso, livro, faculdade, ferramenta. É o Baú que aumenta o tamanho de todos os outros. | Quem aprende mais, ganha mais. |
+| 🌳 Longo Prazo | Primeiro a reserva de emergência, para quando a cheia vier. Depois os sonhos grandes: moto, casa, viagem. | Reserva primeiro, sonho depois. |
+| 🎉 Diversão | Gastar com alegria e sem culpa. Quem só aperta o cinto um dia arrebenta e gasta tudo. É este Baú que faz o plano durar. | Prêmio sem culpa. Por isso nunca é zero. |
+| 🤲 Doação | Dízimo, oferta, ajudar alguém. Dar lembra que o dinheiro é ferramenta, não dono. Sem dinheiro sobrando? Doe tempo. | O que você dá também te forma. |
+| ⚔️ Guerra | Só aparece para quem tem dívida: é a munição contra os monstros. Todo mês, uma parte vai direto para derrubá-los. Quando o último cai, este Baú se desfaz e o dinheiro dele passa a encher a Liberdade e o Longo Prazo. | Munição contra os monstros. Some quando eles caem. |
+
+**Outros textos aprovados no ajuste 2.4.1:**
+- Mente ou Espiritualidade caindo de rank na carta EVOLUÇÃO: `{ÁREA}: {R1} → {R2}. FASE PESADA. NÃO É FRAQUEZA: É HORA DE CUIDAR DE VOCÊ.` + botão CVV com o aviso de psicólogo (princípio 10).
+- Resumo do mês: Doação e dízimo numa linha própria, `Doação: {VALOR}`, sem etiqueta NÃO ESSENCIAL.
