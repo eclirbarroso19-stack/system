@@ -440,3 +440,56 @@ export const testeCompleto = {
   titulo: "Desperto",
   entrar: "ENTRAR",
 };
+
+// ---- Etapa 2.2: FOFA em jogo + vilão pessoal ----
+export const fofa = {
+  secao: "FOFA",
+  armas: "ARMAS",
+  brechas: "BRECHAS",
+  portais: "PORTAIS",
+  viloes: "VILÕES",
+  melhorArma: "sua melhor arma: {TÍTULO}",
+  portalOculto: "PORTAL OCULTO: ???",
+  paraAbrir: "Para abrir: {CONDIÇÃO}",
+  oportunidade: "uma oportunidade real que você tem agora",
+  oportunidadeExemplos: "curso, cliente, concurso…",
+  ameaca: "uma ameaça de fora que você vê chegando",
+  ameacaExemplos: "cheia, contrato acabando…",
+  inimigo: "[O SISTEMA IDENTIFICOU SEU INIMIGO. ELE VIVE NA SUA BRECHA MAIS FUNDA. TODO CAÇADOR TEM UM. OS FORTES O ENCARAM.]",
+  brechaDeEntrada: "ENTROU PELA BRECHA: {BRECHA}",
+  comoEnfraquecer: "COMO ENFRAQUECER: {MISSÃO}",
+  aceitar: "ACEITAR",
+  agoraNao: "AGORA NÃO",
+  aceita: "✓ MISSÃO ACEITA",
+  seuVilao: "VILÃO PESSOAL",
+  missaoVilao: "👹 {MISSÃO}",
+  secundaria: "Missão secundária",
+  fechar: "FECHAR",
+  reavaliacao: "REAVALIAÇÃO DISPONÍVEL",
+  derrotado: "[{VILÃO} FOI DERROTADO.]",
+  antes: "ANTES",
+  depois: "DEPOIS",
+};
+
+// "representa": Livro 8. "missao": etapa 2.2 (como enfraquecer).
+export const textosViloes = {
+  mapinguari: { nome: "Mapinguari", representa: "contas grandes / aluguel (chefão do mês na Dungeon)", missao: "olhar o saldo e as contas da semana por 2 minutos" },
+  curupira: { nome: "Curupira", representa: "cartão de crédito (engana com os pés virados)", missao: "não usar o cartão de crédito hoje" },
+  boto: { nome: "Boto", representa: "compra por impulso que seduz", missao: "esperar 24 horas antes de qualquer compra não essencial" },
+  matinta: { nome: "Matinta Pereira", representa: "dormir tarde / roubar o sono", missao: "celular longe da cama às 22h30" },
+  boiuna: { nome: "Boiúna", representa: "chefão do Exame do Corpo mensal", missao: "10 minutos de caminhada ou alongamento" },
+  anhanga: { nome: "Anhangá", representa: "ilusões / pensamentos distorcidos", missao: "escrever 1 pensamento ruim e 1 resposta mais justa para ele" },
+  iara: { nome: "Iara", representa: "distração / procrastinação (celular)", missao: "celular no silencioso no Raid de Foco" },
+  lodo: { nome: "Lodo do Igapó", representa: "estagnação / comodismo", missao: "20 minutos de estudo para o seu ofício" },
+  banzeiro: { nome: "Banzeiro", representa: "conflitos / explosões", missao: "mandar uma mensagem de cuidado para alguém" },
+  eco: { nome: "Eco do Vazio", representa: "falta de sentido", missao: "5 minutos de silêncio, oração ou reflexão" },
+};
+
+// Cadeados: Livro 9.
+export const cadeadosPortais = {
+  alquimista: "Espelho do Dinheiro feito + 30 dias de Registro do Ouro + 1º depósito na Liberdade",
+  silencio: "66 dias de check-in (soldado Comandante)",
+  corte: "CARISMA Rank C + MP médio ≥ 60 por 30 dias",
+  fundador: "Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA Rank C",
+  guerreiro: "Exame do Corpo em Rank B",
+};

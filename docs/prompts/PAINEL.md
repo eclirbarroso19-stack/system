@@ -4,7 +4,7 @@
 > Mantenha `painel-dados.js` igual a este arquivo (mesmos status, próximo passo e diário).
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
-**Atualizado em:** 04/12/2026
+**Atualizado em:** 05/12/2026
 **Etapa atual:** 2.2
 **Próximo passo:** começar a etapa 2.2, FOFA em jogo + vilão pessoal (`v2/2.2-fofa-vilao.md`)
 
@@ -51,19 +51,18 @@
 
 ### Sub-passos da etapa em andamento
 
-- ✅ 2.1.a migração dos dados 1 → 2
-- ✅ 2.1.b regras puras do teste
-- ✅ 2.1.c gravação e retomada
-- ✅ 2.1.d tela do teste
-- ✅ 2.1.e STATUS, Ajustes e dados fictícios
-- ✅ 2.1.f fechamento (versão 2.0.0)
+- ✅ 2.2.a regras puras da FOFA e do vilão
+- ⬜ 2.2.b cartas e tela do resultado
+- ⬜ 2.2.c missão do vilão e STATUS
+- ⬜ 2.2.d reavaliação e derrota do vilão
+- ⬜ 2.2.e fechamento
 
 ## v2: Diagnóstico completo + Dinheiro
 
 | | # | Etapa | Dias | Arquivo |
 |---|---|---|---|---|
 | ✅ | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
-| ⬜ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
+| 🔄 | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
 | ⬜ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ⬜ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ⬜ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
