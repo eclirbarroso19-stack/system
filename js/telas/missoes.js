@@ -6,8 +6,10 @@ import { registrarDescanso, lerMP } from "../nucleo/saude.js";
 import {
   abrirDia, consumirFila, primeiraAberturaDoDia, concluirMissao, desfazerConclusao,
   salvarPrincipalTexto, iniciarRaid, cancelarRaid, ouroCumprido, marcarSemGastos,
-  registrarSono, concluirPunicao, finalizarRaidSeTerminou, sincronizarOuro,
+  registrarSono, concluirPunicao, finalizarRaidSeTerminou, sincronizarOuro, concluirMissaoVilao,
 } from "../nucleo/diario.js";
+import { vilaoComMissao } from "../nucleo/fofa.js";
+import { fofa as textosFofa } from "../textos-v2.js";
 import { MISSOES_V1, MISSOES_ZONA, nivelDe, missoesPendentes, resumoRaids } from "../nucleo/regras.js";
 import { diaDoJogo, horasAteVirada, noiteDoDia, agora } from "../nucleo/dia.js";
 import { formatarData, nomeDiaSemana } from "../nucleo/formato.js";
@@ -214,6 +216,24 @@ export async function montar(elemento) {
         el("p", { class: "desc", texto: m.descricao }),
         ...extra,
         ...(acoes.length ? [el("div", { class: "acoes" }, acoes)] : []),
+      ]));
+    }
+
+    // Missão secundária do vilão pessoal (fora das 5 diárias)
+    const vilao = vilaoComMissao(cacador);
+    if (vilao) {
+      const feita = !!dia.vilaoFeito;
+      partes.push(el("h2", { class: "subtitulo azul", texto: textosFofa.secundaria }));
+      partes.push(el("div", { class: `cartao missao${feita ? " feita" : ""}` }, [
+        el("div", { class: "missao-topo" }, [
+          el("span", { class: "titulo", texto: preencher(textosFofa.missaoVilao, { "MISSÃO": vilao.missao }) }),
+          ...(feita ? [el("span", { class: "ok", texto: "✓", "aria-label": "concluída" })] : []),
+        ]),
+        el("p", { class: "desc", texto: `${vilao.nome} · +5 XP` }),
+        ...(feita ? [] : [el("div", { class: "acoes" }, [botao("JÁ CONCLUÍ", "primario", async () => {
+          const r = await concluirMissaoVilao();
+          if (r) await concluirResultado(r); else await desenhar();
+        })])]),
       ]));
     }
 

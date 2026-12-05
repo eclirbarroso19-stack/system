@@ -161,6 +161,7 @@ export function msgPenalidade(hp, cristais) {
 // "[MISSÃO CONCLUÍDA: +10 XP · +1 CRISTAL]" com os valores reais (a Zona pode reduzir o XP).
 export function msgMissaoConcluida(xp, cristais) {
   if (xp === 10 && cristais === 1) return mensagens.missaoConcluida;
+  if (!cristais) return `[MISSÃO CONCLUÍDA: +${xp} XP]`; // secundária não dá Cristais
   const c = cristais === 1 ? "CRISTAL" : "CRISTAIS";
   return `[MISSÃO CONCLUÍDA: +${xp} XP · +${cristais} ${c}]`;
 }

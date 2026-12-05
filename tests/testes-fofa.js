@@ -1,7 +1,8 @@
 // FOFA e vilão pessoal (etapa 2.2). Respostas e dados aqui são fictícios.
-import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa } from "../js/nucleo/fofa.js";
+import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa, vilaoComMissao } from "../js/nucleo/fofa.js";
 import { notaDoPortal } from "../js/nucleo/teste.js";
-import { AREAS, criarCacadorInicial } from "../js/nucleo/regras.js";
+import { AREAS, criarCacadorInicial, criarDiaVazio, avaliarDia, missoesPendentes, RECOMPENSAS } from "../js/nucleo/regras.js";
+import { msgMissaoConcluida } from "../js/textos.js";
 import { fofa as textosFofa, textosViloes } from "../js/textos-v2.js";
 
 function igual(real, esperado) {
@@ -131,5 +132,23 @@ testesFofa.push(
     igual(await m.servico.garantir(), false); igual(m.gravacoes, 1);
     const semTeste = bancoFofa(criarCacadorInicial("Fictício"));
     igual(await semTeste.servico.garantir(), false);
+  } },
+);
+
+testesFofa.push(
+  { nome: "fofa: missão do vilão só aparece aceita e fora da Zona", rodar() {
+    const c = aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio(), "2026-11-24");
+    igual(vilaoComMissao(c), null);
+    const aceito = { ...c, vilao: { ...c.vilao, aceitouMissao: true } };
+    igual(vilaoComMissao(aceito).missao, "olhar o saldo e as contas da semana por 2 minutos");
+    igual(vilaoComMissao({ ...aceito, zona: { ativa: true, diasCumpridos: 0 } }), null);
+    igual(vilaoComMissao(criarCacadorInicial("Fictício")), null);
+  } },
+  { nome: "fofa: missão do vilão não conta nas 5 diárias nem na avaliação do dia", rodar() {
+    const dia = { ...criarDiaVazio("2026-11-24"), vilaoFeito: true };
+    igual(avaliarDia(dia).cumpridas, 0); igual(avaliarDia(dia).total, 5);
+    igual(missoesPendentes(dia).length, 5);
+    igual(RECOMPENSAS.secundaria.xp, 5); igual(RECOMPENSAS.secundaria.cristais, 0);
+    igual(msgMissaoConcluida(5, 0), "[MISSÃO CONCLUÍDA: +5 XP]");
   } },
 );

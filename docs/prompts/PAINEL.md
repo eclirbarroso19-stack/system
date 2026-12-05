@@ -53,7 +53,7 @@
 
 - ✅ 2.2.a regras puras da FOFA e do vilão
 - ✅ 2.2.b cartas e tela do resultado
-- ⬜ 2.2.c missão do vilão e STATUS
+- ✅ 2.2.c missão do vilão e STATUS
 - ⬜ 2.2.d reavaliação e derrota do vilão
 - ⬜ 2.2.e fechamento
 

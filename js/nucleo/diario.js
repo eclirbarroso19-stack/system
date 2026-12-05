@@ -8,6 +8,7 @@ import {
 } from "./regras.js";
 import { faltouTreinoPlanejado, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
 import { rascunhos } from "./rascunho.js";
+import { vilaoComMissao } from "./fofa.js";
 import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
 
 let _rodando = null;
@@ -135,6 +136,22 @@ export async function concluirMissao(id, { recuperacao = false } = {}) {
   return {
     xpGanho: g1.evento.xp, cristais: g1.evento.cristais, subiuPara, todas, recuperacao,
     snapshot: { cacador, dia: antesDia, eventoIds },
+  };
+}
+
+// Missão secundária do vilão: +5 XP, uma vez por dia. Fica fora das 5 diárias
+// (não conta para o bônus do dia nem para a avaliação). Devolve o mesmo formato de concluirMissao.
+export async function concluirMissaoVilao() {
+  const cacador = await lerCacador();
+  const dia = await lerDia();
+  if (!vilaoComMissao(cacador) || dia.vilaoFeito) return null;
+  const antesDia = structuredClone(dia);
+  dia.vilaoFeito = true;
+  await salvar("dias", dia);
+  const g = await ganhar({ ...RECOMPENSAS.secundaria, tipo: "secundaria-vilao", descricao: cacador.vilao.id });
+  return {
+    xpGanho: g.evento.xp, cristais: g.evento.cristais, subiuPara: g.subiuPara, todas: false, recuperacao: false,
+    snapshot: { cacador, dia: antesDia, eventoIds: [g.eventoId] },
   };
 }
 

@@ -230,3 +230,6 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .carta-campo { display: block; margin-top: 12px; }
 .carta-campo span { display: block; color: var(--texto2); margin-bottom: 6px; }
 .vilao-nome { margin: 4px 0; font-family: var(--fonte-titulo); font-size: 1.3rem; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
+.carta-botao { cursor: pointer; }
+.carta-botao .carta-linha { margin: 0; }
+.carta-fechar { margin: -4px 0 14px; }

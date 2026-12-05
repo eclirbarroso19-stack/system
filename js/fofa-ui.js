@@ -5,6 +5,7 @@ import { avisos, perguntasDespertar, preencher } from "./textos.js";
 import { fofa as t } from "./textos-v2.js";
 import { VILOES, servicoFofa } from "./nucleo/fofa.js";
 import { rascunhos } from "./nucleo/rascunho.js";
+import { lerCacador } from "./nucleo/cacador.js";
 import { avisoRascunho } from "./rascunho-ui.js";
 
 export const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
@@ -124,3 +125,35 @@ export function emSequencia(passos) {
 
 // Mensagem do inimigo, digitando. O próximo passo espera a digitação acabar.
 export const passoInimigo = () => ({ criar: () => mensagemSistema(t.inimigo, { digitar: true }), espera: t.inimigo.length * 18 + 700 });
+
+// Seção do STATUS: as 4 cartas compactas (um toque abre a completa) e o vilão pessoal.
+export function secaoFofa(cacador, ligar) {
+  const dados = () => lerCacador().then((c) => c.fofa); // lê de novo: os campos podem ter mudado
+  const nomes = (lista) => lista.map((x) => nomeArea(x.area)).join(" · ");
+  const f = cacador.fofa;
+  const cartas = [
+    { icone: "⚔️", titulo: t.armas, cor: "var(--azul)", resumo: nomes(f.armas.areas), completa: (a) => cartaArmas(a) },
+    { icone: "🩸", titulo: t.brechas, cor: "var(--roxo)", resumo: nomes(f.brechas.areas), completa: (a) => cartaBrechas(a) },
+    { icone: "🌀", titulo: t.portais, cor: "var(--roxo)", resumo: `🔒 ${t.portalOculto}`, completa: (a) => cartaPortais(a, ligar) },
+    { icone: "👹", titulo: t.viloes, cor: "var(--azul)", resumo: f.viloes.map((v) => VILOES[v.id].nome).join(" · "), completa: (a) => cartaViloes(a, ligar) },
+  ].map((c) => {
+    const caixa = el("div");
+    const fechada = () => {
+      const carta = cartaNeon({ icone: c.icone, titulo: c.titulo, cor: c.cor, linhas: [linha(c.resumo, "secundaria")] });
+      const b = el("div", { class: "carta-botao", role: "button", tabindex: "0", "aria-expanded": "false" }, [carta]);
+      const abrir = async () => {
+        caixa.replaceChildren(c.completa(await dados()), el("div", { class: "grupo-botoes carta-fechar" }, [botao(t.fechar, "fantasma", fechada)]));
+      };
+      b.addEventListener("click", abrir);
+      b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
+      caixa.replaceChildren(b);
+    };
+    fechada();
+    return caixa;
+  });
+  return [
+    el("h2", { class: "subtitulo azul", texto: t.secao }),
+    ...cartas,
+    cartaVilao(cacador),
+  ];
+}

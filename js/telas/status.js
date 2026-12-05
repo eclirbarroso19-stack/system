@@ -7,6 +7,9 @@ import { perguntasDespertar } from "../textos.js";
 import { testeCompleto } from "../textos-v2.js";
 import { servicoTeste } from "../nucleo/teste.js";
 import { radar } from "../radar.js";
+import { servicoFofa } from "../nucleo/fofa.js";
+import { secaoFofa } from "../fofa-ui.js";
+import { criarLigador } from "../rascunho-ui.js";
 
 const NOMES_ATRIBUTO = {
   forca: "FORÇA", agilidade: "AGILIDADE", vitalidade: "VITALIDADE", financas: "FINANÇAS",
@@ -21,6 +24,8 @@ function linhaBarra(rotulo, valorTexto, barraEl) {
 }
 
 export async function montar(elemento) {
+  // teste concluído antes de a FOFA existir: mostra o mapa uma vez
+  if (await servicoFofa.garantir()) { location.replace("#teste/resultado"); return; }
   const c = await lerCacador();
   const mp = await lerMP();
   if (!c) { elemento.textContent = ""; return; }
@@ -82,6 +87,7 @@ export async function montar(elemento) {
     el("div", { class: "cartao" }, [radar(notas)]),
     el("h2", { class: "subtitulo azul", texto: "ÁREAS" }),
     areas,
+    ...(c.fofa ? secaoFofa(c, criarLigador()) : []),
     el("h2", { class: "subtitulo azul", texto: "ATRIBUTOS" }),
     atributos,
   );

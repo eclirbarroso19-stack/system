@@ -102,6 +102,12 @@ export function aplicarFofa(cacador, registro, hoje) {
   };
 }
 
+// O vilão cuja missão secundária aparece hoje (ou null). Na Zona só existem as missões mínimas.
+export function vilaoComMissao(cacador) {
+  if (!cacador?.vilao?.aceitouMissao || cacador.zona?.ativa) return null;
+  return VILOES[cacador.vilao.id] || null;
+}
+
 // O último teste completo concluído (ou null).
 export function ultimoConcluido(registros) {
   return registros.filter((r) => r.tipo === "completo" && r.status === "concluido").pop() || null;
