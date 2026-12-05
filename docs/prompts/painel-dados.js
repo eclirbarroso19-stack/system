@@ -31,7 +31,7 @@ window.PAINEL = {
     {
       id: "2", nome: "v2", subtitulo: "Diagnóstico completo + Dinheiro",
       etapas: [
-        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "aberto", arquivo: "v2/2.1-teste-despertar.md" },
+        { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "andamento", arquivo: "v2/2.1-teste-despertar.md" },
         { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "aberto", arquivo: "v2/2.2-fofa-vilao.md" },
         { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "aberto", arquivo: "v2/2.3-espelho-dinheiro.md" },
         { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "aberto", arquivo: "v2/2.4-dungeon-baus.md" },

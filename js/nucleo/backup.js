@@ -57,6 +57,7 @@ export async function restaurarBackup(obj) {
   const migrado = migrarDados(obj);
   const atual = await lerMeta("ultimoBackup");
   await importarTudo(migrado.stores);
+  await gravarMeta("versaoDados", migrado.versaoDados);
   const doArquivo = (migrado.stores.meta.find((m) => m.chave === "ultimoBackup") || {}).valor;
   const mais = dataMaisRecente(atual, doArquivo);
   if (mais) await gravarMeta("ultimoBackup", mais);

@@ -98,7 +98,11 @@ export function criarCacadorInicial(nome) {
     cristais: 0,
     rankCacador: "E",
     titulo: "O Mais Fraco de Todos",
+    titulos: ["O Mais Fraco de Todos"],
     classe: "Caçador",
+    vilao: null,
+    fofa: null,
+    testeCompleto: null, // dia do último Teste do Despertar completo
     pontosFoco: 0,
     ranksArea: {},
     atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, null])), // null = não medido

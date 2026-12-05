@@ -51,20 +51,18 @@
 
 ### Sub-passos da etapa em andamento
 
-- ✅ 1.8.a alerta das 21h com nomes; "falhou hoje" não é pendente
-- ✅ 1.8.b lançamentos com data passada
-- ✅ 1.8.c descanso só em dia que não é de treino
-- ✅ 1.8.d dados fictícios completos
-- ✅ 1.8.1.a Ouro: HOJE aberto e DIAS ANTERIORES fechados
-- ✅ 1.8.1.b dias de treino mudam só no dia seguinte
-- ✅ 1.8.2.a botão CVV com explicação
-- ✅ 1.8.2.b rascunho automático dos textos
+- ✅ 2.1.a migração dos dados 1 → 2
+- ⬜ 2.1.b regras puras do teste
+- ⬜ 2.1.c gravação e retomada
+- ⬜ 2.1.d tela do teste
+- ⬜ 2.1.e STATUS, Ajustes e dados fictícios
+- ⬜ 2.1.f fechamento (versão 2.0.0)
 
 ## v2: Diagnóstico completo + Dinheiro
 
 | | # | Etapa | Dias | Arquivo |
 |---|---|---|---|---|
-| ⬜ | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
+| 🔄 | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
 | ⬜ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
 | ⬜ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ⬜ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |

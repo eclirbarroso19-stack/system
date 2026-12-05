@@ -1,5 +1,6 @@
 import { testesDeslocamento } from "./testes-deslocamento.js";
 import { testesRaid } from "./testes-raid.js";
+import { testesMigracao } from "./testes-migracao.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
 import { testesOuro } from "./testes-ouro.js";
@@ -109,7 +110,7 @@ testes.push(
     igual(validarBackup(b).ok, false);
     igual(validarBackup(null).ok, false);
   } },
-  { nome: "migrarDados: backup versão 1 passa sem mudanças", rodar() {
+  { nome: "migrarDados: backup da versão atual passa sem mudanças", rodar() {
     const b = backupOk();
     b.stores.ouro.push({ id: 1, valorCentavos: 500 });
     const m = migrarDados(b);
@@ -120,7 +121,7 @@ testes.push(
       { de: 1, para: 2, transformar(d) { d.stores.ouro.forEach((r) => { r.novo = true; }); return d; } },
       { de: 2, para: 3, transformar(d) { return d; } },
     ];
-    const b = backupOk(); b.stores.ouro.push({ id: 1 });
+    const b = { ...backupOk(), versaoDados: 1 }; b.stores.ouro.push({ id: 1 });
     const m = migrarDados(b, migs, 3);
     igual(m.versaoDados, 3);
     igual(m.stores.ouro.length, 1);
@@ -316,6 +317,7 @@ testes.push(
   } },
 );
 
+testes.push(...testesMigracao);
 testes.push(...testesRaid);
 testes.push(...testesDeslocamento);
 testes.push(...testesOuro);

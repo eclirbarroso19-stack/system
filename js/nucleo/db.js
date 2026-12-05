@@ -51,7 +51,12 @@ export function abrir() {
         for (const ind of s.indices || []) store.createIndex(ind, ind);
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // outra aba com versão nova dos dados: solta o banco para ela poder atualizar
+      db.onversionchange = () => { db.close(); _abrindo = null; };
+      resolve(db);
+    };
     req.onerror = () => { _abrindo = null; reject(req.error); };
     req.onblocked = () => { _abrindo = null; reject(new Error("Banco bloqueado por outra aba")); };
   });
@@ -101,6 +106,18 @@ export async function listarPorDia(nome, dia) {
 // Registros com dia entre inicio e fim (inclusive). Dias são "AAAA-MM-DD".
 export async function listarEntreDias(nome, inicio, fim) {
   return pedido((await store(nome)).index("dia").getAll(IDBKeyRange.bound(inicio, fim)));
+}
+
+// Grava registros de várias stores numa transação só (ou grava tudo, ou nada).
+// porStore: { nomeDaStore: [registros] }. Não apaga nada.
+export async function gravarJuntos(porStore) {
+  const db = await abrir();
+  const tx = db.transaction(Object.keys(porStore), "readwrite");
+  for (const [nome, registros] of Object.entries(porStore)) {
+    const s = tx.objectStore(nome);
+    for (const registro of registros || []) s.put(registro);
+  }
+  return terminou(tx);
 }
 
 export async function apagar(nome, chave) {
