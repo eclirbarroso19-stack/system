@@ -484,6 +484,13 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 
 **Fechamento:** `[ESPELHO CONCLUÍDO. SEU ROTEIRO: {ROTEIRO}. SEU PERFIL DE BAÚS: {PERFIL}.]`
 
+## Textos curtos acrescentados na implementação (05/12/2026)
+
+- Cartão na tela OURO: `ESPELHO DO DINHEIRO`, com `COMEÇAR` / `CONTINUAR`; depois de feito, `COMPROMISSO DE AÇÃO` e o link `refazer`.
+- Pergunta do Pé-de-Meia: botões `SIM` e `NÃO`.
+- Resultado: carta `VILÃO FINANCEIRO` (quando ele não é o vilão pessoal), `PERFIL DE BAÚS SUGERIDO` com a marca `(sugerido)` e botão `ENTRAR`.
+- Vigilante na carta ARMAS: `sua melhor arma: Vigilante`.
+
 ---
 
 # Etapa 2.4: Dungeon do Ouro + 6 Baús — APROVADO 04/12

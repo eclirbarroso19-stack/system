@@ -5,8 +5,8 @@
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
 **Atualizado em:** 05/12/2026
-**Etapa atual:** 2.3
-**Próximo passo:** começar a etapa 2.3, Espelho do Dinheiro (`v2/2.3-espelho-dinheiro.md`)
+**Etapa atual:** 2.4
+**Próximo passo:** começar a etapa 2.4, Dungeon do Ouro + 6 Baús (`v2/2.4-dungeon-baus.md`)
 
 ---
 
@@ -16,12 +16,12 @@
 |---|---|---|
 | Etapa 0: Preparação | 4/4 | ██████████ 100% |
 | v1: Primeiro SYSTEM no celular | 8/8 | ██████████ 100% |
-| v2: Diagnóstico + Dinheiro | 2/7 | ███░░░░░░░ 32% |
+| v2: Diagnóstico + Dinheiro | 3/7 | ████░░░░░░ 40% |
 | v3: Corpo + Gestão | 0/7 | ░░░░░░░░░░ 0% |
 | v4: Mente + Sombras + Relacionamentos | 0/6 | ░░░░░░░░░░ 0% |
 | v5: Profissional + Espiritualidade + Progressão | 0/7 | ░░░░░░░░░░ 0% |
 | v6: Portais Ocultos + Arte e Som | 0/6 | ░░░░░░░░░░ 0% |
-| **Geral** | **14/45** | **██░░░░░░░░ 23%** |
+| **Geral** | **15/45** | **██░░░░░░░░ 24%** |
 
 > O progresso é pesado pelos dias de cada etapa (🔄 conta metade). O painel visual (`painel.html`) calcula sozinho.
 
@@ -53,7 +53,7 @@
 
 - ✅ 2.3.a regras puras do Espelho
 - ✅ 2.3.b tela do Espelho
-- ⬜ 2.3.c fechamento
+- ✅ 2.3.c fechamento (versão 2.2.0)
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -61,7 +61,7 @@
 |---|---|---|---|---|
 | ✅ | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
 | ✅ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
-| 🔄 | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
+| ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ⬜ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ⬜ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
 | ⬜ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
@@ -83,6 +83,8 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v3/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 05/12/2026 | Etapa 2.3 concluída (v2.2.0): Espelho do Dinheiro na tela OURO (aparece depois do Portal das Finanças; 8 cenas, resposta gravada a cada toque, PAUSAR e retomada, pergunta do Pé-de-Meia), resultado com roteiro, vilão financeiro ou arma Vigilante, aviso de prudência, perfil de Baús sugerido (dá para trocar) e compromisso de ação no topo do OURO; o rank de Finanças não muda e não há XP; 164 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: empate entre roteiros com 5 ou mais segue a ordem evita, idolatra, status, vigilante; a arma Vigilante entra sempre que a soma for 5 ou mais, mesmo com outro roteiro dominante; vilão do Espelho que não é o pessoal aparece numa carta sem ACEITAR (só uma missão de vilão por vez); Espelho feito no meio do teste vale quando a FOFA nascer; refazer com resultado equilibrado ou vigilante não troca o vilão atual; vilão derrotado na reavaliação não volta na mesma medição por causa do Espelho; pausado, o Espelho continua na primeira cena sem resposta (não expira). Atenção para a 2.4: o perfil escolhido está em cacador.perfilSugerido (as porcentagens e a confirmação ainda faltam); sem Espelho esse campo não existe (usar organizado). |
+| 05/12/2026 | Ajuste 2.2.1 (v2.1.1): narrativa do mapa de batalha (princípio 10 do Livro): mensagem antes das 4 cartas, linha em itálico em cada carta, respostas para ACEITAR e AGORA NÃO, aviso dos 90 dias antes do ENTRAR, DERROTADA/ELA para Iara, Matinta Pereira e Boiúna, e antes × depois com resumo e uma linha por área que mudou; 147 testes. Decisões: AGORA NÃO agora fica registrado e depois dele a carta mostra só ACEITAR; o lembrete aparece nas MISSÕES na sexta, nunca no mesmo dia do "não" nem na Zona de Penalidade; uma área que sobe de rank e entra nas BRECHAS mostra VIROU BRECHA; sem nenhum rank mudado aparecem o resumo e a mensagem; reavaliação feita antes deste ajuste não tem resumo (não guardava os ranks de antes). Os textos literais ficam no plural mesmo com 1 área (1 ÁREAS SUBIRAM). |
 | 04/12/2026 | Etapa 2.1 concluída (v2.0.0): Teste do Despertar completo (7 portais, 42 desafios), resposta gravada a cada toque, pausa e retomada, portal com mais de 7 dias recomeça, rank e atributos valendo ao fechar cada portal, mensagem calma com CVV 188 na Mente e no Espírito, título Desperto, migração dos dados 1 → 2 (no aparelho e no backup) e teste fictício pela metade no modo de teste; 115 testes, também conferidos no Chrome sem janela em 360 e 320 px. Decisões: o registro do teste só nasce na primeira resposta; nos portais sensíveis a mensagem calma vem antes do rank; dentro do teste o botão CVV é azul (sem vermelho) e aparece, com o aviso de psicólogo, em todas as telas do Portal da Mente; o fechamento do 7º portal não tem PAUSAR (para não perder a tela final); portal expirado zera sem aviso; refazer o Despertar Rápido no meio do teste não marca área medida como provisória; os 7 testes de deslocamento passam a ser pulados no navegador (falhavam no tests.html desde a 1.0.1). Atenção para a 2.4: na migração, gasto antigo de Dívidas ficou no Baú Necessidades (ainda não há perfil) e Outros ficou sem Baú; gastos lançados depois da 2.1 e antes da 2.4 não terão o campo bau. |
 | 05/12/2026 | Etapa 2.2 concluída (v2.1.0): FOFA em 4 cartas neon no fim do teste e no STATUS, 2 campos opcionais com rascunho, vilão pessoal com missão secundária (+5 XP, fora das 5 diárias), reavaliação depois de 90 dias, derrota do vilão e BRECHAS antes × depois; botão AVANÇAR 90 DIAS no modo de teste; 135 testes, conferidos também no Chrome sem janela em 360 e 320 px. Decisões: o nome do Portal Oculto fica escondido (Livro 9 manda mais que o arquivo da etapa), aparecem a área e a condição; com notas empatadas uma área nunca é arma e brecha ao mesmo tempo; quem terminou o teste antes desta versão vê o mapa ao abrir o STATUS; sem subida de rank o vilão continua mesmo que outra área vire a mais fraca; o vilão derrotado não volta na mesma reavaliação; na Zona de Penalidade a missão do vilão some; a derrota não dá XP (o Livro não prevê); a reavaliação não troca o título em uso; a carta do Anhangá (Mente) leva o aviso de psicólogo e o CVV 188. Atenção para a 2.3: o Espelho pode trocar o vilão financeiro; ele precisa atualizar cacador.vilao e pôr o novo vilão em primeiro em cacador.fofa.viloes. |
 | 05/12/2026 | Prompts da v2 escritos pelo Claude no projeto (2.1 a 2.7), a partir do desenho aprovado em `textos-v2.md`. Livro atualizado com o XP das conquistas do Ouro (tabela 3.1). CLAUDE.md passa a apontar também para `textos-v2.md`. |
