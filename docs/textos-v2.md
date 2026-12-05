@@ -396,7 +396,7 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
   - Mente → **Anhangá** · Gestão → **Iara** · Profissional → **Lodo do Igapó** · Relacionamentos → **Banzeiro** · Espiritualidade → **Eco do Vazio**
 - Se Finanças for a área mais fraca, o **Espelho do Dinheiro (2.3)** pode trocar o vilão financeiro depois.
 - **Carta do vilão** (neon CSS/SVG): nome, o que representa, "ENTROU PELA BRECHA: {título do desafio}" e **"COMO ENFRAQUECER"**: 1 missão diária sugerida (ex.: Iara → "celular no silencioso no Raid de Foco"). O jogador aceita ou não.
-- **Derrota:** quando aquela área sobe de rank numa reavaliação (90 dias): `[{VILÃO} FOI DERROTADO.]` e o próximo vilão assume.
+- **Derrota:** quando aquela área sobe de rank numa reavaliação (90 dias): `[{VILÃO} FOI DERROTADO.]` (DERROTADA para Iara, Matinta Pereira e Boiúna: ajuste 2.2.1) e o próximo vilão assume.
 
 **Texto da tela:** `[O SISTEMA IDENTIFICOU SEU INIMIGO. ELE VIVE NA SUA BRECHA MAIS FUNDA. TODO CAÇADOR TEM UM. OS FORTES O ENCARAM.]`
 
@@ -408,6 +408,40 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 - STATUS: seção `FOFA`, botão `FECHAR` e cartão `REAVALIAÇÃO DISPONÍVEL`.
 - Reavaliação: cartas `ANTES` e `DEPOIS`.
 - Ajustes (só no modo de teste): botão `AVANÇAR 90 DIAS`.
+
+## Ajuste 2.2.1: a narrativa do mapa de batalha — APROVADO 05/12
+
+> **Regra de tom (vale para o app inteiro):** o SYSTEM é duro com o vilão e com a escolha, **nunca com o caçador**. Fala do comportamento ("cada dia sem luta"), nunca da pessoa ("você é fraco"). Base: Tangney (culpa leva a mudar, vergonha leva a fugir) e reatância (cobrar de novo depois de um "não" gera resistência). Nos portais da Mente e do Espírito com aviso de cuidado, o tom continua calmo.
+
+**Antes das 4 cartas:** `[ANÁLISE DE COMBATE CONCLUÍDA. ESTE É O MAPA DA SUA GUERRA. NINGUÉM VAI LUTAR ESSA BATALHA POR VOCÊ.]`
+
+**Linha embaixo do título de cada carta (texto pequeno, itálico, cor secundária):**
+- ⚔️ ARMAS: *O que já te sustenta. É com isso que você vence.*
+- 🩸 BRECHAS: *Por onde os golpes entram. Ignorar não fecha a brecha.*
+- 🌀 PORTAIS: *Um poder escondido. Só abre para quem prova que merece.*
+- 👹 VILÕES: *O que te puxa para baixo todo dia. Eles não tiram folga.*
+
+**ACEITAR:** `[DESAFIO ACEITO. A PARTIR DE HOJE, A BATALHA É DIÁRIA.]`
+
+**AGORA NÃO:** `[ESCOLHA REGISTRADA. O SISTEMA NÃO OBRIGA. MAS {VILÃO} NÃO ESPERA: CADA DIA SEM LUTA É UM DIA QUE {ELE/ELA} VENCE.]`
+- A carta do vilão continua no STATUS com o botão ACEITAR.
+- Lembrete **no máximo 1 vez por semana**, na sexta (Conselho de Sexta), só se a missão continuar recusada: a mesma mensagem, uma vez.
+
+**Antes do ENTRAR:** `[DAQUI A 90 DIAS O SISTEMA VAI TE MEDIR DE NOVO. O RESULTADO DEPENDE SÓ DO QUE VOCÊ FIZER ATÉ LÁ.]`
+
+**Gênero dos vilões:** Iara, Matinta Pereira e Boiúna são femininas. Derrota: `[{VILÃO} FOI DERROTADA.]` para elas, `DERROTADO` para os outros. O mesmo vale para `{ELE/ELA}`.
+
+### Antes × depois com significado (reavaliação)
+
+- Subtítulo das cartas: ANTES → *Onde você estava há 90 dias.* · DEPOIS → *Onde você está hoje.*
+- **Resumo no topo:** `[EM 90 DIAS: {N} ÁREAS SUBIRAM · {M} CAÍRAM · {K} FICARAM IGUAIS.]`
+- **Uma linha por área que mudou** (ordem fixa das áreas), com a letra antiga → nova na cor do rank:
+  - Subiu e saiu das BRECHAS para as ARMAS: `{ÁREA}: {R1} → {R2}. A BRECHA VIROU ARMA.`
+  - Saiu das BRECHAS subindo de rank: `{ÁREA}: {R1} → {R2}. BRECHA FECHADA. O GOLPE NÃO ENTRA MAIS POR AQUI.`
+  - Subiu, sem mudar de carta: `{ÁREA}: {R1} → {R2}. VOCÊ GANHOU TERRENO.`
+  - Caiu de rank: `{ÁREA}: {R1} → {R2}. O INIMIGO AVANÇOU AQUI. A BATALHA NÃO ACABOU: REAJA.`
+  - Entrou nas BRECHAS sem cair de rank: `{ÁREA} VIROU BRECHA: NÃO PIOROU, AS OUTRAS SUBIRAM. AGORA É A VEZ DELA.`
+- **Nenhum rank mudou:** `[NENHUM RANK MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]`
 
 ---
 

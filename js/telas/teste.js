@@ -3,7 +3,7 @@
 import { el, botao, barra, mensagemSistema, mensagemComRank } from "../ui.js";
 import { botaoCvv } from "../cvv-ui.js";
 import { avisos, mensagens, perguntasDespertar, preencher } from "../textos.js";
-import { portaisTeste, testeCompleto as t } from "../textos-v2.js";
+import { portaisTeste, testeCompleto as t, fofa as textosFofa } from "../textos-v2.js";
 import { PORTAIS, DESAFIOS_POR_PORTAL, servicoTeste, estadoDoTeste, notaDoPortal, precisaCuidado, reavaliacaoDisponivel } from "../nucleo/teste.js";
 import { AREAS } from "../nucleo/regras.js";
 import { diaDoJogo } from "../nucleo/dia.js";
@@ -180,12 +180,14 @@ export function montarResultado({ cacador }) {
     ...(f.antes
       ? [...(f.derrotado ? [{ criar: () => mensagemDerrota(f.derrotado), espera: 1500 }] : []), { criar: () => antesDepois(f), espera: 1500 }]
       : [{ criar: () => mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })) }]),
+    { criar: () => mensagemSistema(textosFofa.analise), espera: 1500 },
     { criar: () => cartaArmas(f) },
     { criar: () => cartaBrechas(f) },
     { criar: () => cartaPortais(f, ligar) },
     { criar: () => cartaViloes(f, ligar) },
     ...(!f.antes || f.derrotado ? [passoInimigo()] : []), // o inimigo só se apresenta quando é novo
-    { criar: () => cartaVilao(cacador), espera: 400 },
+    { criar: () => cartaVilao(cacador), espera: 900 },
+    { criar: () => mensagemSistema(textosFofa.daquiA90), espera: 900 },
     { criar: () => el("div", { class: "grupo-botoes" }, [botao(t.entrar, "primario", () => { location.hash = "#status"; })]) },
   ])];
 }

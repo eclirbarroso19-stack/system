@@ -113,9 +113,10 @@ export function mensagemComRank(texto, rank) {
 }
 
 // Carta neon com cantos cortados, só em CSS. linhas: textos ou elementos. cor: cor do contorno.
-export function cartaNeon({ icone, titulo, linhas = [], cor = "var(--azul)" }) {
+export function cartaNeon({ icone, titulo, legenda, linhas = [], cor = "var(--azul)" }) {
   const miolo = el("div", { class: "carta-miolo" }, [
     el("h3", { class: "carta-titulo" }, [el("span", { class: "emoji", texto: icone }), el("span", { texto: titulo })]),
+    ...(legenda ? [el("p", { class: "carta-legenda", texto: legenda })] : []),
     ...linhas.map((l) => (typeof l === "string" ? el("p", { class: "carta-linha", texto: l }) : l)),
   ]);
   const carta = el("div", { class: "carta-neon" }, [el("div", { class: "carta-borda" }, [miolo])]);

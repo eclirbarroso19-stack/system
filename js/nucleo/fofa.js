@@ -1,7 +1,9 @@
 // FOFA em jogo e vilão pessoal (Livro 8, 9 e 12). Regras puras, sem DOM.
 // Privacidade: nada daqui vai para log ou console.
 import { AREAS, ORDEM_RANKS, rankDaNota } from "./regras.js";
-import { portaisTeste, textosViloes, cadeadosPortais } from "../textos-v2.js";
+import { portaisTeste, textosViloes, cadeadosPortais, fofa as textos } from "../textos-v2.js";
+import { preencher } from "../textos.js";
+import { diaDaSemana } from "./dia.js";
 import { listar, obter, salvar } from "./db.js";
 
 const AREA_DO_VILAO = {
@@ -98,6 +100,60 @@ export function subiuDeRank(anterior, atual, area) {
   return !!antes && !!depois && ORDEM_RANKS.indexOf(depois) > ORDEM_RANKS.indexOf(antes);
 }
 
+// ---- Ajuste 2.2.1: gênero do vilão, antes x depois e lembrete da missão recusada ----
+export function msgDerrota(id) {
+  const v = VILOES[id];
+  return preencher(v.feminino ? textos.derrotada : textos.derrotado, { "VILÃO": v.nome.toUpperCase() });
+}
+
+export function msgRecusa(id) {
+  const v = VILOES[id];
+  return preencher(textos.recusa, { "VILÃO": v.nome.toUpperCase(), "ELE/ELA": v.feminino ? "ELA" : "ELE" });
+}
+
+const ranksDe = (registro) => Object.fromEntries(AREAS.map((a) => [a, registro.portais[a].rank]));
+
+// O que aconteceu com uma área em 90 dias (null = nada a contar).
+// antes: { ranks, brechas: [áreas] } · depois: { ranks, brechas, armas }
+export function mudancaDaArea(area, antes, depois) {
+  const passo = ORDEM_RANKS.indexOf(depois.ranks[area]) - ORDEM_RANKS.indexOf(antes.ranks[area]);
+  if (passo < 0) return "caiu";
+  const era = antes.brechas.includes(area);
+  const agora = depois.brechas.includes(area);
+  if (!era && agora) return "virouBrecha";
+  if (passo === 0) return null;
+  if (era && depois.armas.includes(area)) return "virouArma";
+  if (era && !agora) return "brechaFechada";
+  return "ganhouTerreno";
+}
+
+export function compararAreas(antes, depois) {
+  const passos = AREAS.map((a) => ORDEM_RANKS.indexOf(depois.ranks[a]) - ORDEM_RANKS.indexOf(antes.ranks[a]));
+  const subiram = passos.filter((p) => p > 0).length;
+  const cairam = passos.filter((p) => p < 0).length;
+  const linhas = AREAS.map((area) => ({ area, caso: mudancaDaArea(area, antes, depois), r1: antes.ranks[area], r2: depois.ranks[area] }))
+    .filter((l) => l.caso);
+  return { subiram, cairam, iguais: AREAS.length - subiram - cairam, nenhumRank: subiram + cairam === 0, linhas };
+}
+
+// Comparação de uma FOFA de reavaliação (null se não há os ranks de antes).
+export function comparacaoDaFofa(f) {
+  if (!f?.antes?.ranks) return null;
+  const areas = (lista) => lista.areas.map((x) => x.area);
+  return compararAreas(
+    { ranks: f.antes.ranks, brechas: areas(f.antes.brechas) },
+    { ranks: f.ranks, brechas: areas(f.brechas), armas: areas(f.armas) },
+  );
+}
+
+// Depois de um "não": a mesma mensagem, no máximo 1 vez por semana, só na sexta.
+// Na Zona a missão do vilão não existe, então não há lembrete.
+export function deveLembrarVilao(cacador, dia) {
+  const v = cacador?.vilao;
+  if (!v?.recusadaEm || v.aceitouMissao || cacador.zona?.ativa) return false;
+  return diaDaSemana(dia) === 5 && v.recusadaEm !== dia && v.lembradoEm !== dia;
+}
+
 // Grava a FOFA e o vilão no caçador ao concluir um teste completo. Puro.
 // anterior = o teste completo concluído antes deste (só existe numa reavaliação).
 // Reavaliação: se a área do vilão subiu de rank, ele é derrotado e outro assume; senão, continua.
@@ -122,7 +178,8 @@ export function aplicarFofa(cacador, registro, hoje, anterior = null) {
     vilao: continua ? antigo : { id, area, aceitouMissao: false, desde: hoje },
   };
   if (anterior) {
-    novo.fofa.antes = { brechas: cacador.fofa?.brechas || montarFofa(anterior).brechas };
+    novo.fofa.antes = { brechas: cacador.fofa?.brechas || montarFofa(anterior).brechas, ranks: ranksDe(anterior) };
+    novo.fofa.ranks = ranksDe(registro);
     novo.fofa.derrotado = derrotado ? antigo.id : null;
   }
   if (derrotado) {
@@ -172,6 +229,15 @@ export function criarServicoFofa(banco) {
     },
     aceitarMissao() {
       return mudar((c) => (c?.vilao ? { ...c, vilao: { ...c.vilao, aceitouMissao: true } } : null));
+    },
+    // AGORA NÃO: a escolha fica registrada (o lembrete de sexta depende dela).
+    recusarMissao(hoje) {
+      return mudar((c) => (c?.vilao ? { ...c, vilao: { ...c.vilao, recusadaEm: hoje } } : null));
+    },
+    // Devolve a mensagem do lembrete (e marca como mostrado) ou null.
+    async lembrarVilao(hoje) {
+      const novo = await mudar((c) => (deveLembrarVilao(c, hoje) ? { ...c, vilao: { ...c.vilao, lembradoEm: hoje } } : null));
+      return novo ? msgRecusa(novo.vilao.id) : null;
     },
   };
 }

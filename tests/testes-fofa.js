@@ -1,5 +1,5 @@
 // FOFA e vilão pessoal (etapa 2.2). Respostas e dados aqui são fictícios.
-import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa, vilaoComMissao } from "../js/nucleo/fofa.js";
+import { msgDerrota, msgRecusa, compararAreas, comparacaoDaFofa, deveLembrarVilao, VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa, vilaoComMissao } from "../js/nucleo/fofa.js";
 import { notaDoPortal, criarServicoTeste, reavaliacaoDisponivel } from "../js/nucleo/teste.js";
 import { AREAS, criarCacadorInicial, criarDiaVazio, avaliarDia, missoesPendentes, RECOMPENSAS } from "../js/nucleo/regras.js";
 import { msgMissaoConcluida } from "../js/textos.js";
@@ -225,5 +225,90 @@ testesFofa.push(
     await testeInteiro(m, { financas: seis(1) }); // E -> D, ainda a mais fraca
     igual(m.cacador.fofa.derrotado, "mapinguari");
     igual(m.cacador.vilao.id, "boiuna");
+  } },
+);
+
+// ---- Ajuste 2.2.1 ----
+const FEMININAS = ["iara", "matinta", "boiuna"];
+const ranks = (extra = {}) => ({ ...Object.fromEntries(AREAS.map((a) => [a, "C"])), ...extra });
+const comparar = (r1, r2, brechasAntes = [], brechas = [], armas = []) => compararAreas(
+  { ranks: ranks(r1), brechas: brechasAntes }, { ranks: ranks(r2), brechas, armas },
+);
+const casos = (c) => c.linhas.map((l) => `${l.area}:${l.caso}`).join();
+
+testesFofa.push(
+  { nome: "2.2.1: DERROTADA e ELA só para Iara, Matinta Pereira e Boiúna", rodar() {
+    for (const id of Object.keys(VILOES)) {
+      const f = FEMININAS.includes(id);
+      const nome = VILOES[id].nome.toUpperCase();
+      igual(msgDerrota(id), `[${nome} FOI DERROTAD${f ? "A" : "O"}.]`);
+      igual(msgRecusa(id), `[ESCOLHA REGISTRADA. O SISTEMA NÃO OBRIGA. MAS ${nome} NÃO ESPERA: CADA DIA SEM LUTA É UM DIA QUE ${f ? "ELA" : "ELE"} VENCE.]`);
+    }
+  } },
+  { nome: "2.2.1: subiu das BRECHAS para as ARMAS = a brecha virou arma", rodar() {
+    igual(casos(comparar({ mente: "E" }, { mente: "A" }, ["mente"], [], ["mente"])), "mente:virouArma");
+  } },
+  { nome: "2.2.1: saiu das BRECHAS subindo = brecha fechada", rodar() {
+    igual(casos(comparar({ mente: "E" }, { mente: "C" }, ["mente"])), "mente:brechaFechada");
+  } },
+  { nome: "2.2.1: subiu sem mudar de carta = ganhou terreno (fora, nas brechas ou nas armas)", rodar() {
+    igual(casos(comparar({ corpo: "D" }, { corpo: "C" })), "corpo:ganhouTerreno");
+    igual(casos(comparar({ corpo: "E" }, { corpo: "D" }, ["corpo"], ["corpo"])), "corpo:ganhouTerreno");
+    igual(casos(comparar({ corpo: "B" }, { corpo: "A" }, [], [], ["corpo"])), "corpo:ganhouTerreno");
+  } },
+  { nome: "2.2.1: caiu de rank = o inimigo avançou (mesmo entrando nas brechas)", rodar() {
+    const c = comparar({ gestao: "B" }, { gestao: "D" }, [], ["gestao"]);
+    igual(casos(c), "gestao:caiu"); igual(c.linhas[0].r1, "B"); igual(c.linhas[0].r2, "D");
+  } },
+  { nome: "2.2.1: entrou nas BRECHAS sem cair = virou brecha", rodar() {
+    igual(casos(comparar({}, {}, [], ["financas"])), "financas:virouBrecha");
+    igual(casos(comparar({ financas: "D" }, { financas: "C" }, [], ["financas"])), "financas:virouBrecha");
+  } },
+  { nome: "2.2.1: resumo conta subidas, quedas e iguais, com as linhas na ordem fixa", rodar() {
+    const c = comparar({ espiritualidade: "D", corpo: "B" }, { espiritualidade: "C", corpo: "C" });
+    igual(c.subiram, 1); igual(c.cairam, 1); igual(c.iguais, 5); igual(c.nenhumRank, false);
+    igual(casos(c), "corpo:caiu,espiritualidade:ganhouTerreno");
+  } },
+  { nome: "2.2.1: nenhum rank mudou", rodar() {
+    const c = comparar({}, {}, ["corpo"], ["corpo"]);
+    igual(c.nenhumRank, true); igual(c.iguais, 7); igual(c.linhas.length, 0);
+  } },
+  { nome: "2.2.1: a reavaliação guarda os ranks de antes e de depois", async rodar() {
+    const m = mundoTeste();
+    await testeInteiro(m, { financas: seis(0) });
+    igual(comparacaoDaFofa(m.cacador.fofa), null);
+    m.hoje = "2027-02-22";
+    await testeInteiro(m, { financas: seis(4) });
+    const c = comparacaoDaFofa(m.cacador.fofa);
+    igual(c.subiram, 1); igual(c.linhas.find((l) => l.area === "financas").caso, "virouArma");
+  } },
+  { nome: "2.2.1: lembrete da missão recusada só na sexta, no máximo 1 vez por semana", async rodar() {
+    // 24/11/2026 é terça; 27/11 e 04/12 são sextas
+    const m = bancoFofa(aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio({ gestao: seis(0) }), "2026-11-24"));
+    igual(await m.servico.lembrarVilao("2026-11-27"), null); // sem "não", sem lembrete
+    await m.servico.recusarMissao("2026-11-24");
+    for (const d of ["2026-11-25", "2026-11-26", "2026-11-28"]) igual(await m.servico.lembrarVilao(d), null);
+    igual(await m.servico.lembrarVilao("2026-11-27"), msgRecusa("iara"));
+    igual(await m.servico.lembrarVilao("2026-11-27"), null);
+    for (const d of ["2026-11-30", "2026-12-03"]) igual(await m.servico.lembrarVilao(d), null);
+    igual(await m.servico.lembrarVilao("2026-12-04"), msgRecusa("iara"));
+    await m.servico.aceitarMissao();
+    igual(await m.servico.lembrarVilao("2026-12-11"), null);
+  } },
+  { nome: "2.2.1: recusar numa sexta não repete no mesmo dia; na Zona não lembra", rodar() {
+    const base = aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio(), "2026-11-24");
+    const c = { ...base, vilao: { ...base.vilao, recusadaEm: "2026-11-27" } };
+    igual(deveLembrarVilao(c, "2026-11-27"), false);
+    igual(deveLembrarVilao(c, "2026-12-04"), true);
+    igual(deveLembrarVilao({ ...c, zona: { ativa: true, diasCumpridos: 0 } }, "2026-12-04"), false);
+  } },
+  { nome: "2.2.1: textos iguais, letra por letra, aos de docs/textos-v2.md", async rodar() {
+    if (!noNode) return; // no navegador, este teste é pulado
+    const fs = await import("node:fs");
+    const md = fs.readFileSync(new URL("../docs/textos-v2.md", import.meta.url), "utf8");
+    const t = textosFofa;
+    for (const x of [t.analise, ...Object.values(t.legendas), t.desafioAceito, t.recusa, t.daquiA90, t.derrotada, t.resumo90, ...Object.values(t.mudancas), t.nenhumRank]) {
+      if (!md.includes(x)) throw new Error("não está no textos-v2.md: " + x);
+    }
   } },
 );

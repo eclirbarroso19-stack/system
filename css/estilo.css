@@ -224,6 +224,7 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .carta-borda { background: var(--cor); padding: 1.5px; }
 .carta-miolo { background: var(--cartao); padding: 14px; overflow-wrap: break-word; }
 .carta-titulo { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--fonte-titulo); font-weight: 400; font-size: 0.95rem; letter-spacing: 1px; color: var(--texto); }
+.carta-legenda { margin: -4px 0 8px; font-style: italic; font-size: 0.85rem; color: var(--texto2); }
 .carta-linha { margin: 6px 0; }
 .carta-linha.secundaria { color: var(--texto2); }
 .carta-linha.forte { font-weight: 700; }
@@ -237,4 +238,6 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .antes-depois .carta-miolo { padding: 10px 8px; }
 .antes-depois .carta-titulo { gap: 4px; font-size: 0.75rem; letter-spacing: 0; }
 .antes-depois .carta-linha { font-size: 0.9rem; }
+.antes-depois .carta-legenda { font-size: 0.8rem; }
+.mudanca { margin: 8px 0; font-weight: 700; }
 .sem-quebra { white-space: nowrap; }

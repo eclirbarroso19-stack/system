@@ -8,7 +8,7 @@ import {
   salvarPrincipalTexto, iniciarRaid, cancelarRaid, ouroCumprido, marcarSemGastos,
   registrarSono, concluirPunicao, finalizarRaidSeTerminou, sincronizarOuro, concluirMissaoVilao,
 } from "../nucleo/diario.js";
-import { vilaoComMissao } from "../nucleo/fofa.js";
+import { vilaoComMissao, servicoFofa } from "../nucleo/fofa.js";
 import { fofa as textosFofa } from "../textos-v2.js";
 import { MISSOES_V1, MISSOES_ZONA, nivelDe, missoesPendentes, resumoRaids } from "../nucleo/regras.js";
 import { diaDoJogo, horasAteVirada, noiteDoDia, agora } from "../nucleo/dia.js";
@@ -39,6 +39,10 @@ export async function montar(elemento) {
   const fila = [];
   if (await primeiraAberturaDoDia()) fila.push(mensagens.missaoDisponivel);
   for (const chave of await consumirFila()) fila.push(typeof chave === "string" ? mensagens[chave] : msgPenalidade(chave.hp, chave.cristais));
+
+  // Conselho de Sexta: lembrete da missão do vilão recusada (1 vez por semana).
+  const lembrete = await servicoFofa.lembrarVilao(diaDoJogo());
+  if (lembrete) fila.push(lembrete);
 
   let ultimaMsg = null; // resultado da última ação (mensagem no topo)
   const ligar = criarLigador();

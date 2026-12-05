@@ -17,6 +17,7 @@
 7. **Dados no celular.** Nada sai do aparelho sem o usuário pedir (backup em arquivo).
 8. **Nenhuma pessoa é pontuada**, só as ações do próprio usuário.
 9. **Uma ferramenta, vários usos.** Antes de criar uma tela nova, ver se uma existente resolve.
+10. **Duro com o vilão, nunca com o caçador** (05/12/2026). O Sistema fala a verdade sobre o comportamento e as escolhas, nunca humilha a pessoa. Depois de um "não", lembra no máximo 1 vez por semana. Nas telas de emoção com aviso de cuidado, o tom é sempre calmo.
 
 ---
 
@@ -474,6 +475,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - Modo profissional: personal/educador físico monta o treino do aluno dentro do app (parceria com academias).
 - Poderes Ativos gastarem MP.
 - Arte ilustrada dos vilões.
+- **Alertas de comodismo** (05/12/2026, para a v3 Gestão): perceber dias seguidos sem missão, missão do vilão recusada por semanas, e mostrar o vilão "ganhando força", sempre seguindo o princípio 10.
 - Lembretes/notificações do app (exige servidor; na v1, usar o alarme do celular: 8h missões, 21h Ritual da Noite).
 
 ---
