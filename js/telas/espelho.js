@@ -58,7 +58,7 @@ export function telaResultado({ registro, cacador }) {
   });
   const fechamento = el("div", {}, [mensagemSistema(textoFinal(r.perfilSugerido), { digitar: true })]);
   const vilao = !r.vilao ? []
-    : cacador.vilao?.id === r.vilao ? [cartaVilao(cacador, { extra: t.viloes[r.vilao] })] : [cartaVilaoFinanceiro(r.vilao)];
+    : cacador.vilao?.id === r.vilao ? [cartaVilao(cacador)] : [cartaVilaoFinanceiro(r.vilao)];
   return [
     titulo(),
     fechamento,

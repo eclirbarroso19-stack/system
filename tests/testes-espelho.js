@@ -78,7 +78,7 @@ export const testesEspelho = [
 const seis = (v) => [v, v, v, v, v, v];
 
 // Caçador fictício com o teste completo feito (ou só com o Portal das Finanças).
-function mundo(areas = {}, { soFinancas = false } = {}) {
+export function mundo(areas = {}, { soFinancas = false } = {}) {
   const registro = { id: 1, ...registroFicticio(areas) };
   if (soFinancas) { registro.status = "andamento"; registro.portais = { financas: registro.portais.financas }; }
   let cacador = criarCacadorInicial("Fictício");

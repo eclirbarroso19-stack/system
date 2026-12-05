@@ -436,6 +436,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
   - Relacionamentos: Roda da Vida
   - Espiritualidade: Sentido de Vida (Steger)
 - **Resultado:** radar das áreas + **FOFA em jogo** (Forças = armas, Fraquezas = brechas, Oportunidades = portais, Ameaças = vilões) + vilão pessoal + perfil dos Baús.
+- **Brecha e arma de verdade (05/12/2026):** área só é brecha com rank E, D ou C, e só é arma com rank B ou mais. Cada ponto mostra a resposta do jogador, não só o título. Na reavaliação, a carta **EVOLUÇÃO** mostra um gráfico de linhas (sobe azul, cai vermelho) e as respostas que trocaram de lado.
 
 ---
 
@@ -475,6 +476,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - Modo profissional: personal/educador físico monta o treino do aluno dentro do app (parceria com academias).
 - Poderes Ativos gastarem MP.
 - Arte ilustrada dos vilões.
+- **Gráfico de evolução no tempo** (05/12/2026): com 3+ reavaliações, a carta EVOLUÇÃO mostra todos os pontos (1 linha por área ao longo dos anos). Base para o Rank S (4 reavaliações seguidas).
 - **Alertas de comodismo** (05/12/2026, para a v3 Gestão): perceber dias seguidos sem missão, missão do vilão recusada por semanas, e mostrar o vilão "ganhando força", sempre seguindo o princípio 10.
 - Lembretes/notificações do app (exige servidor; na v1, usar o alarme do celular: 8h missões, 21h Ritual da Noite).
 

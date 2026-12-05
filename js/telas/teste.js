@@ -10,7 +10,7 @@ import { diaDoJogo } from "../nucleo/dia.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { radar } from "../radar.js";
 import { criarLigador } from "../rascunho-ui.js";
-import { cartaArmas, cartaBrechas, cartaPortais, cartaViloes, cartaVilao, antesDepois, mensagemDerrota, emSequencia, passoInimigo } from "../fofa-ui.js";
+import { cartaArmas, cartaBrechas, cartaPortais, cartaViloes, cartaVilao, cartaEvolucao, mensagemDerrota, emSequencia, passoInimigo } from "../fofa-ui.js";
 import { servicoFofa } from "../nucleo/fofa.js";
 
 const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
@@ -171,14 +171,14 @@ export async function montar(elemento, arg) {
 }
 
 // Parte final do resultado, depois dos ranks: radar, 4 cartas (uma por vez), o inimigo e o vilão.
-// Na reavaliação (existe f.antes): derrota do vilão e as BRECHAS antes × depois.
+// Na reavaliação (existe f.antes): derrota do vilão e a carta EVOLUÇÃO.
 export function montarResultado({ cacador }) {
   const ligar = criarLigador();
   const f = cacador.fofa;
   return [emSequencia([
     { criar: () => radar(Object.fromEntries(AREAS.map((a) => [a, cacador.ranksArea[a].nota]))) },
     ...(f.antes
-      ? [...(f.derrotado ? [{ criar: () => mensagemDerrota(f.derrotado), espera: 1500 }] : []), { criar: () => antesDepois(f), espera: 1500 }]
+      ? [...(f.derrotado ? [{ criar: () => mensagemDerrota(f.derrotado), espera: 1500 }] : []), ...(f.antes.ranks ? [{ criar: () => cartaEvolucao(f), espera: 2000 }] : [])]
       : [{ criar: () => mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })) }]),
     { criar: () => mensagemSistema(textosFofa.analise), espera: 1500 },
     { criar: () => cartaArmas(f) },

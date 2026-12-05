@@ -469,7 +469,15 @@ export const fofa = {
   derrotado: "[{VILÃO} FOI DERROTADO.]",
   derrotada: "[{VILÃO} FOI DERROTADA.]",
   antes: "ANTES",
-  depois: "DEPOIS",
+  hoje: "HOJE",
+  // Ajuste 2.3.1: cartas que dizem o que significam
+  blocoAreas: "ÁREAS",
+  pontosFortes: "PONTOS FORTES",
+  pontosFracos: "PONTOS FRACOS",
+  semBrecha: "[NENHUMA BRECHA ABERTA. A MAIS BAIXA É {ÁREA}: MANTENHA A GUARDA.]",
+  semArma: "[NENHUMA ARMA FORJADA AINDA. TODA ARMA COMEÇA NUMA BRECHA FECHADA.]",
+  evolucao: "EVOLUÇÃO",
+  singular: { subiu: "1 ÁREA SUBIU", caiu: "1 CAIU", igual: "1 FICOU IGUAL" },
   // Ajuste 2.2.1: a narrativa do mapa de batalha
   analise: "[ANÁLISE DE COMBATE CONCLUÍDA. ESTE É O MAPA DA SUA GUERRA. NINGUÉM VAI LUTAR ESSA BATALHA POR VOCÊ.]",
   legendas: {
@@ -477,8 +485,7 @@ export const fofa = {
     brechas: "Por onde os golpes entram. Ignorar não fecha a brecha.",
     portais: "Um poder escondido. Só abre para quem prova que merece.",
     viloes: "O que te puxa para baixo todo dia. Eles não tiram folga.",
-    antes: "Onde você estava há 90 dias.",
-    depois: "Onde você está hoje.",
+    evolucao: "O que mudou na sua vida em 90 dias.",
   },
   desafioAceito: "[DESAFIO ACEITO. A PARTIR DE HOJE, A BATALHA É DIÁRIA.]",
   recusa: "[ESCOLHA REGISTRADA. O SISTEMA NÃO OBRIGA. MAS {VILÃO} NÃO ESPERA: CADA DIA SEM LUTA É UM DIA QUE {ELE/ELA} VENCE.]",

@@ -443,6 +443,37 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
   - Entrou nas BRECHAS sem cair de rank: `{ÁREA} VIROU BRECHA: NÃO PIOROU, AS OUTRAS SUBIRAM. AGORA É A VEZ DELA.`
 - **Nenhum rank mudou:** `[NENHUM RANK MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]`
 
+## Ajuste 2.3.1: cartas que dizem o que significam — APROVADO 05/12
+
+**1. Cada desafio mostra a resposta escolhida**, não só o título. Formato: `{TÍTULO}: "{resposta}"` (a resposta em minúscula, entre aspas, cortada em ~60 caracteres com "…" se passar).
+- Ex.: 🩸 *As dívidas: "estão atrasadas e crescendo"* · ⚔️ *O imprevisto: "tiro da reserva de emergência e reponho…"*
+
+**2. Dois blocos com nome dentro das cartas:**
+- ⚔️ ARMAS: `ÁREAS` (área + rank) e `PONTOS FORTES` (respostas com 4).
+- 🩸 BRECHAS: `ÁREAS` (área + rank) e `PONTOS FRACOS` (respostas com 0 ou 1, primeiro os 0).
+
+**3. Limite de verdade:**
+- Área só é **brecha** com rank **E, D ou C** (nota abaixo de 60). Área só é **arma** com rank **B ou mais**. Continua no máximo 2 de cada.
+- Sem brecha: `[NENHUMA BRECHA ABERTA. A MAIS BAIXA É {ÁREA}: MANTENHA A GUARDA.]`
+- Sem arma: `[NENHUMA ARMA FORJADA AINDA. TODA ARMA COMEÇA NUMA BRECHA FECHADA.]`
+- O vilão pessoal e o portal recomendado continuam vindo da área de nota mais baixa (mesmo sem brecha aberta).
+
+**4. ANTES × DEPOIS vira uma carta só: ⚡ EVOLUÇÃO** (sem a gota).
+- Título `⚡ EVOLUÇÃO` e subtítulo *O que mudou na sua vida em 90 dias.*
+- Logo abaixo, o **gráfico de linhas luminosas** (ver 5).
+- Depois, o resumo (`[EM 90 DIAS: …]`, com singular: `1 ÁREA SUBIU`, `1 CAIU`, `1 FICOU IGUAL`) e, para cada área que mudou de rank, a linha do ajuste 2.2.1 seguida **só das respostas que trocaram de lado**:
+  - 🩸→⚔️ `{TÍTULO}: "{resposta antes}" → "{resposta agora}"` (era 0–1 e virou 3–4)
+  - ⚔️→🩸 `{TÍTULO}: "{resposta antes}" → "{resposta agora}"` (era 3–4 e virou 0–1)
+- Corrige a classificação: área que **subiu e virou arma** (rank B+ agora e não era arma antes) usa `A BRECHA VIROU ARMA.`, mesmo que ainda seja a mais baixa entre iguais.
+
+**5. Gráfico de linhas luminosas** (Chart.js local, no estilo neon):
+- Eixo X com 2 pontos: ANTES e HOJE. Eixo Y com os ranks E, D, C, B, A, S (a nota de 0 a 100 por baixo).
+- Uma linha por área (7), com o emoji da área no ponto final.
+- **Subiu:** linha azul neon `#00D4FF` com brilho. **Caiu:** linha vermelha `#FF3B5C` com brilho. **Igual:** cinza `#8A9BB0`, tracejada, sem brilho.
+- A cor nunca é a única informação: o ponto final mostra ▲ ou ▼ e as linhas de texto continuam embaixo.
+- Animação curta: as linhas "sobem" ou "descem" desenhando da esquerda para a direita (sem animação se o aparelho pedir menos movimento).
+- **Para o futuro:** com 3 ou mais reavaliações, o mesmo gráfico mostra todos os pontos no tempo (anotado no Baú de Ideias).
+
 ---
 
 # Etapa 2.3: Espelho do Dinheiro (inspirado nos roteiros de dinheiro de Klontz) — APROVADO 04/12

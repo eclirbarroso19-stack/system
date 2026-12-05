@@ -38,7 +38,7 @@ export const testesFofa = [
     igual(f.armas.areas[0].rank, "A");
     const empate = montarFofa(registroFicticio());
     igual(empate.brechas.areas.map((x) => x.area).join(), "financas,corpo");
-    igual(empate.armas.areas.map((x) => x.area).join(), "mente,gestao");
+    igual(empate.armas.areas.length, 0); // tudo rank C: nenhuma arma (ajuste 2.3.1)
   } },
   { nome: "fofa: até 3 desafios nota máxima; brechas com 0 antes de 1", rodar() {
     const f = montarFofa(registroFicticio({ financas: [1, 4, 4, 2, 2, 2], corpo: [4, 4, 2, 2, 1, 2], mente: [2, 2, 0, 2, 2, 2], gestao: [2, 0, 2, 2, 2, 2] }));
@@ -113,7 +113,7 @@ testesFofa.push(
   { nome: "fofa: concluir grava as cartas e o vilão (sem missão aceita)", rodar() {
     const c = aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio({ gestao: seis(0) }), "2026-11-24");
     igual(c.vilao.id, "iara"); igual(c.vilao.area, "gestao"); igual(c.vilao.aceitouMissao, false); igual(c.vilao.desde, "2026-11-24");
-    igual(Object.keys(c.fofa).join(), "armas,brechas,portais,viloes,oportunidade,ameaca,quando");
+    igual(Object.keys(c.fofa).join(), "armas,brechas,portais,viloes,notas,respostas,oportunidade,ameaca,quando");
     igual(c.fofa.oportunidade, ""); igual(c.fofa.ameaca, "");
   } },
   { nome: "fofa: os campos opcionais salvam, podem ficar vazios e não se atropelam com o ACEITAR", async rodar() {

@@ -1,7 +1,7 @@
 // Espelho do Dinheiro (Livro 7.1; roteiros de dinheiro de Klontz). Regras puras, sem DOM.
 // Não muda o rank de Finanças. Privacidade: nenhuma resposta vai para log ou console.
 import { cenasEspelho, escalaEspelho, compromissosOuro, perfisBaus } from "../textos-v2.js";
-import { aplicarEspelho } from "./fofa.js";
+import { aplicarEspelho, cenaDoEspelho, VILAO_DO_ROTEIRO } from "./fofa.js";
 import { diaDoJogo, agora } from "./dia.js";
 import { listar, adicionar, salvar, obter, gravarJuntos } from "./db.js";
 
@@ -12,8 +12,6 @@ export const PERFIS_BAUS = Object.keys(perfisBaus);
 
 export const ROTEIROS = ["evita", "idolatra", "status", "vigilante"]; // a ordem desempata
 export const SOMA_MINIMA = 5; // cada roteiro tem 2 cenas: máximo 8
-
-const VILAO_DO_ROTEIRO = { evita: "mapinguari", idolatra: "curupira", status: "boto" };
 
 export function espelhoCompleto(respostas) {
   return Array.isArray(respostas) && respostas.length === CENAS_ESPELHO.length
@@ -30,6 +28,7 @@ export function resultadoEspelho(respostas) {
     somas,
     roteiro,
     vilao: VILAO_DO_ROTEIRO[roteiro] || null,
+    cena: cenaDoEspelho(respostas, VILAO_DO_ROTEIRO[roteiro]), // por onde o vilão entrou
     armaVigilante: somas.vigilante >= SOMA_MINIMA,
     avisoPrudencia: somas.vigilante === 8,
   };
@@ -69,10 +68,10 @@ export function respostasDeFinancas(registros) {
 
 // Grava o resultado no caçador. O rank de Finanças não muda. Sem XP.
 export function concluirEspelhoNoCacador(cacador, resultado, respostasFinancas, hoje) {
-  const { roteiro, vilao, armaVigilante, perfilSugerido: perfil } = resultado;
+  const { roteiro, vilao, cena, armaVigilante, perfilSugerido: perfil } = resultado;
   return aplicarEspelho({
     ...cacador,
-    espelho: { roteiro, vilao, armaVigilante, feitoEm: hoje },
+    espelho: { roteiro, vilao, cena, armaVigilante, feitoEm: hoje },
     compromissoOuro: COMPROMISSOS[roteiro],
     perfilSugerido: perfil,
   }, respostasFinancas, hoje);

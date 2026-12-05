@@ -6,6 +6,7 @@ import { lerCacador } from "./nucleo/cacador.js";
 import { abrirDia } from "./nucleo/diario.js";
 import { textoFaixaTeste } from "./nucleo/dia.js";
 import { migrarAparelho } from "./nucleo/migracoes.js";
+import { servicoFofa } from "./nucleo/fofa.js";
 import { iniciarInstalacao } from "./instalacao.js";
 
 import { iniciarErros, mostrarErro } from "./erros.js";
@@ -67,6 +68,7 @@ if (emModoTeste()) {
 // Os dados do aparelho são migrados antes de qualquer tela ler o banco.
 // Se falhar, nada muda no banco (transação única) e o erro aparece na tela.
 await migrarAparelho().catch((erro) => mostrarErro(erro, "migração dos dados"));
+await servicoFofa.atualizar().catch((erro) => mostrarErro(erro, "atualização da FOFA"));
 
 window.addEventListener("hashchange", mostrar);
 

@@ -234,12 +234,12 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .carta-botao { cursor: pointer; }
 .carta-botao .carta-linha { margin: 0; }
 .carta-fechar { margin: -4px 0 14px; }
-.antes-depois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
-.antes-depois .carta-miolo { padding: 10px 8px; }
-.antes-depois .carta-titulo { gap: 4px; font-size: 0.75rem; letter-spacing: 0; }
-.antes-depois .carta-linha { font-size: 0.9rem; }
-.antes-depois .carta-legenda { font-size: 0.8rem; }
-.mudanca { margin: 8px 0; font-weight: 700; }
+.carta-bloco { margin: 12px 0 4px; font-family: var(--fonte-titulo); font-weight: 400; font-size: 0.7rem; letter-spacing: 2px; color: var(--texto2); }
+.carta-miolo .msg-sistema { margin: 10px 0 4px; }
+.grafico-evolucao { position: relative; height: 300px; margin: 4px 0 14px; }
+.mudanca-bloco { margin: 12px 0 0; }
+.mudanca { margin: 0 0 4px; font-weight: 700; }
+.carta-linha.troca { color: var(--texto2); font-size: 0.95rem; padding-left: 10px; border-left: 2px solid #2a2a44; }
 .sem-quebra { white-space: nowrap; }
 
 /* ---- Espelho do Dinheiro (etapa 2.3) ---- */

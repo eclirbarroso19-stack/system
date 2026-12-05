@@ -3,7 +3,11 @@ import { el, botao, cartaNeon, letraRank, mensagemSistema } from "./ui.js";
 import { botaoCvv } from "./cvv-ui.js";
 import { avisos, perguntasDespertar, preencher } from "./textos.js";
 import { fofa as t, espelho as textosEspelho } from "./textos-v2.js";
-import { VILOES, servicoFofa, msgDerrota, msgRecusa, comparacaoDaFofa } from "./nucleo/fofa.js";
+import {
+  VILOES, servicoFofa, msgDerrota, msgRecusa, comparacaoDaFofa, msgResumo, dadosDaEvolucao,
+  blocosArmas, blocosBrechas, textoDesafio, textoTroca, descricaoVilao,
+} from "./nucleo/fofa.js";
+import { graficoEvolucao } from "./radar.js";
 import { diaDoJogo } from "./nucleo/dia.js";
 import { rascunhos } from "./nucleo/rascunho.js";
 import { lerCacador } from "./nucleo/cacador.js";
@@ -33,23 +37,28 @@ function campoFofa(nome, rotulo, exemplos, valor, ligar) {
   return caixa;
 }
 
-export function cartaArmas(f) {
-  return cartaNeon({
-    icone: "⚔️", titulo: t.armas, legenda: t.legendas.armas, cor: "var(--azul)",
-    linhas: [
-      ...f.armas.areas.map(linhaArea),
-      ...f.armas.desafios.map((d) => linha(`${dadosArea(d.area).emoji} ${preencher(t.melhorArma, { "TÍTULO": d.titulo })}`)),
-      // Espelho do Dinheiro: o Vigilante é arma
-      ...(f.armas.vigilante ? [linha(`💰 ${preencher(t.melhorArma, { "TÍTULO": textosEspelho.armaVigilante })}`)] : []),
-    ],
-  });
+const bloco = (rotulo) => el("h4", { class: "carta-bloco", texto: rotulo });
+const linhaDesafio = (d) => linha(`${dadosArea(d.area).emoji} ${textoDesafio(d)}`);
+
+// Os 2 blocos com nome: ÁREAS e PONTOS FORTES / FRACOS. Sem área, entra a mensagem do Sistema.
+function linhasDaCarta({ areas, pontos, vazia }, rotuloPontos, extras = []) {
+  const listaPontos = [...pontos.map(linhaDesafio), ...extras];
+  return [
+    ...(areas.length ? [bloco(t.blocoAreas), ...areas.map(linhaArea)] : []),
+    ...(vazia ? [mensagemSistema(vazia)] : []),
+    ...(listaPontos.length ? [bloco(rotuloPontos), ...listaPontos] : []),
+  ];
 }
 
-export function cartaBrechas(f, titulo = t.brechas, legenda = t.legendas.brechas) {
-  return cartaNeon({
-    icone: "🩸", titulo, legenda, cor: "var(--roxo)",
-    linhas: [...f.brechas.areas.map(linhaArea), ...f.brechas.desafios.map((d) => linha(`${dadosArea(d.area).emoji} ${d.titulo}`))],
-  });
+export function cartaArmas(f) {
+  const b = blocosArmas(f);
+  // Espelho do Dinheiro: o Vigilante é arma
+  const extras = b.vigilante ? [linha(`💰 ${preencher(t.melhorArma, { "TÍTULO": textosEspelho.armaVigilante })}`)] : [];
+  return cartaNeon({ icone: "⚔️", titulo: t.armas, legenda: t.legendas.armas, cor: "var(--azul)", linhas: linhasDaCarta(b, t.pontosFortes, extras) });
+}
+
+export function cartaBrechas(f) {
+  return cartaNeon({ icone: "🩸", titulo: t.brechas, legenda: t.legendas.brechas, cor: "var(--roxo)", linhas: linhasDaCarta(blocosBrechas(f), t.pontosFracos) });
 }
 
 // O nome do Portal fica escondido (Livro 9). ligar: do criarLigador().
@@ -69,7 +78,7 @@ export function cartaViloes(f, ligar) {
   return cartaNeon({
     icone: "👹", titulo: t.viloes, legenda: t.legendas.viloes, cor: "var(--azul)",
     linhas: [
-      ...f.viloes.flatMap((v) => [linha(`${VILOES[v.id].nome} · ${nomeArea(v.area)}`, "forte"), linha(VILOES[v.id].representa, "secundaria")]),
+      ...f.viloes.flatMap((v) => [linha(`${VILOES[v.id].nome} · ${nomeArea(v.area)}`, "forte"), linha(descricaoVilao(v), "secundaria")]),
       campoFofa("ameaca", t.ameaca, t.ameacaExemplos, f.ameaca, ligar),
     ],
   });
@@ -84,24 +93,27 @@ function linhaMudanca({ area, caso, r1, r2 }) {
   return el("p", { class: "mudanca" }, partes);
 }
 
-// Reavaliação: resumo, as duas cartas BRECHAS lado a lado e o que mudou em cada área.
-export function antesDepois(f) {
+const dadosGrafico = (f) => dadosDaEvolucao(f)?.map((d) => ({ ...d, emoji: dadosArea(d.area).emoji, nome: dadosArea(d.area).nome }));
+
+// Reavaliação: uma carta só, com o gráfico, o resumo e o que mudou em cada área.
+// Null numa reavaliação sem os ranks de antes.
+export function cartaEvolucao(f) {
   const c = comparacaoDaFofa(f);
-  const cartas = el("div", { class: "antes-depois" }, [
-    cartaBrechas(f.antes, t.antes, t.legendas.antes), cartaBrechas(f, t.depois, t.legendas.depois),
-  ]);
-  if (!c) return cartas; // reavaliação feita antes do ajuste 2.2.1
-  return el("div", {}, [
-    mensagemSistema(preencher(t.resumo90, { N: c.subiram, M: c.cairam, K: c.iguais })),
-    cartas,
-    ...(c.nenhumRank ? [mensagemSistema(t.nenhumRank)] : []),
-    ...(c.linhas.length ? [el("div", { class: "cartao" }, c.linhas.map(linhaMudanca))] : []),
-  ]);
+  if (!c) return null;
+  const pontos = dadosGrafico(f);
+  return cartaNeon({
+    icone: "⚡", titulo: t.evolucao, legenda: t.legendas.evolucao, cor: "var(--azul)",
+    linhas: [
+      ...(pontos ? [graficoEvolucao(pontos)] : []),
+      mensagemSistema(msgResumo(c)),
+      ...(c.nenhumRank ? [mensagemSistema(t.nenhumRank)] : []),
+      ...c.linhas.map((l) => el("div", { class: "mudanca-bloco" }, [linhaMudanca(l), ...l.trocas.map((x) => linha(textoTroca(x), "troca"))])),
+    ],
+  });
 }
 
 // Carta do vilão pessoal, com ACEITAR / AGORA NÃO. Depois de um "não", fica só o ACEITAR.
-// extra: linha a mais embaixo do que o vilão representa (usada pelo Espelho do Dinheiro).
-export function cartaVilao(cacador, { extra } = {}) {
+export function cartaVilao(cacador) {
   const caixa = el("div");
   const desenhar = (c, resposta) => {
     const v = VILOES[c.vilao.id];
@@ -117,8 +129,7 @@ export function cartaVilao(cacador, { extra } = {}) {
         icone: "👹", titulo: t.seuVilao, cor: "var(--perigo)",
         linhas: [
           el("p", { class: "vilao-nome", texto: v.nome }),
-          linha(v.representa, "secundaria"),
-          ...(extra ? [linha(extra, "secundaria")] : []),
+          linha(descricaoVilao(entrada || { id: v.id }), "secundaria"), // uma descrição só
           ...(entrada ? [linha(preencher(t.brechaDeEntrada, { BRECHA: entrada.brecha }), "forte")] : []),
           linha(preencher(t.comoEnfraquecer, { "MISSÃO": v.missao }), "forte"),
           acoes,
@@ -161,9 +172,14 @@ export function secaoFofa(cacador, ligar) {
   const dados = () => lerCacador().then((c) => c.fofa); // lê de novo: os campos podem ter mudado
   const nomes = (lista) => lista.map((x) => nomeArea(x.area)).join(" · ");
   const f = cacador.fofa;
+  const armas = blocosArmas(f);
+  const brechas = blocosBrechas(f);
+  const resumoArmas = nomes(armas.areas) || armas.vazia || preencher(t.melhorArma, { "TÍTULO": textosEspelho.armaVigilante });
+  const comparacao = comparacaoDaFofa(f);
   const cartas = [
-    { icone: "⚔️", titulo: t.armas, legenda: t.legendas.armas, cor: "var(--azul)", resumo: nomes(f.armas.areas), completa: (a) => cartaArmas(a) },
-    { icone: "🩸", titulo: t.brechas, legenda: t.legendas.brechas, cor: "var(--roxo)", resumo: nomes(f.brechas.areas), completa: (a) => (a.antes ? el("div", {}, [antesDepois(a), cartaBrechas(a)]) : cartaBrechas(a)) },
+    ...(comparacao ? [{ icone: "⚡", titulo: t.evolucao, legenda: t.legendas.evolucao, cor: "var(--azul)", resumo: msgResumo(comparacao), completa: (a) => cartaEvolucao(a) }] : []),
+    { icone: "⚔️", titulo: t.armas, legenda: t.legendas.armas, cor: "var(--azul)", resumo: resumoArmas, completa: (a) => cartaArmas(a) },
+    { icone: "🩸", titulo: t.brechas, legenda: t.legendas.brechas, cor: "var(--roxo)", resumo: nomes(brechas.areas) || brechas.vazia, completa: (a) => cartaBrechas(a) },
     { icone: "🌀", titulo: t.portais, legenda: t.legendas.portais, cor: "var(--roxo)", resumo: `🔒 ${t.portalOculto}`, completa: (a) => cartaPortais(a, ligar) },
     { icone: "👹", titulo: t.viloes, legenda: t.legendas.viloes, cor: "var(--azul)", resumo: f.viloes.map((v) => VILOES[v.id].nome).join(" · "), completa: (a) => cartaViloes(a, ligar) },
   ].map((c) => {
