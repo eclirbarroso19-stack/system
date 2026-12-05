@@ -5,6 +5,7 @@ import { testesFofa } from "./testes-fofa.js";
 import { testesEspelho } from "./testes-espelho.js";
 import { testesCartas } from "./testes-cartas.js";
 import { testesBaus } from "./testes-baus.js";
+import { testesDungeon } from "./testes-dungeon.js";
 import { testesTeste } from "./testes-teste.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
@@ -322,7 +323,7 @@ testes.push(
   } },
 );
 
-testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas, ...testesBaus);
+testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas, ...testesBaus, ...testesDungeon);
 testes.push(...testesRaid);
 testes.push(...testesDeslocamento);
 testes.push(...testesOuro);

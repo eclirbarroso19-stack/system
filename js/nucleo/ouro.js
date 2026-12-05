@@ -32,8 +32,32 @@ export function categoriaPorId(tipo, id) {
   return lista.find((c) => c.id === id) || null;
 }
 
+// Movimentos entre Baús (etapa 2.4): não entram em "entrou" nem em "saiu".
+export const BAUS_DO_MOVIMENTO = {
+  guardei: ["liberdade", "longoPrazo"],
+  retirada: ["longoPrazo"], // a Liberdade só recebe
+  sobra: ["liberdade", "longoPrazo", "guerra"], // destino da sobra na virada do mês
+};
+export const ehMovimento = (l) => !!l && l.tipo in BAUS_DO_MOVIMENTO;
+// O que conta como "registro do Ouro" num dia (retirada e sobra não contam).
+export const ehRegistro = (l) => l.tipo === "saida" || l.tipo === "entrada" || l.tipo === "guardei";
+
+export function criarMovimento({ tipo, bau, valorCentavos, motivo = "", mes = null }, dia, quando) {
+  if (!(tipo in BAUS_DO_MOVIMENTO)) throw new Error("Tipo inválido.");
+  if (!BAUS_DO_MOVIMENTO[tipo].includes(bau)) throw new Error("Baú inválido.");
+  if (!Number.isInteger(valorCentavos) || valorCentavos <= 0) throw new Error("Valor inválido.");
+  const novo = { dia, quando, tipo, bau, valorCentavos };
+  if (tipo === "retirada") {
+    if (!motivo.trim()) throw new Error("A retirada pede o motivo.");
+    novo.motivo = motivo.trim();
+  }
+  if (tipo === "sobra") novo.mes = mes;
+  return novo;
+}
+
 // Monta o registro do banco. `dia` vem de diaDoJogo() (madrugada até 4h conta no dia anterior).
-export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "" }, dia, quando) {
+// bau (só gasto) e distribuicao (só entrada) são guardados quando informados (etapa 2.4).
+export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao }, dia, quando) {
   if (tipo !== "saida" && tipo !== "entrada") throw new Error("Tipo inválido.");
   if (!Number.isInteger(valorCentavos) || valorCentavos <= 0) throw new Error("Valor inválido.");
   const cat = categoriaPorId(tipo, categoria);
@@ -44,6 +68,8 @@ export function criarLancamento({ tipo, valorCentavos, categoria, essencial = nu
     essencial: ehSaida ? (essencial === null || essencial === undefined ? cat.essencialPadrao : !!essencial) : null,
     impulso: ehSaida ? !!impulso : false,
     nota: nota || "",
+    ...(ehSaida && bau !== undefined ? { bau } : {}),
+    ...(!ehSaida && distribuicao ? { distribuicao } : {}),
   };
 }
 
@@ -66,12 +92,12 @@ export function resumoPeriodo(lancamentos = []) {
   return { entrou, saiu, sobrou: entrou - saiu, essencial, naoEssencial, impulsos, qtdImpulsos, porCategoria };
 }
 
-// Missão 4: >=1 registro de saída (ou "Hoje não gastei nada") e nenhum gasto por impulso.
+// Missão 4: >=1 registro de saída ou GUARDEI (ou "Hoje não gastei nada") e nenhum gasto por impulso.
 // motivo: "impulso" | "sem-registro" | "registros" | "sem-gastos"
 export function statusMissaoOuro(lancamentosDoDia = [], semGastos = false) {
   const saidas = lancamentosDoDia.filter((l) => l.tipo === "saida");
   if (saidas.some((l) => l.impulso)) return { cumprida: false, motivo: "impulso" };
-  if (saidas.length > 0) return { cumprida: true, motivo: "registros" };
+  if (saidas.length > 0 || lancamentosDoDia.some((l) => l.tipo === "guardei")) return { cumprida: true, motivo: "registros" };
   if (semGastos) return { cumprida: true, motivo: "sem-gastos" };
   return { cumprida: false, motivo: "sem-registro" };
 }
@@ -83,7 +109,7 @@ export function statusMissaoOuro(lancamentosDoDia = [], semGastos = false) {
 //  - pagarRegistro: pagar "Registro do Ouro do dia" (quando há impulso e nada foi pago)
 export function planoDoOuro({ lancamentosDoDia = [], semGastos = false, missaoMarcada = false, jaPagou = false }) {
   const st = statusMissaoOuro(lancamentosDoDia, semGastos);
-  const temRegistro = lancamentosDoDia.length > 0;
+  const temRegistro = lancamentosDoDia.some(ehRegistro);
   return {
     status: st,
     completarMissao: st.cumprida && !missaoMarcada,
@@ -104,7 +130,8 @@ export function agruparPorDia(lancamentos = [], hoje) {
     let grupo = anteriores[anteriores.length - 1];
     if (grupo?.dia !== l.dia) anteriores.push((grupo = { dia: l.dia, lancamentos: [], saiu: 0, entrou: 0 }));
     grupo.lancamentos.push(l);
-    if (l.tipo === "entrada") grupo.entrou += l.valorCentavos; else grupo.saiu += l.valorCentavos;
+    if (l.tipo === "entrada") grupo.entrou += l.valorCentavos;
+    else if (l.tipo === "saida") grupo.saiu += l.valorCentavos;
   }
   return { hoje: ordenados.filter((l) => l.dia === hoje), anteriores };
 }
@@ -143,9 +170,16 @@ export function nomeDoMes(ym) {
   return `${nome.charAt(0).toUpperCase()}${nome.slice(1)} de ${a}`;
 }
 
-// Aplica uma edição. Nunca altera "id", "dia" nem "quando" (a hora exata do lançamento).
+// Aplica uma edição. Nunca altera "id", "tipo" de movimento, "dia" nem "quando" (a hora exata do lançamento).
 export function aplicarEdicao(atual, mudancas = {}) {
-  const novo = criarLancamento({ ...atual, ...mudancas }, atual.dia, atual.quando);
+  const base = { ...atual };
+  // outra categoria: o Baú volta a vir dela. Outro valor de entrada: a divisão antiga não vale mais.
+  if (mudancas.categoria && mudancas.categoria !== atual.categoria) delete base.bau;
+  if (atual.tipo === "entrada" && mudancas.valorCentavos !== undefined && mudancas.valorCentavos !== atual.valorCentavos) delete base.distribuicao;
+  const dados = { ...base, ...mudancas };
+  const novo = ehMovimento(atual)
+    ? criarMovimento({ ...dados, tipo: atual.tipo }, atual.dia, atual.quando)
+    : criarLancamento(dados, atual.dia, atual.quando);
   if (atual.id !== undefined) novo.id = atual.id;
   return novo;
 }

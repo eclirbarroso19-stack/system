@@ -1,5 +1,5 @@
 // O dia a dia do jogo: avaliação dos dias encerrados, missões e desfazer.
-import { obter, salvar, adicionar, apagar, listarPorDia, lerMeta, gravarMeta } from "./db.js";
+import { obter, salvar, adicionar, apagar, listar, listarPorDia, lerMeta, gravarMeta } from "./db.js";
 import { diaDoJogo, somarDias, agora } from "./dia.js";
 import { ganhar, lerCacador, lerDia } from "./cacador.js";
 import {
@@ -9,7 +9,8 @@ import {
 import { faltouTreinoPlanejado, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
 import { rascunhos } from "./rascunho.js";
 import { vilaoComMissao } from "./fofa.js";
-import { statusMissaoOuro, planoDoOuro, criarLancamento, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
+import { statusMissaoOuro, planoDoOuro, criarLancamento, criarMovimento, ehRegistro, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
+import { bauDaCategoria, temGuerra, distribuicaoValida, acumulado } from "./baus.js";
 
 let _rodando = null;
 
@@ -224,7 +225,7 @@ export async function sincronizarOuro() {
 
   if (zona) {
     // Na Zona a missão 4 não existe: só paga o registro do dia, uma vez.
-    if (!dia.ouroPago && regs.length > 0) {
+    if (!dia.ouroPago && regs.some(ehRegistro)) {
       dia.ouroPago = true;
       await salvar("dias", dia);
       const g = await ganhar({ ...RECOMPENSAS.registroOuro, tipo: "registro-ouro", descricao: "Registro do Ouro do dia" });
@@ -277,9 +278,30 @@ export async function registrarLancamento(dados, data = null) {
   const hoje = diaDoJogo();
   const dia = data || hoje;
   if (!dataDoLancamentoValida(dia, hoje)) throw new Error("Data fora do limite.");
-  const lancamento = criarLancamento(dados, dia, agora().getTime());
+  // com os Baús criados, o gasto já nasce no Baú da categoria ("outros" vem escolhido pela tela)
+  const config = dados.tipo === "saida" && dados.bau === undefined ? await obter("baus", "config") : null;
+  const bau = config ? bauDaCategoria(dados.categoria, { temGuerra: temGuerra(config.perfil) }) : dados.bau;
+  const lancamento = criarLancamento({ ...dados, bau }, dia, agora().getTime());
   lancamento.id = await adicionar("ouro", lancamento);
   return { lancamento, sync: await sincronizarSeForDeHoje(lancamento) };
+}
+
+// GUARDEI e retirada do Longo Prazo (sempre no dia de hoje). Só o GUARDEI conta para a missão 4.
+export async function registrarMovimento(dados) {
+  const hoje = diaDoJogo();
+  const lancamento = criarMovimento(dados, hoje, agora().getTime());
+  if (lancamento.tipo === "retirada" && lancamento.valorCentavos > acumulado(lancamento.bau, await listar("ouro"))) {
+    throw new Error("Não há tudo isso guardado nesse Baú.");
+  }
+  lancamento.id = await adicionar("ouro", lancamento);
+  return { lancamento, sync: await sincronizarOuro() };
+}
+
+// Grava a divisão de uma entrada nos Baús.
+export async function distribuirEntrada(id, distribuicao) {
+  const atual = await obter("ouro", id);
+  if (atual?.tipo !== "entrada" || !distribuicaoValida(distribuicao, atual.valorCentavos)) throw new Error("Divisão inválida.");
+  await salvar("ouro", { ...atual, distribuicao });
 }
 
 export async function editarLancamento(id, mudancas) {

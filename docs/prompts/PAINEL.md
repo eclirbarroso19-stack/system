@@ -6,7 +6,7 @@
 
 **Atualizado em:** 05/12/2026
 **Etapa atual:** 2.4
-**Próximo passo:** sub-passo 2.4.b, dados dos Baús (`v2/2.4-dungeon-baus.md`)
+**Próximo passo:** sub-passo 2.4.c, tela da Dungeon (`v2/2.4-dungeon-baus.md`)
 
 ---
 
@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 2.4.a regras puras dos Baús e da Dungeon
-- ⬜ 2.4.b dados
+- ✅ 2.4.b dados
 - ⬜ 2.4.c tela da Dungeon
 - ⬜ 2.4.d fechamento
 
