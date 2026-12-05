@@ -210,3 +210,10 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
   .humor { font-size: 0.62rem; }
   .menu-inferior a { font-size: 0.5rem; letter-spacing: 0; }
 }
+
+/* ---- Teste do Despertar completo (etapa 2.1) ---- */
+.desafio-titulo { font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.5px; color: var(--texto); margin: 0 0 8px; text-shadow: 0 0 10px #7B2FF7AA; }
+.botao.opcao { padding: 8px 14px; font-size: 1.05rem; letter-spacing: 0; overflow-wrap: break-word; }
+.apoio { margin-top: 20px; }
+.cvv-calmo { width: 100%; min-height: 48px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--azul); background: transparent; color: var(--azul); font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 1px; cursor: pointer; }
+.fim-teste { min-height: 70vh; }
