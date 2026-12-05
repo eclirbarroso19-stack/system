@@ -599,10 +599,15 @@ export const andaresDungeon = [
 
 export const dungeon = {
   titulo: "DUNGEON DO OURO",
+  envelopes: "O dinheiro continua no banco ou na carteira; o app só anota quanto de cada entrada \"pertence\" a cada Baú. Nada sai do celular.",
+  semGuardado: "Não há tudo isso guardado nesse Baú.",
+  valorInvalido: "Digite um valor maior que zero.",
+  faltaMotivo: "Escreva o motivo.",
+  faltaData: "Escolha a data da formatura.",
   andar: "DUNGEON DO OURO · ANDAR {N}: {NOME}",
   concluido: "[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]",
   bloqueado: "[ANDAR BLOQUEADO]",
-  abreCom: "abre com o Portal Mercador, numa versão futura",
+  abreCom: "abre com um Portal Oculto, numa versão futura", // o nome fica escondido (Livro 9)
   paraPassar: "Para passar: {CONDIÇÃO}",
   distribuir: "[DISTRIBUIR NOS BAÚS?]",
   sim: "SIM",

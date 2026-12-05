@@ -1,13 +1,16 @@
-// Tela OURO: Dungeon do Ouro. Registro rápido, lista do dia e resumo do mês.
-import { el, botao, barra, mensagemSistema, toast, levelUp } from "../ui.js";
+// Tela OURO: Dungeon do Ouro. Andar, Baús, registro rápido, lista do dia e resumo do mês.
+import { el, botao, barra, mensagemSistema, toast, levelUp, telaCheia } from "../ui.js";
 import { listarEntreDias } from "../nucleo/db.js";
 import { lerDia, lerCacador } from "../nucleo/cacador.js";
 import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
-import { espelho as textosEspelho } from "../textos-v2.js";
+import { espelho as textosEspelho, dungeon as textosDungeon } from "../textos-v2.js";
+import { BAUS, bausDeGasto, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerra } from "../nucleo/baus.js";
+import { servicoDungeon } from "../nucleo/dungeon.js";
+import { nomeBau, tituloDungeon, msgAndarConcluido, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir } from "../baus-ui.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
-  limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia,
+  limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia, ehMovimento,
 } from "../nucleo/ouro.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
@@ -15,15 +18,17 @@ import { mensagens, avisos, preencher } from "../textos.js";
 import { rascunhos } from "../nucleo/rascunho.js";
 import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 
-// Janela de tela cheia (fluxo rápido). Devolve { fechar, corpo }.
-function telaCheia(titulo) {
-  const corpo = el("div", { class: "fluxo-corpo" });
-  const fundo = el("div", { class: "fluxo", role: "dialog", "aria-modal": "true" }, [
-    el("div", { class: "fluxo-topo" }, [el("h2", { texto: titulo }), botao("✕", "fantasma", () => fundo.remove())]),
-    corpo,
-  ]);
-  document.body.append(fundo);
-  return { fechar: () => fundo.remove(), corpo };
+// Seletor com as opções [valor, texto] e o valor marcado.
+function seletor(opcoes, marcado) {
+  const s = el("select", { class: "campo" }, opcoes.map(([value, texto]) => el("option", { value, texto })));
+  s.value = marcado;
+  return s;
+}
+
+// "Guardei", "Retirada", "Sobra de novembro"
+function nomeMovimento(l) {
+  const mes = l.mes ? nomeDoMes(l.mes).split(" ")[0].toLowerCase() : "";
+  return preencher(textosDungeon.movimentos[l.tipo], { "MÊS": mes });
 }
 
 export async function montar(elemento) {
@@ -32,6 +37,8 @@ export async function montar(elemento) {
   let mes = mesAtual;
   let mensagensTela = [];
   const diasAbertos = new Set(); // dias anteriores que o jogador abriu
+  const conquistas = []; // andar concluído e Baú Selado aberto: ficam enquanto a tela estiver aberta
+  let config = null; // os Baús (null antes de configurar)
 
   // Mensagens do Sistema depois de salvar/editar/apagar.
   function mostrarResultado(r, lancamento) {
@@ -42,7 +49,45 @@ export async function montar(elemento) {
     for (const n of r.sync.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));
   }
 
+  const depoisDeApagar = async (id, j) => {
+    if (!confirm("Apagar este lançamento?")) return false;
+    const s = await apagarLancamento(id);
+    j.fechar();
+    mostrarResultado({ sync: s }, null);
+    await desenhar();
+    return true;
+  };
+
+  // GUARDEI, retirada e sobra: dá para corrigir o valor (e o motivo ou o destino) ou apagar.
+  function editarMovimento(l) {
+    const j = telaCheia("EDITAR LANÇAMENTO");
+    const valor = el("input", { class: "campo", inputmode: "decimal", value: formatarReais(l.valorCentavos).replace("R$ ", "") });
+    const destino = l.tipo === "sobra" && config ? seletor([...new Set([l.bau, ...destinosDaSobra(config.perfil)])].map((b) => [b, nomeBau(b)]), l.bau) : null;
+    const motivo = l.tipo === "retirada" ? el("input", { class: "campo", type: "text", maxlength: "120", value: l.motivo || "" }) : null;
+    const erro = el("p", { class: "aviso", texto: "" });
+    j.corpo.append(
+      el("p", { class: "pergunta-area", texto: `${nomeMovimento(l)} · ${nomeBau(l.bau)}` }),
+      el("label", { class: "rotulo", texto: "Valor" }), valor,
+      ...(destino ? [el("label", { class: "rotulo", texto: textosDungeon.bau }), destino] : []),
+      ...(motivo ? [el("label", { class: "rotulo", texto: textosDungeon.motivo }), motivo] : []),
+      erro,
+      el("div", { class: "acoes" }, [
+        botao("SALVAR", "primario", async () => {
+          const v = lerReais(valor.value);
+          if (!v || v <= 0) { erro.textContent = textosDungeon.valorInvalido; return; }
+          if (motivo && !motivo.value.trim()) { erro.textContent = textosDungeon.faltaMotivo; return; }
+          const r = await editarLancamento(l.id, { valorCentavos: v, ...(destino ? { bau: destino.value } : {}), ...(motivo ? { motivo: motivo.value } : {}) });
+          j.fechar();
+          if (r) mostrarResultado(r, r.lancamento);
+          await desenhar();
+        }),
+        botao("APAGAR", "perigo", () => depoisDeApagar(l.id, j)),
+      ]),
+    );
+  }
+
   async function abrirEdicao(l) {
+    if (ehMovimento(l)) return editarMovimento(l);
     const j = telaCheia("EDITAR LANÇAMENTO");
     const ehSaida = l.tipo === "saida";
     const valor = el("input", { class: "campo", inputmode: "decimal", value: formatarReais(l.valorCentavos).replace("R$ ", "") });
@@ -62,6 +107,14 @@ export async function montar(elemento) {
     ]);
     imp.value = l.impulso ? "1" : "0";
     const nota = el("input", { class: "campo", type: "text", maxlength: "120", placeholder: "Nota (opcional)", value: l.nota || "" });
+    // Com os Baús criados, dá para mudar de onde o gasto saiu.
+    let bau = null;
+    if (ehSaida && config) {
+      const opcoes = { temGuerra: temGuerra(config.perfil) };
+      const atual = bauDoLancamento(l, opcoes) || "";
+      bau = seletor([...(atual ? [] : [["", "—"]]), ...bausDeGasto(config.perfil).map((b) => [b, nomeBau(b)])], atual);
+      cat.addEventListener("change", () => { const b = bauDaCategoria(cat.value, opcoes); if (b) bau.value = b; });
+    }
     const erro = el("p", { class: "aviso", texto: "" });
     const chaveNota = `ouro:nota:${l.id}`;
     const recuperado = await criarLigador()(nota, chaveNota);
@@ -70,6 +123,7 @@ export async function montar(elemento) {
       el("label", { class: "rotulo", texto: "Valor" }), valor,
       el("label", { class: "rotulo", texto: "Categoria" }), cat,
       ...(ehSaida ? [el("label", { class: "rotulo", texto: "Essencial?" }), ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
+      ...(bau ? [el("label", { class: "rotulo", texto: textosDungeon.bau }), bau] : []),
       el("label", { class: "rotulo", texto: "Nota" }), nota,
       ...(recuperado ? [avisoRascunho()] : []),
       erro,
@@ -80,25 +134,23 @@ export async function montar(elemento) {
           const r = await editarLancamento(l.id, {
             valorCentavos: v, categoria: cat.value, nota: nota.value.trim(),
             ...(ehSaida ? { essencial: ess.value === "1", impulso: imp.value === "1" } : {}),
+            ...(bau ? { bau: bau.value || null } : {}),
           });
           await rascunhos.descartar(chaveNota);
           j.fechar();
           if (r) mostrarResultado(r, r.lancamento);
           await desenhar();
+          // o valor da entrada mudou: a divisão antiga não vale mais
+          if (r && config && !ehSaida && l.distribuicao && !r.lancamento.distribuicao) fluxoDistribuir(r.lancamento, config, desenhar);
         }),
         botao("APAGAR", "perigo", async () => {
-          if (!confirm("Apagar este lançamento?")) return;
-          const s = await apagarLancamento(l.id);
-          await rascunhos.descartar(chaveNota);
-          j.fechar();
-          mostrarResultado({ sync: s }, null);
-          await desenhar();
+          if (await depoisDeApagar(l.id, j)) await rascunhos.descartar(chaveNota);
         }),
       ]),
     );
   }
 
-  // Fluxo rápido: valor -> categoria -> (essencial se "Outros") -> impulso (só gasto).
+  // Fluxo rápido: valor -> categoria -> (essencial e Baú se "Outros") -> impulso (só gasto).
   function novoLancamento(tipo) {
     const ehSaida = tipo === "saida";
     const j = telaCheia(ehSaida ? "NOVO GASTO" : "NOVA ENTRADA");
@@ -146,25 +198,39 @@ export async function montar(elemento) {
     function escolheu(cat) {
       if (!ehSaida) return salvar({ categoria: cat.id });
       if (cat.essencialPadrao === null) return passoEssencial(cat);
+      if (cat.id === "doacao") return salvar({ categoria: cat.id, impulso: false }); // doação não é impulso por padrão
       passoImpulso(cat, cat.essencialPadrao);
+    }
+
+    // "Outros" não tem Baú próprio: um toque escolhe.
+    function passoBau(cat, essencial) {
+      if (!config) return passoImpulso(cat, essencial);
+      j.corpo.replaceChildren(
+        el("p", { class: "pergunta-area", texto: textosDungeon.qualBau }),
+        el("div", { class: "grade-cat" }, bausDeGasto(config.perfil).map((id) => {
+          const b = el("button", { class: "botao cat", type: "button" }, [el("span", { class: "emoji", texto: BAUS[id].emoji }), el("span", { texto: BAUS[id].nome })]);
+          b.addEventListener("click", () => passoImpulso(cat, essencial, id));
+          return b;
+        })),
+      );
     }
 
     function passoEssencial(cat) {
       j.corpo.replaceChildren(
         el("p", { class: "pergunta-area", texto: "Esse gasto foi essencial?" }),
         el("div", { class: "acoes" }, [
-          botao("ESSENCIAL", "primario", () => passoImpulso(cat, true)),
-          botao("NÃO ESSENCIAL", "fantasma", () => passoImpulso(cat, false)),
+          botao("ESSENCIAL", "primario", () => passoBau(cat, true)),
+          botao("NÃO ESSENCIAL", "fantasma", () => passoBau(cat, false)),
         ]),
       );
     }
 
-    function passoImpulso(cat, essencial) {
+    function passoImpulso(cat, essencial, bau) {
       j.corpo.replaceChildren(
         el("p", { class: "pergunta-area", texto: "Foi por impulso?" }),
         el("div", { class: "acoes" }, [
-          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false })),
-          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true })),
+          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false, bau })),
+          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true, bau })),
         ]),
       );
     }
@@ -177,7 +243,14 @@ export async function montar(elemento) {
       diasAbertos.add(r.lancamento.dia); // e deixa o dia dele aberto
       await desenhar();
       const aviso = dataEscolhida ? `Lançamento salvo em ${formatarData(r.lancamento.dia)}.` : "Lançamento salvo.";
-      toast(aviso, { duracao: 6000, acao: { rotulo: "ADICIONAR NOTA", aoClicar: () => abrirEdicao(r.lancamento) } });
+      const avisar = (lancamento) => toast(aviso, { duracao: 6000, acao: { rotulo: "ADICIONAR NOTA", aoClicar: () => abrirEdicao(lancamento) } });
+      if (ehSaida || !config) return avisar(r.lancamento);
+      // entrada: [DISTRIBUIR NOS BAÚS?]
+      fluxoDistribuir(r.lancamento, config, async () => {
+        await desenhar();
+        const { lancamentos } = await servicoDungeon.estado();
+        avisar(lancamentos.find((x) => x.id === r.lancamento.id) || r.lancamento);
+      });
     }
 
     passoValor();
@@ -185,6 +258,15 @@ export async function montar(elemento) {
 
   // Uma linha de lançamento; tocar abre a edição.
   function linhaLancamento(l) {
+    if (ehMovimento(l)) {
+      const movimento = el("button", { class: "lancamento", type: "button" }, [
+        el("span", { class: "emoji", texto: BAUS[l.bau]?.emoji || "•" }),
+        el("span", { class: "l-nome" }, [el("span", { texto: `${nomeMovimento(l)} · ${BAUS[l.bau]?.nome || l.bau}` }), ...(l.motivo ? [el("span", { class: "tag", texto: l.motivo })] : [])]),
+        el("strong", { class: "movimento-valor", texto: formatarReais(l.valorCentavos) }),
+      ]);
+      movimento.addEventListener("click", () => abrirEdicao(l));
+      return movimento;
+    }
     const c = categoriaPorId(l.tipo, l.categoria);
     const tags = [];
     if (l.impulso) tags.push(el("span", { class: "tag perigo", texto: "IMPULSO" }));
@@ -235,7 +317,19 @@ export async function montar(elemento) {
     return el("div", { class: "cartao destaque-noite" }, filhos);
   }
 
+  // Conta a virada do mês, sobe os andares conquistados e abre o Baú Selado na data.
+  async function lerDungeon() {
+    const virada = await servicoDungeon.verificarVirada();
+    const andar = await servicoDungeon.atualizarAndar();
+    for (const n of andar?.concluidos || []) conquistas.push(msgAndarConcluido(n));
+    if (await servicoDungeon.abrirSelado()) conquistas.push(textosDungeon.seladoAberto);
+    const estado = await servicoDungeon.estado();
+    config = estado.config;
+    return { virada, andar, estado };
+  }
+
   async function desenhar() {
+    const { virada, andar, estado } = await lerDungeon();
     const lim = limitesDoMes(mes);
     const doMes = await listarEntreDias("ouro", lim.inicio, lim.fim);
     const r = resumoPeriodo(doMes);
@@ -248,7 +342,21 @@ export async function montar(elemento) {
     ]);
 
     const partes = [];
-    for (const t of mensagensTela) partes.push(mensagemSistema(t));
+    for (const t of [...conquistas, ...mensagensTela]) partes.push(mensagemSistema(t));
+    if (virada) partes.push(cartaoVirada(virada, config, desenhar));
+    partes.push(andar ? cartaoAndar(andar) : cartaoComecar(desenhar));
+
+    partes.push(el("div", { class: "botoes-ouro" }, [
+      botao("+ GASTO", "gasto", () => novoLancamento("saida")),
+      botao("+ ENTRADA", "entrada", () => novoLancamento("entrada")),
+    ]));
+
+    if (config) {
+      partes.push(...secaoBaus(estado, {
+        mudou: desenhar,
+        movimento: async (r) => { mostrarResultado(r, r.lancamento); mes = mesAtual; await desenhar(); },
+      }));
+    }
     const doEspelho = await cartaoEspelho();
     if (doEspelho) partes.push(doEspelho);
 
@@ -260,11 +368,6 @@ export async function montar(elemento) {
         botao("▶", "fantasma", () => { if (mes < mesAtual) { mes = somarMes(mes, 1); mensagensTela = []; desenhar(); } }),
       ]),
       el("div", { class: "numeros" }, [numero("ENTROU", r.entrou), numero("SAIU", r.saiu), numero("SOBROU", r.sobrou, r.sobrou < 0)]),
-    ]));
-
-    partes.push(el("div", { class: "botoes-ouro" }, [
-      botao("+ GASTO", "gasto", () => novoLancamento("saida")),
-      botao("+ ENTRADA", "entrada", () => novoLancamento("entrada")),
     ]));
 
     // HOJE (só no mês atual): sempre aberto
@@ -315,7 +418,9 @@ export async function montar(elemento) {
     partes.push(mesCartao);
 
     partes.push(el("p", { class: "aviso", texto: avisos.financas }));
-    elemento.replaceChildren(el("h1", { class: "titulo-tela", texto: "DUNGEON DO OURO" }), ...partes);
+    const rolagem = window.scrollY; // redesenhar não tira o jogador do lugar
+    elemento.replaceChildren(el("h1", { class: "titulo-tela", texto: andar ? tituloDungeon(andar.andar) : textosDungeon.titulo }), ...partes);
+    window.scrollTo(0, rolagem);
   }
 
   await desenhar();

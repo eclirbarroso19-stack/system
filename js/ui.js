@@ -86,6 +86,18 @@ export function toast(texto, { desfazer, duracao = 5000, acao } = {}) {
 }
 
 
+// Janela de tela cheia (fluxo rápido). Devolve { fechar, corpo }.
+export function telaCheia(titulo, aoFechar) {
+  const corpo = el("div", { class: "fluxo-corpo" });
+  const fechar = () => fundo.remove();
+  const fundo = el("div", { class: "fluxo", role: "dialog", "aria-modal": "true" }, [
+    el("div", { class: "fluxo-topo" }, [el("h2", { texto: titulo }), botao("✕", "fantasma", () => { fechar(); aoFechar?.(); })]),
+    corpo,
+  ]);
+  document.body.append(fundo);
+  return { fechar, corpo };
+}
+
 // Estrutura padrão de uma tela vazia.
 export function telaVazia(elemento, titulo) {
   elemento.replaceChildren(

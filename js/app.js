@@ -4,6 +4,7 @@ import { aoAbrir } from "./abertura.js";
 import { emModoTeste } from "./nucleo/db.js";
 import { lerCacador } from "./nucleo/cacador.js";
 import { abrirDia } from "./nucleo/diario.js";
+import { mostrarViradaSePendente } from "./baus-ui.js";
 import { textoFaixaTeste } from "./nucleo/dia.js";
 import { migrarAparelho } from "./nucleo/migracoes.js";
 import { servicoFofa } from "./nucleo/fofa.js";
@@ -77,6 +78,7 @@ document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
   await abrirDia().catch(() => {});
   if (rotaAtual().rota === "missoes") mostrar();
+  await mostrarViradaSePendente().catch((erro) => mostrarErro(erro, "virada do mês"));
 });
 mostrar();
 aoAbrir();

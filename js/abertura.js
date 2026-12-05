@@ -5,6 +5,7 @@ import { diaDoJogo } from "./nucleo/dia.js";
 import { mensagens } from "./textos.js";
 import { botao, el } from "./ui.js";
 import { fazerBackup } from "./backup-ui.js";
+import { mostrarViradaSePendente } from "./baus-ui.js";
 
 export async function aoAbrir() {
   try {
@@ -14,6 +15,8 @@ export async function aoAbrir() {
       await gravarMeta("instaladoEm", dataLegivel());
     }
     await gravarMeta("ultimaAbertura", dataLegivel());
+
+    await mostrarViradaSePendente(); // mês novo com sobra: para onde vai o tesouro?
 
     const dia = diaDoJogo();
     const estado = await lerEstadoBackup();

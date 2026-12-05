@@ -4,7 +4,7 @@
 window.PAINEL = {
   atualizadoEm: "05/12/2026",
   etapaAtual: "2.4",
-  proximoPasso: "Sub-passo 2.4.c, tela da Dungeon (v2/2.4-dungeon-baus.md)",
+  proximoPasso: "Sub-passo 2.4.d, fechamento (v2/2.4-dungeon-baus.md)",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",

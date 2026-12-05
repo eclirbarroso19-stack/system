@@ -245,3 +245,28 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 /* ---- Espelho do Dinheiro (etapa 2.3) ---- */
 .compromisso { margin: 4px 0; font-size: 1.25rem; font-weight: 700; }
 .link-discreto { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; color: var(--texto2); font-size: 0.95rem; text-decoration: underline; }
+
+/* ---- Dungeon do Ouro e Baús (etapa 2.4) ---- */
+.andar .desc { margin: 8px 0; }
+.andares { list-style: none; margin: 0; padding: 0; }
+.andares li { padding: 3px 0; color: var(--texto2); }
+.andares li.atual { color: var(--azul); font-weight: 700; }
+.andar .aviso { margin: 8px 0 0; font-size: 0.85rem; }
+.bau-valor { margin: 2px 0 8px; font-weight: 700; font-size: 1.2rem; }
+.bau-valor.negativo { color: var(--perigo); }
+.barra-verde > i { background: #2BE38B; }
+.barra-amarela > i { background: #FFD34D; }
+.barra-vermelha > i { background: var(--perigo); }
+.ajustar-baus { margin: 0 0 16px; }
+.lembrete-entrada { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
+.passo { display: grid; grid-template-columns: minmax(0, 1fr) 48px 56px 48px; align-items: center; gap: 6px; }
+.passo strong { text-align: center; }
+.passo .botao { padding: 0; font-size: 1.3rem; }
+.passo-nome { overflow-wrap: break-word; font-weight: 700; }
+.total-pct { margin: 4px 0; text-align: center; font-family: var(--fonte-titulo); color: var(--azul); }
+.total-pct.errado { color: var(--perigo); }
+.botao:disabled { opacity: 0.4; cursor: default; }
+.fluxo-corpo > * { flex-shrink: 0; }
+.movimento-valor { color: var(--texto2); }
+.virada .opcoes .botao { width: 100%; }
+.modal-virada .botoes .botao { flex: 1 1 100%; }

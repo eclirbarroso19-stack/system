@@ -4,7 +4,9 @@ import { avisos, checagemSeguranca } from "../textos.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { marcarLiberadoMedico, salvarParqVazio } from "../nucleo/saude.js";
 import { lerMeta, limparTudo, emModoTeste } from "../nucleo/db.js";
-import { avancarDiaTeste } from "../nucleo/dia.js";
+import { avancarDiaTeste, diaDoJogo, diasEntre } from "../nucleo/dia.js";
+import { mesDoDia, somarMes } from "../nucleo/ouro.js";
+import { mostrarViradaSePendente } from "../baus-ui.js";
 import { abrirDia } from "../nucleo/diario.js";
 import { gerarDadosFicticios } from "../nucleo/ficticios.js";
 import { formatarData } from "../nucleo/formato.js";
@@ -79,24 +81,24 @@ export async function montar(elemento) {
     el("p", { class: "aviso", texto: "Atualiza só os ranks provisórios. Não mexe em XP, HP nem Cristais." }),
   ]);
 
+  // Só no modo de teste: avança N dias, avalia o que virou e abre a tela pedida.
+  async function viajar(dias, rota, texto) {
+    avancarDiaTeste(dias);
+    await abrirDia();
+    toast(texto);
+    location.hash = rota;
+    window.dispatchEvent(new Event("hashchange"));
+    await mostrarViradaSePendente();
+  }
+  const ateODiaPrimeiro = () => diasEntre(diaDoJogo(), `${somarMes(mesDoDia(diaDoJogo()), 1)}-01`);
+
   // Só no modo de teste (?teste=1): viajar no tempo e gerar dados fictícios.
   const teste = emModoTeste() ? el("div", { class: "cartao" }, [
     el("h2", { class: "subtitulo azul", texto: "MODO DE TESTE" }),
     el("div", { class: "grupo-botoes" }, [
-      botao("AVANÇAR 1 DIA", "primario", async () => {
-        avancarDiaTeste();
-        await abrirDia();
-        toast("Um dia avançou. Veja a aba MISSÕES.");
-        location.hash = "#missoes";
-        window.dispatchEvent(new Event("hashchange"));
-      }),
-      botao("AVANÇAR 90 DIAS", "fantasma", async () => {
-        avancarDiaTeste(90);
-        await abrirDia();
-        toast("90 dias avançaram. Veja a aba STATUS.");
-        location.hash = "#status";
-        window.dispatchEvent(new Event("hashchange"));
-      }),
+      botao("AVANÇAR 1 DIA", "primario", () => viajar(1, "#missoes", "Um dia avançou. Veja a aba MISSÕES.")),
+      botao("AVANÇAR ATÉ O DIA 1º", "fantasma", () => viajar(ateODiaPrimeiro(), "#missoes", "Mês novo. Veja a aba OURO.")),
+      botao("AVANÇAR 90 DIAS", "fantasma", () => viajar(90, "#status", "90 dias avançaram. Veja a aba STATUS.")),
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
         const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";
