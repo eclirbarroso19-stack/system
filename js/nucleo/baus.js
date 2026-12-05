@@ -139,12 +139,20 @@ export function guerraNoMes(ym, lancamentos, desde = ym) {
   }
 }
 
-// Fecha um mês: os 4 Baús mensais zeram. A sobra é a conta deles juntos (o que um estourou sai da sobra
-// dos outros, porque o dinheiro é um só). Liberdade, Longo Prazo e Guerra acumulam.
+// Fecha um mês: os 4 Baús mensais zeram. Nenhum centavo some na virada, então a sobra junta:
+// o que restou nos 4 mensais, o planejado para Liberdade e Longo Prazo que não foi guardado (ajuste 2.4.1)
+// e as entradas que ficaram sem distribuir. O que um mensal estourou (e o gasto sem Baú) sai dessa conta,
+// porque o dinheiro é um só. Liberdade, Longo Prazo e Guerra acumulam.
 export function fecharMes(ym, lancamentos, opcoes = {}) {
   const porBau = Object.fromEntries(BAUS_MENSAIS.map((b) => [b, saldoDoMes(b, ym, lancamentos, opcoes)]));
-  const sobra = Math.max(0, somar(Object.values(porBau), (s) => s.planejado - s.usado));
-  return { mes: ym, sobra, porBau };
+  const naoGuardado = somar(BAUS_DE_GUARDAR, (b) => {
+    const s = saldoDoMes(b, ym, lancamentos);
+    return Math.max(0, s.planejado - s.usado);
+  });
+  const semDestino = somar(semDistribuir(lancamentos, ym), (e) => e.valorCentavos);
+  const semBau = somar(lancamentos, (l) => (mesDoDia(l.dia) === ym && l.tipo === "saida" && !bauDoLancamento(l, opcoes) ? l.valorCentavos : 0));
+  const sobra = Math.max(0, somar(Object.values(porBau), (s) => s.planejado - s.usado) + naoGuardado + semDestino - semBau);
+  return { mes: ym, sobra, naoGuardado, semDestino, porBau };
 }
 
 // Para onde a sobra pode ir.

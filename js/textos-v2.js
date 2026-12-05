@@ -496,6 +496,8 @@ export const fofa = {
     brechaFechada: "{ÁREA}: {R1} → {R2}. BRECHA FECHADA. O GOLPE NÃO ENTRA MAIS POR AQUI.",
     ganhouTerreno: "{ÁREA}: {R1} → {R2}. VOCÊ GANHOU TERRENO.",
     caiu: "{ÁREA}: {R1} → {R2}. O INIMIGO AVANÇOU AQUI. A BATALHA NÃO ACABOU: REAJA.",
+    // Ajuste 2.4.1: Mente e Espiritualidade
+    caiuSensivel: "{ÁREA}: {R1} → {R2}. FASE PESADA. NÃO É FRAQUEZA: É HORA DE CUIDAR DE VOCÊ.",
     virouBrecha: "{ÁREA} VIROU BRECHA: NÃO PIOROU, AS OUTRAS SUBIRAM. AGORA É A VEZ DELA.",
   },
   nenhumRank: "[NENHUM RANK MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]",
@@ -627,6 +629,7 @@ export const dungeon = {
   corrigir: "Lançamento errado se corrige tocando nele na lista.",
   simbolico: "o simbólico já vale: R$ 1 por dia",
   qualBau: "De qual Baú saiu?",
+  linhaDoacao: "Doação: {VALOR}",
   bau: "Baú",
   sobraram: "[SOBRARAM R$ {X}. PARA ONDE VAI O TESOURO?]",
   depois: "Depois",
@@ -650,4 +653,23 @@ export const dungeon = {
   seladoEditar: "EDITAR",
   seladoPreencher: "PREENCHER",
   movimentos: { guardei: "Guardei", retirada: "Retirada", sobra: "Sobra de {MÊS}" },
+};
+
+// ---- Ajuste 2.4.1: Pergaminho dos Baús ----
+export const pergaminho = {
+  titulo: "PERGAMINHO DOS BAÚS",
+  abrir: "Pergaminho dos Baús",
+  abertura: "[O SISTEMA REVELA A LEI DOS BAÚS: QUEM NÃO DÁ DESTINO AO DINHEIRO VÊ O DINHEIRO ESCOLHER O DESTINO SOZINHO.]",
+  introducao: "Quem prospera não começa ganhando mais. Começa cuidando bem do pouco. Antes de gastar, cada real que entra recebe uma missão. Os Baús são essas missões.",
+  entendi: "ENTENDI. CONFIGURAR OS BAÚS",
+  fechar: "FECHAR",
+  baus: {
+    necessidades: { texto: "O que mantém sua casa de pé: aluguel, luz, rancho, gasolina. Se ele engole tudo, a missão é fazer caber, não fingir que não existe.", lembrete: "Viver bem, sem desperdício." },
+    liberdade: { texto: "O dinheiro que nunca se gasta. É a semente que um dia trabalha por você. Até R$ 1 por dia ensina sua cabeça que você é alguém que guarda.", lembrete: "Só entra. Trabalha pelo seu eu do futuro." },
+    educacao: { texto: "Investir em você: curso, livro, faculdade, ferramenta. É o Baú que aumenta o tamanho de todos os outros.", lembrete: "Quem aprende mais, ganha mais." },
+    longoPrazo: { texto: "Primeiro a reserva de emergência, para quando a cheia vier. Depois os sonhos grandes: moto, casa, viagem.", lembrete: "Reserva primeiro, sonho depois." },
+    diversao: { texto: "Gastar com alegria e sem culpa. Quem só aperta o cinto um dia arrebenta e gasta tudo. É este Baú que faz o plano durar.", lembrete: "Prêmio sem culpa. Por isso nunca é zero." },
+    doacao: { texto: "Dízimo, oferta, ajudar alguém. Dar lembra que o dinheiro é ferramenta, não dono. Sem dinheiro sobrando? Doe tempo.", lembrete: "O que você dá também te forma." },
+    guerra: { texto: "Só aparece para quem tem dívida: é a munição contra os monstros. Todo mês, uma parte vai direto para derrubá-los. Quando o último cai, este Baú se desfaz e o dinheiro dele passa a encher a Liberdade e o Longo Prazo.", lembrete: "Munição contra os monstros. Some quando eles caem." },
+  },
 };

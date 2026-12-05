@@ -58,6 +58,15 @@ export function criarServicoDungeon(banco) {
         lancamentos: await banco.listarOuro(),
       };
     },
+    // Pergaminho dos Baús (ajuste 2.4.1): aparece sozinho até o jogador tocar no botão do fim.
+    async pergaminhoVisto() {
+      return !!(await banco.lerBau("pergaminho"));
+    },
+    marcarPergaminhoVisto() {
+      return emOrdem(async () => {
+        if (!(await banco.lerBau("pergaminho"))) await banco.salvarBau({ id: "pergaminho", vistoEm: banco.hoje() });
+      });
+    },
     // Confirma o perfil e as %. A primeira vez cria os Baús e a Dungeon.
     configurar({ perfil, percentuais }) {
       return emOrdem(async () => {

@@ -112,7 +112,7 @@ export const testesBaus = [
       mov("guardei", "2026-11-04", "liberdade", 10000),
     ];
     const f = fecharMes("2026-11", l);
-    igual(f.sobra, 15000 + 10000 - 3000 + 5000);
+    igual(f.sobra, 15000 + 10000 - 3000 + 5000 + 10000); // + Longo Prazo planejado e não guardado
     igual(f.porBau.diversao.cor, "vermelha");
     igual(fecharMes("2026-12", l).sobra, 0);
     igual(fecharMes("2026-11", [...l, gasto("2026-11-05", 99999, "contas")]).sobra, 0);

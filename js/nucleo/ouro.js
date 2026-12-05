@@ -75,21 +75,33 @@ export function criarLancamento({ tipo, valorCentavos, categoria, essencial = nu
 
 // Totais de um período. Tudo em centavos.
 // essencial = saídas essenciais; naoEssencial = as demais saídas. impulsos = soma das saídas por impulso.
+// Doação e dízimo (ajuste 2.4.1) sai do dinheiro, mas fica fora das duas somas: tem a própria linha.
+export const foraDoEssencial = (l) => l.categoria === "doacao";
+
+export function tagsDoLancamento(l) {
+  return [
+    ...(l.impulso ? ["impulso"] : []),
+    ...(l.tipo === "saida" && l.essencial === false && !foraDoEssencial(l) ? ["naoEssencial"] : []),
+  ];
+}
+
 export function resumoPeriodo(lancamentos = []) {
-  let entrou = 0, saiu = 0, essencial = 0, naoEssencial = 0, impulsos = 0, qtdImpulsos = 0;
+  let entrou = 0, saiu = 0, essencial = 0, naoEssencial = 0, doacao = 0, impulsos = 0, qtdImpulsos = 0;
   const porCat = {};
   for (const l of lancamentos) {
     if (l.tipo === "entrada") { entrou += l.valorCentavos; continue; }
     if (l.tipo !== "saida") continue;
     saiu += l.valorCentavos;
-    if (l.essencial === true) essencial += l.valorCentavos; else naoEssencial += l.valorCentavos;
+    if (foraDoEssencial(l)) doacao += l.valorCentavos;
+    else if (l.essencial === true) essencial += l.valorCentavos;
+    else naoEssencial += l.valorCentavos;
     if (l.impulso) { impulsos += l.valorCentavos; qtdImpulsos++; }
     porCat[l.categoria] = (porCat[l.categoria] || 0) + l.valorCentavos;
   }
   const porCategoria = Object.entries(porCat)
     .map(([categoria, total]) => ({ categoria, total }))
     .sort((a, b) => b.total - a.total || a.categoria.localeCompare(b.categoria));
-  return { entrou, saiu, sobrou: entrou - saiu, essencial, naoEssencial, impulsos, qtdImpulsos, porCategoria };
+  return { entrou, saiu, sobrou: entrou - saiu, essencial, naoEssencial, doacao, impulsos, qtdImpulsos, porCategoria };
 }
 
 // Missão 4: >=1 registro de saída ou GUARDEI (ou "Hoje não gastei nada") e nenhum gasto por impulso.

@@ -1,7 +1,7 @@
 // A parte visual dos Baús e da Dungeon do Ouro (fica dentro da tela OURO).
 import { el, botao, barra, mensagemSistema, cartaNeon, telaCheia, modal } from "./ui.js";
 import { avisos, preencher } from "./textos.js";
-import { dungeon as t, perfisBaus, espelho as textosEspelho } from "./textos-v2.js";
+import { dungeon as t, perfisBaus, espelho as textosEspelho, pergaminho } from "./textos-v2.js";
 import {
   BAUS, PERFIS, ANDARES, PERFIS_SIMBOLICOS, SIMBOLICO_CENTAVOS, PASSO_PERCENTUAL, BAUS_DE_GUARDAR,
   bausDoPerfil, temGuerra, validarPercentuais, distribuir, distribuicaoValida, semDistribuir,
@@ -48,6 +48,62 @@ export function cartaoAndar({ andar, meses }) {
     el("ul", { class: "andares" }, itens),
     el("p", { class: "aviso", texto: `${t.bloqueado} ${t.abreCom}` }),
   ]);
+}
+
+// ---- Pergaminho dos Baús (ajuste 2.4.1) ----
+// Tela que rola, com a explicação de cada Baú. perfil: o confirmado ou o sugerido (Guerra só se existir).
+// botaoFinal: { rotulo, aoTocar } (o toque também grava que o Pergaminho foi visto).
+export function abrirPergaminho(perfil, { rotulo, aoTocar } = {}) {
+  if (document.querySelector(".pergaminho")) return;
+  const aoSair = () => fechar();
+  const fechar = () => { window.removeEventListener("hashchange", aoSair); j.fechar(); };
+  const j = telaCheia(pergaminho.titulo, () => window.removeEventListener("hashchange", aoSair));
+  j.corpo.parentElement.classList.add("pergaminho");
+  window.addEventListener("hashchange", aoSair); // o "voltar" do celular não deixa o Pergaminho por cima
+  const final = botao(rotulo || pergaminho.fechar, "primario", async () => {
+    final.disabled = true;
+    await servicoDungeon.marcarPergaminhoVisto();
+    fechar();
+    await aoTocar?.();
+  });
+  j.corpo.append(
+    mensagemSistema(pergaminho.abertura),
+    el("p", { class: "pergaminho-intro", texto: pergaminho.introducao }),
+    ...bausDoPerfil(perfil).map((id, i) => cartaNeon({
+      icone: BAUS[id].emoji, titulo: BAUS[id].nome, cor: i % 2 ? "var(--azul)" : "var(--roxo)",
+      linhas: [pergaminho.baus[id].texto],
+    })),
+    final,
+    aviso(),
+  );
+}
+
+// Antes do CONFIGURAR OS BAÚS vem o Pergaminho; quem já leu vai direto.
+export async function comecarBaus(aoSalvar) {
+  if (await servicoDungeon.pergaminhoVisto()) return fluxoConfigurar(null, aoSalvar);
+  const cacador = await lerCacador();
+  abrirPergaminho(cacador?.perfilSugerido, { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
+}
+
+// Primeira vez no OURO. Quem já tinha os Baús lê e só fecha.
+export async function pergaminhoNaPrimeiraVez(config, aoSalvar) {
+  if (await servicoDungeon.pergaminhoVisto()) return;
+  if (!location.hash.startsWith("#ouro")) return;
+  if (config) return abrirPergaminho(config.perfil);
+  await comecarBaus(aoSalvar);
+}
+
+// O ⓘ do topo da Dungeon.
+export function botaoPergaminho(lerConfig, aoSalvar) {
+  const b = botao("ⓘ", "fantasma", async () => {
+    const config = lerConfig();
+    if (config) return abrirPergaminho(config.perfil);
+    const cacador = await lerCacador();
+    abrirPergaminho(cacador?.perfilSugerido, { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
+  });
+  b.classList.add("botao-pergaminho");
+  b.setAttribute("aria-label", pergaminho.abrir);
+  return b;
 }
 
 // ---- Perfil e porcentagens ----
@@ -243,7 +299,7 @@ function cartaBau(id, config, lancamentos, ym, acoes) {
       linha(preencher(guerra ? t.disponivel : t.usado, { USADO: formatarReais(s.usado), PLANEJADO: formatarReais(s.planejado) }), "secundaria"),
     ];
   }
-  const carta = cartaNeon({ icone: BAUS[id].emoji, titulo, linhas, cor: BAUS_DE_GUARDAR.includes(id) ? "var(--azul)" : "var(--roxo)" });
+  const carta = cartaNeon({ icone: BAUS[id].emoji, titulo, legenda: pergaminho.baus[id].lembrete, linhas, cor: BAUS_DE_GUARDAR.includes(id) ? "var(--azul)" : "var(--roxo)" });
   carta.dataset.bau = id;
   return carta;
 }
@@ -296,7 +352,7 @@ export function secaoBaus({ config, selado, lancamentos }, acoes) {
 export function cartaoComecar(aoSalvar) {
   return el("div", { class: "cartao destaque-noite" }, [
     el("p", { class: "desc", texto: t.envelopes }),
-    el("div", { class: "grupo-botoes" }, [botao(t.configurar, "primario", () => fluxoConfigurar(null, aoSalvar))]),
+    el("div", { class: "grupo-botoes" }, [botao(t.configurar, "primario", () => comecarBaus(aoSalvar))]),
   ]);
 }
 

@@ -125,13 +125,17 @@ function antesDe(registro) {
   return { brechas, ranks: ranksDe(registro), notas, respostas };
 }
 
+// Princípio 10 (ajuste 2.4.1): queda em Mente ou Espiritualidade pede cuidado, não cobrança.
+export const AREAS_SENSIVEIS = ["mente", "espiritualidade"];
+export const areaSensivel = (area) => AREAS_SENSIVEIS.includes(area);
+
 // O que aconteceu com uma área em 90 dias (null = nada a contar).
 // antes: { ranks, brechas: [áreas] } · depois: { ranks, brechas }
 export function mudancaDaArea(area, antes, depois) {
   const r1 = antes.ranks[area];
   const r2 = depois.ranks[area];
   const passo = ORDEM_RANKS.indexOf(r2) - ORDEM_RANKS.indexOf(r1);
-  if (passo < 0) return "caiu";
+  if (passo < 0) return areaSensivel(area) ? "caiuSensivel" : "caiu";
   // subiu e virou arma: rank B ou mais agora, e antes ainda não era (ajuste 2.3.1)
   if (passo > 0 && rankDeArma(r2) && !rankDeArma(r1)) return "virouArma";
   const era = antes.brechas.includes(area);

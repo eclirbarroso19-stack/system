@@ -37,6 +37,9 @@ function campoFofa(nome, rotulo, exemplos, valor, ligar) {
   return caixa;
 }
 
+// Tela de emoções: aviso e CVV (Livro 13).
+const apoio = () => el("div", { class: "apoio" }, [el("p", { class: "aviso", texto: avisos.emocoes }), botaoCvv({ calmo: true })]);
+
 const bloco = (rotulo) => el("h4", { class: "carta-bloco", texto: rotulo });
 const linhaDesafio = (d) => linha(`${dadosArea(d.area).emoji} ${textoDesafio(d)}`);
 
@@ -108,6 +111,7 @@ export function cartaEvolucao(f) {
       mensagemSistema(msgResumo(c)),
       ...(c.nenhumRank ? [mensagemSistema(t.nenhumRank)] : []),
       ...c.linhas.map((l) => el("div", { class: "mudanca-bloco" }, [linhaMudanca(l), ...l.trocas.map((x) => linha(textoTroca(x), "troca"))])),
+      ...(c.linhas.some((l) => l.caso === "caiuSensivel") ? [apoio()] : []),
     ],
   });
 }
@@ -137,7 +141,7 @@ export function cartaVilao(cacador) {
       }),
       ...(resposta ? [mensagemSistema(resposta)] : []),
       // tela de emoções: aviso e CVV (Livro 13)
-      ...(c.vilao.area === "mente" ? [el("div", { class: "apoio" }, [el("p", { class: "aviso", texto: avisos.emocoes }), botaoCvv({ calmo: true })])] : []),
+      ...(c.vilao.area === "mente" ? [apoio()] : []),
     );
   };
   desenhar(cacador);

@@ -6,11 +6,11 @@ import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
 import { espelho as textosEspelho, dungeon as textosDungeon } from "../textos-v2.js";
 import { BAUS, bausDeGasto, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerra } from "../nucleo/baus.js";
 import { servicoDungeon } from "../nucleo/dungeon.js";
-import { nomeBau, tituloDungeon, msgAndarConcluido, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir } from "../baus-ui.js";
+import { nomeBau, tituloDungeon, msgAndarConcluido, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir, botaoPergaminho, pergaminhoNaPrimeiraVez } from "../baus-ui.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
-  limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia, ehMovimento,
+  limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia, ehMovimento, tagsDoLancamento, foraDoEssencial,
 } from "../nucleo/ouro.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
@@ -101,6 +101,11 @@ export async function montar(elemento) {
       el("option", { value: "0", texto: "Não essencial" }),
     ]);
     ess.value = l.essencial ? "1" : "0";
+    const rotuloEss = el("label", { class: "rotulo", texto: "Essencial?" });
+    // Doação não é essencial nem não essencial: a pergunta some.
+    const mostrarEss = () => { ess.hidden = rotuloEss.hidden = foraDoEssencial({ categoria: cat.value }); };
+    cat.addEventListener("change", mostrarEss);
+    mostrarEss();
     const imp = el("select", { class: "campo" }, [
       el("option", { value: "0", texto: "Não foi por impulso" }),
       el("option", { value: "1", texto: "Foi por impulso" }),
@@ -122,7 +127,7 @@ export async function montar(elemento) {
     j.corpo.append(
       el("label", { class: "rotulo", texto: "Valor" }), valor,
       el("label", { class: "rotulo", texto: "Categoria" }), cat,
-      ...(ehSaida ? [el("label", { class: "rotulo", texto: "Essencial?" }), ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
+      ...(ehSaida ? [rotuloEss, ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
       ...(bau ? [el("label", { class: "rotulo", texto: textosDungeon.bau }), bau] : []),
       el("label", { class: "rotulo", texto: "Nota" }), nota,
       ...(recuperado ? [avisoRascunho()] : []),
@@ -268,9 +273,9 @@ export async function montar(elemento) {
       return movimento;
     }
     const c = categoriaPorId(l.tipo, l.categoria);
-    const tags = [];
-    if (l.impulso) tags.push(el("span", { class: "tag perigo", texto: "IMPULSO" }));
-    if (l.tipo === "saida" && l.essencial === false) tags.push(el("span", { class: "tag", texto: "NÃO ESSENCIAL" }));
+    const tags = tagsDoLancamento(l).map((t) => (t === "impulso"
+      ? el("span", { class: "tag perigo", texto: "IMPULSO" })
+      : el("span", { class: "tag", texto: "NÃO ESSENCIAL" })));
     const linha = el("button", { class: "lancamento", type: "button" }, [
       el("span", { class: "emoji", texto: c?.emoji || "•" }),
       el("span", { class: "l-nome" }, [el("span", { texto: c?.nome || l.categoria }), ...tags]),
@@ -397,16 +402,18 @@ export async function montar(elemento) {
 
     // Resumo do mês: essencial × não essencial, impulsos e top 3
     const mesCartao = el("div", { class: "cartao" }, [el("h2", { class: "subtitulo-azul", texto: "O MÊS" })]);
-    if (r.saiu > 0) {
-      const pctEss = Math.round((r.essencial / r.saiu) * 100);
+    const doConsumo = r.essencial + r.naoEssencial; // a doação não entra nessa divisão
+    if (doConsumo > 0) {
+      const pctEss = Math.round((r.essencial / doConsumo) * 100);
       mesCartao.append(
         el("div", { class: "resumo-topo" }, [el("span", { texto: `Essencial ${formatarReais(r.essencial)}` }), el("span", { texto: `Não essencial ${formatarReais(r.naoEssencial)}` })]),
         barra(pctEss, 100, "xp"),
         el("p", { class: "desc", texto: `${pctEss}% essencial · ${100 - pctEss}% não essencial` }),
       );
-    } else {
+    } else if (!r.saiu) {
       mesCartao.append(el("p", { class: "desc", texto: "Nenhum gasto neste mês." }));
     }
+    if (r.doacao > 0) mesCartao.append(el("p", { class: "desc linha-doacao", texto: preencher(textosDungeon.linhaDoacao, { VALOR: formatarReais(r.doacao) }) }));
     mesCartao.append(el("p", { class: "desc", texto: `Impulsos: ${r.qtdImpulsos} (${formatarReais(r.impulsos)})` }));
     if (r.porCategoria.length) {
       mesCartao.append(el("p", { class: "rotulo", texto: "Onde mais saiu" }));
@@ -419,9 +426,15 @@ export async function montar(elemento) {
 
     partes.push(el("p", { class: "aviso", texto: avisos.financas }));
     const rolagem = window.scrollY; // redesenhar não tira o jogador do lugar
-    elemento.replaceChildren(el("h1", { class: "titulo-tela", texto: andar ? tituloDungeon(andar.andar) : textosDungeon.titulo }), ...partes);
+    const topo = el("div", { class: "topo-dungeon" }, [
+      el("h1", { class: "titulo-tela", texto: andar ? tituloDungeon(andar.andar) : textosDungeon.titulo }),
+      botaoPergaminho(() => config, desenhar),
+    ]);
+    elemento.replaceChildren(topo, ...partes);
     window.scrollTo(0, rolagem);
   }
 
   await desenhar();
+  // depois de a tela aparecer (o app ainda está terminando a troca de rota)
+  setTimeout(() => pergaminhoNaPrimeiraVez(config, desenhar), 0);
 }

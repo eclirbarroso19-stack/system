@@ -72,6 +72,25 @@ export function deveLembrarBackup({ dia, ultimoBackup, ultimoLembrete }) {
   return diasEntre(ultimoBackup, dia) > 6;
 }
 
+// Ajuste 2.4.1: o aviso do Conselho não aparece em cima do Teste do Despertar nem do Espelho.
+export const ROTAS_SEM_AVISO = ["teste", "espelho"];
+export const rotaAceitaAviso = (hash) => !ROTAS_SEM_AVISO.includes(String(hash || "").replace("#", "").split("/")[0]);
+
+// Devolve uma função(hash) para chamar na abertura e a cada troca de rota: esconde o aviso nessas rotas
+// e mostra ao sair delas. aoMostrarPrimeira roda uma vez, quando o jogador vê o aviso.
+export function avisoForaDasRotas({ mostrar, esconder, aoMostrarPrimeira }) {
+  let visivel = false;
+  let jaVisto = false;
+  return (hash) => {
+    const pode = rotaAceitaAviso(hash);
+    if (pode === visivel) return;
+    visivel = pode;
+    if (!pode) return esconder();
+    mostrar();
+    if (!jaVisto) { jaVisto = true; aoMostrarPrimeira?.(); }
+  };
+}
+
 export async function lerEstadoBackup() {
   return { ultimoBackup: await lerMeta("ultimoBackup"), ultimoLembrete: await lerMeta("ultimoLembreteBackup") };
 }

@@ -693,3 +693,5 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 **Outros textos aprovados no ajuste 2.4.1:**
 - Mente ou Espiritualidade caindo de rank na carta EVOLUÇÃO: `{ÁREA}: {R1} → {R2}. FASE PESADA. NÃO É FRAQUEZA: É HORA DE CUIDAR DE VOCÊ.` + botão CVV com o aviso de psicólogo (princípio 10).
 - Resumo do mês: Doação e dízimo numa linha própria, `Doação: {VALOR}`, sem etiqueta NÃO ESSENCIAL.
+
+**Textos curtos acrescentados na implementação (05/12/2026):** título da tela `PERGAMINHO DOS BAÚS`; o ⓘ se chama `Pergaminho dos Baús`; ao reabrir (ou para quem já tinha os Baús), o botão do fim é `FECHAR`.

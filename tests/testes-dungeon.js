@@ -140,7 +140,7 @@ export const testesDungeon = [
     igual(await m.servico.verificarVirada(), null);
     m.hoje = "2026-12-01";
     const v = await m.servico.verificarVirada();
-    igual(v.sobra, 55000 - 30000 + 10000 + 10000 + 5000); igual(v.meses[0].mes, "2026-11");
+    igual(v.sobra, 100000 - 30000); igual(v.meses[0].mes, "2026-11"); // tudo o que não saiu nem foi guardado
     igual(m.baus.config.mesAberto, "2026-12");
     igual((await m.servico.verificarVirada()).sobra, v.sobra); // continua esperando
     igual(await rejeita(m.servico.resolverVirada("guerra")), true); // perfil sem Guerra

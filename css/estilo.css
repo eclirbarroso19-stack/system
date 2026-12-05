@@ -269,4 +269,11 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .fluxo-corpo > * { flex-shrink: 0; }
 .movimento-valor { color: var(--texto2); }
 .virada .opcoes .botao { width: 100%; }
+
+/* ---- Pergaminho dos Baús (ajuste 2.4.1) ---- */
+.topo-dungeon { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.topo-dungeon .titulo-tela { margin: 0; align-self: center; min-width: 0; }
+.botao.botao-pergaminho { flex: 0 0 48px; width: 48px; padding: 0; font-size: 1.4rem; text-transform: none; }
+.pergaminho-intro { margin: 0 0 4px; font-style: italic; color: var(--texto); }
+.pergaminho .carta-linha { margin: 0; }
 .modal-virada .botoes .botao { flex: 1 1 100%; }
