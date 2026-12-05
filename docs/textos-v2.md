@@ -400,6 +400,15 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 
 **Texto da tela:** `[O SISTEMA IDENTIFICOU SEU INIMIGO. ELE VIVE NA SUA BRECHA MAIS FUNDA. TODO CAÇADOR TEM UM. OS FORTES O ENCARAM.]`
 
+## Textos curtos acrescentados na implementação (05/12/2026)
+
+- Carta PORTAIS: `PORTAL OCULTO: ???` (o nome fica escondido, Livro 9) e `Para abrir: {CONDIÇÃO}`.
+- Carta do vilão: título `VILÃO PESSOAL`; depois de aceitar, `✓ MISSÃO ACEITA`.
+- MISSÕES: título `Missão secundária`; embaixo da missão, `{VILÃO} · +5 XP`; mensagem `[MISSÃO CONCLUÍDA: +5 XP]`.
+- STATUS: seção `FOFA`, botão `FECHAR` e cartão `REAVALIAÇÃO DISPONÍVEL`.
+- Reavaliação: cartas `ANTES` e `DEPOIS`.
+- Ajustes (só no modo de teste): botão `AVANÇAR 90 DIAS`.
+
 ---
 
 # Etapa 2.3: Espelho do Dinheiro (inspirado nos roteiros de dinheiro de Klontz) — APROVADO 04/12

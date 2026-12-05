@@ -3,8 +3,8 @@
 // status: "feito" | "andamento" | "aberto"
 window.PAINEL = {
   atualizadoEm: "05/12/2026",
-  etapaAtual: "2.2",
-  proximoPasso: "Começar a etapa 2.2, FOFA em jogo + vilão pessoal (v2/2.2-fofa-vilao.md)",
+  etapaAtual: "2.3",
+  proximoPasso: "Começar a etapa 2.3, Espelho do Dinheiro (v2/2.3-espelho-dinheiro.md)",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",
@@ -32,7 +32,7 @@ window.PAINEL = {
       id: "2", nome: "v2", subtitulo: "Diagnóstico completo + Dinheiro",
       etapas: [
         { id: "2.1", nome: "Teste do Despertar completo", dias: 5, status: "feito", arquivo: "v2/2.1-teste-despertar.md" },
-        { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "andamento", arquivo: "v2/2.2-fofa-vilao.md" },
+        { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "feito", arquivo: "v2/2.2-fofa-vilao.md" },
         { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "aberto", arquivo: "v2/2.3-espelho-dinheiro.md" },
         { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "aberto", arquivo: "v2/2.4-dungeon-baus.md" },
         { id: "2.5", nome: "Monstros + Missão da Reserva", dias: 3, status: "aberto", arquivo: "v2/2.5-monstros-reserva.md" },
@@ -88,6 +88,7 @@ window.PAINEL = {
     }
   ],
   diario: [
+    { data: "05/12/2026", texto: "Etapa 2.2 concluída (v2.1.0): FOFA em 4 cartas neon no fim do teste e no STATUS, 2 campos opcionais com rascunho, vilão pessoal com missão secundária (+5 XP, fora das 5 diárias), reavaliação depois de 90 dias, derrota do vilão e BRECHAS antes × depois; botão AVANÇAR 90 DIAS no modo de teste; 135 testes, conferidos também no Chrome sem janela em 360 e 320 px. Decisões: o nome do Portal Oculto fica escondido (Livro 9 manda mais que o arquivo da etapa), aparecem a área e a condição; com notas empatadas uma área nunca é arma e brecha ao mesmo tempo; quem terminou o teste antes desta versão vê o mapa ao abrir o STATUS; sem subida de rank o vilão continua mesmo que outra área vire a mais fraca; o vilão derrotado não volta na mesma reavaliação; na Zona de Penalidade a missão do vilão some; a derrota não dá XP (o Livro não prevê); a reavaliação não troca o título em uso; a carta do Anhangá (Mente) leva o aviso de psicólogo e o CVV 188. Atenção para a 2.3: o Espelho pode trocar o vilão financeiro; ele precisa atualizar cacador.vilao e pôr o novo vilão em primeiro em cacador.fofa.viloes." },
     { data: "04/12/2026", texto: "Etapa 2.1 concluída (v2.0.0): Teste do Despertar completo (7 portais, 42 desafios), resposta gravada a cada toque, pausa e retomada, portal com mais de 7 dias recomeça, rank e atributos valendo ao fechar cada portal, mensagem calma com CVV 188 na Mente e no Espírito, título Desperto, migração dos dados 1 → 2 (no aparelho e no backup) e teste fictício pela metade no modo de teste; 115 testes, também conferidos no Chrome sem janela em 360 e 320 px. Decisões: o registro do teste só nasce na primeira resposta; nos portais sensíveis a mensagem calma vem antes do rank; dentro do teste o botão CVV é azul (sem vermelho) e aparece, com o aviso de psicólogo, em todas as telas do Portal da Mente; o fechamento do 7º portal não tem PAUSAR (para não perder a tela final); portal expirado zera sem aviso; refazer o Despertar Rápido no meio do teste não marca área medida como provisória; os 7 testes de deslocamento passam a ser pulados no navegador (falhavam no tests.html desde a 1.0.1). Atenção para a 2.4: na migração, gasto antigo de Dívidas ficou no Baú Necessidades (ainda não há perfil) e Outros ficou sem Baú; gastos lançados depois da 2.1 e antes da 2.4 não terão o campo bau." },
     { data: "05/12/2026", texto: "Prompts da v2 escritos pelo Claude no projeto (2.1 a 2.7), a partir do desenho aprovado em textos-v2.md. Livro atualizado com o XP das conquistas do Ouro (tabela 3.1). CLAUDE.md passa a apontar também para textos-v2.md." },
     { data: "04/12/2026", texto: "Ajuste 1.8.2 (v1.1.2): o botão vermelho da tela MENTE mostra 💙 CVV 188 · apoio emocional 24h e abre uma explicação com LIGAR 188 e FECHAR; rascunho automático nos campos de texto (Ritual da Noite, Missão Principal, nota do Ouro e nome no Despertar), gravado após 1 s de pausa com o dia do jogo, recuperado ao reabrir e apagado ao concluir/salvar ou quando o dia vira; 95 testes. Decisões: os rascunhos ficam na gaveta meta (sem mudar a versão dos dados); o texto da Missão Principal só é salvo de vez no RAID DE FOCO ou em JÁ CONCLUÍ; campos de número e a confirmação de APAGAR ficaram sem rascunho; o texto também é gravado na hora ao minimizar o app." },
