@@ -5,6 +5,7 @@
 import { AREAS, rankDaNota, notaDaOpcao } from "./regras.js";
 import { diasEntre, diaDoJogo, agora } from "./dia.js";
 import { listar, adicionar, salvar, obter, gravarJuntos } from "./db.js";
+import { aplicarFofa } from "./fofa.js";
 
 export const PORTAIS = AREAS; // um portal por área, na ordem fixa
 export const DESAFIOS_POR_PORTAL = 6;
@@ -163,7 +164,7 @@ export function criarServicoTeste(banco) {
         return { ...r, cacador: null };
       }
       let cacador = aplicarPortalNoCacador(await banco.lerCacador(), area, r.registro.portais[area].respostas);
-      if (r.concluiu) cacador = concluirNoCacador(cacador, hoje);
+      if (r.concluiu) cacador = aplicarFofa(concluirNoCacador(cacador, hoje), r.registro, hoje);
       await banco.salvarComCacador(r.registro, cacador);
       return { ...r, cacador };
     },

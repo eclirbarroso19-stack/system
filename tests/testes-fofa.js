@@ -1,7 +1,7 @@
 // FOFA e vilão pessoal (etapa 2.2). Respostas e dados aqui são fictícios.
-import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado } from "../js/nucleo/fofa.js";
+import { VILOES, montarFofa, areaMaisFraca, vilaoPessoal, portalRecomendado, aplicarFofa, criarServicoFofa } from "../js/nucleo/fofa.js";
 import { notaDoPortal } from "../js/nucleo/teste.js";
-import { AREAS } from "../js/nucleo/regras.js";
+import { AREAS, criarCacadorInicial } from "../js/nucleo/regras.js";
 import { fofa as textosFofa, textosViloes } from "../js/textos-v2.js";
 
 function igual(real, esperado) {
@@ -96,3 +96,40 @@ export const testesFofa = [
     for (const a of AREAS) if (!livro.includes(`| ${portalRecomendado(a).cadeado} |`)) throw new Error("cadeado diferente: " + a);
   } },
 ];
+
+// Banco de mentira, na memória.
+function bancoFofa(cacador, registros = []) {
+  const mundo = { cacador, gravacoes: 0 };
+  mundo.servico = criarServicoFofa({
+    lerCacador: async () => structuredClone(mundo.cacador),
+    salvarCacador: async (c) => { mundo.cacador = structuredClone(c); mundo.gravacoes++; },
+    listar: async () => structuredClone(registros),
+  });
+  return mundo;
+}
+
+testesFofa.push(
+  { nome: "fofa: concluir grava as cartas e o vilão (sem missão aceita)", rodar() {
+    const c = aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio({ gestao: seis(0) }), "2026-11-24");
+    igual(c.vilao.id, "iara"); igual(c.vilao.area, "gestao"); igual(c.vilao.aceitouMissao, false); igual(c.vilao.desde, "2026-11-24");
+    igual(Object.keys(c.fofa).join(), "armas,brechas,portais,viloes,oportunidade,ameaca,quando");
+    igual(c.fofa.oportunidade, ""); igual(c.fofa.ameaca, "");
+  } },
+  { nome: "fofa: os campos opcionais salvam, podem ficar vazios e não se atropelam com o ACEITAR", async rodar() {
+    const m = bancoFofa(aplicarFofa(criarCacadorInicial("Fictício"), registroFicticio(), "2026-11-24"));
+    await Promise.all([m.servico.salvarCampo("oportunidade", "  Curso fictício "), m.servico.salvarCampo("ameaca", "Cheia fictícia"), m.servico.aceitarMissao()]);
+    igual(m.cacador.fofa.oportunidade, "Curso fictício"); igual(m.cacador.fofa.ameaca, "Cheia fictícia");
+    igual(m.cacador.vilao.aceitouMissao, true);
+    await m.servico.salvarCampo("ameaca", "");
+    igual(m.cacador.fofa.ameaca, "");
+  } },
+  { nome: "fofa: quem concluiu o teste antes da 2.2 ganha a FOFA uma vez só", async rodar() {
+    const antigo = { ...criarCacadorInicial("Fictício"), testeCompleto: "2026-11-24" };
+    const m = bancoFofa(antigo, [registroFicticio({ corpo: seis(0) })]);
+    igual(await m.servico.garantir(), true);
+    igual(m.cacador.vilao.id, "boiuna"); igual(m.cacador.fofa.quando, "2026-11-24");
+    igual(await m.servico.garantir(), false); igual(m.gravacoes, 1);
+    const semTeste = bancoFofa(criarCacadorInicial("Fictício"));
+    igual(await semTeste.servico.garantir(), false);
+  } },
+);

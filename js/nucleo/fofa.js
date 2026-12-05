@@ -2,6 +2,7 @@
 // Privacidade: nada daqui vai para log ou console.
 import { AREAS, rankDaNota } from "./regras.js";
 import { portaisTeste, textosViloes, cadeadosPortais } from "../textos-v2.js";
+import { listar, obter, salvar } from "./db.js";
 
 const AREA_DO_VILAO = {
   mapinguari: "financas", curupira: "financas", boto: "financas",
@@ -87,3 +88,61 @@ export function montarFofa(registroTeste) {
     viloes,
   };
 }
+
+export const CAMPOS_FOFA = ["oportunidade", "ameaca"];
+
+// Grava a FOFA e o vilão no caçador ao concluir o teste completo. Puro.
+export function aplicarFofa(cacador, registro, hoje) {
+  const nova = montarFofa(registro);
+  const { id, area } = nova.viloes[0];
+  return {
+    ...cacador,
+    fofa: { ...nova, oportunidade: cacador.fofa?.oportunidade || "", ameaca: cacador.fofa?.ameaca || "", quando: hoje },
+    vilao: { id, area, aceitouMissao: false, desde: hoje },
+  };
+}
+
+// O último teste completo concluído (ou null).
+export function ultimoConcluido(registros) {
+  return registros.filter((r) => r.tipo === "completo" && r.status === "concluido").pop() || null;
+}
+
+// ---- Gravação ----
+// As dependências entram por parâmetro para os testes rodarem sem banco.
+export function criarServicoFofa(banco) {
+  let fila = Promise.resolve(); // gravações em ordem: sair do campo e tocar em ACEITAR não se atropelam
+  const emOrdem = (f) => (fila = fila.then(f, f));
+  const mudar = (transformar) => emOrdem(async () => {
+    const novo = transformar(await banco.lerCacador());
+    if (novo) await banco.salvarCacador(novo);
+    return novo;
+  });
+
+  return {
+    // Quem concluiu o teste antes da etapa 2.2 ganha a FOFA agora. Devolve true se criou.
+    garantir() {
+      return emOrdem(async () => {
+        const cacador = await banco.lerCacador();
+        if (!cacador?.testeCompleto || cacador.fofa) return false;
+        const registro = ultimoConcluido(await banco.listar());
+        if (!registro) return false;
+        await banco.salvarCacador(aplicarFofa(cacador, registro, cacador.testeCompleto));
+        return true;
+      });
+    },
+    // Os 2 campos opcionais (podem ficar vazios).
+    salvarCampo(nome, texto) {
+      if (!CAMPOS_FOFA.includes(nome)) throw new Error("Campo desconhecido.");
+      return mudar((c) => (c?.fofa ? { ...c, fofa: { ...c.fofa, [nome]: texto.trim() } } : null));
+    },
+    aceitarMissao() {
+      return mudar((c) => (c?.vilao ? { ...c, vilao: { ...c.vilao, aceitouMissao: true } } : null));
+    },
+  };
+}
+
+export const servicoFofa = criarServicoFofa({
+  lerCacador: () => obter("cacador", "eu"),
+  salvarCacador: (c) => salvar("cacador", c),
+  listar: () => listar("diagnosticos"),
+});

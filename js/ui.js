@@ -112,6 +112,17 @@ export function mensagemComRank(texto, rank) {
   return caixa;
 }
 
+// Carta neon com cantos cortados, só em CSS. linhas: textos ou elementos. cor: cor do contorno.
+export function cartaNeon({ icone, titulo, linhas = [], cor = "var(--azul)" }) {
+  const miolo = el("div", { class: "carta-miolo" }, [
+    el("h3", { class: "carta-titulo" }, [el("span", { class: "emoji", texto: icone }), el("span", { texto: titulo })]),
+    ...linhas.map((l) => (typeof l === "string" ? el("p", { class: "carta-linha", texto: l }) : l)),
+  ]);
+  const carta = el("div", { class: "carta-neon" }, [el("div", { class: "carta-borda" }, [miolo])]);
+  carta.style.setProperty("--cor", cor);
+  return carta;
+}
+
 // Tela cheia de LEVEL UP: número crescendo, brilho e vibração.
 export function levelUp(nivel, texto) {
   const fundo = el("div", { class: "levelup", role: "alertdialog" }, [

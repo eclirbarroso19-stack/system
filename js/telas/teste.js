@@ -9,6 +9,9 @@ import { AREAS } from "../nucleo/regras.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { radar } from "../radar.js";
+import { criarLigador } from "../rascunho-ui.js";
+import { cartaArmas, cartaBrechas, cartaPortais, cartaViloes, cartaVilao, emSequencia, passoInimigo } from "../fofa-ui.js";
+import { servicoFofa } from "../nucleo/fofa.js";
 
 const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
 
@@ -19,7 +22,15 @@ const apoio = () => el("div", { class: "apoio" }, [el("p", { class: "aviso", tex
 
 const apoioSe = (area) => (area === "mente" ? [apoio()] : []);
 
-export async function montar(elemento) {
+export async function montar(elemento, arg) {
+  // "#teste/resultado": o mapa de quem concluiu o teste antes da FOFA existir.
+  if (arg === "resultado") {
+    await servicoFofa.garantir();
+    const c = await lerCacador();
+    if (!c.fofa) { location.replace("#status"); return; }
+    elemento.replaceChildren(...montarResultado({ cacador: c }));
+    return;
+  }
   const cacador = await lerCacador();
   const inicial = await servicoTeste.carregar();
   if (!inicial.registro && cacador.testeCompleto) { location.replace("#status"); return; }
@@ -159,12 +170,19 @@ export async function montar(elemento) {
   else abertura(estadoDoTeste(null, diaDoJogo()).portalAtual, null);
 }
 
-// Parte final do resultado, depois dos ranks. Ponto de encaixe: as próximas etapas
-// (cartas da FOFA na 2.2) acrescentam seus elementos antes do botão ENTRAR.
+// Parte final do resultado, depois dos ranks: radar, 4 cartas (uma por vez), o inimigo e o vilão.
 export function montarResultado({ cacador }) {
-  return [
-    radar(Object.fromEntries(AREAS.map((a) => [a, cacador.ranksArea[a].nota]))),
-    mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })),
-    el("div", { class: "grupo-botoes" }, [botao(t.entrar, "primario", () => { location.hash = "#status"; })]),
-  ];
+  const ligar = criarLigador();
+  const f = cacador.fofa;
+  return [emSequencia([
+    { criar: () => radar(Object.fromEntries(AREAS.map((a) => [a, cacador.ranksArea[a].nota]))) },
+    { criar: () => mensagemSistema(preencher(mensagens.tituloNovo, { "TÍTULO": t.titulo.toUpperCase() })) },
+    { criar: () => cartaArmas(f) },
+    { criar: () => cartaBrechas(f) },
+    { criar: () => cartaPortais(f, ligar) },
+    { criar: () => cartaViloes(f, ligar) },
+    passoInimigo(),
+    { criar: () => cartaVilao(cacador), espera: 400 },
+    { criar: () => el("div", { class: "grupo-botoes" }, [botao(t.entrar, "primario", () => { location.hash = "#status"; })]) },
+  ])];
 }

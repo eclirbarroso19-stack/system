@@ -217,3 +217,16 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .apoio { margin-top: 20px; }
 .cvv-calmo { width: 100%; min-height: 48px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--azul); background: transparent; color: var(--azul); font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 1px; cursor: pointer; }
 .fim-teste { min-height: 70vh; }
+
+/* ---- FOFA e vilão (etapa 2.2) ---- */
+.carta-neon { --cor: var(--azul); margin-bottom: 14px; filter: drop-shadow(0 0 5px var(--cor)); animation: entrar 300ms ease-out; }
+.carta-borda, .carta-miolo { clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+.carta-borda { background: var(--cor); padding: 1.5px; }
+.carta-miolo { background: var(--cartao); padding: 14px; overflow-wrap: break-word; }
+.carta-titulo { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--fonte-titulo); font-weight: 400; font-size: 0.95rem; letter-spacing: 1px; color: var(--texto); }
+.carta-linha { margin: 6px 0; }
+.carta-linha.secundaria { color: var(--texto2); }
+.carta-linha.forte { font-weight: 700; }
+.carta-campo { display: block; margin-top: 12px; }
+.carta-campo span { display: block; color: var(--texto2); margin-bottom: 6px; }
+.vilao-nome { margin: 4px 0; font-family: var(--fonte-titulo); font-size: 1.3rem; letter-spacing: 1px; text-align: center; text-transform: uppercase; }
