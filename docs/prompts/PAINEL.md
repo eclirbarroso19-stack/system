@@ -5,8 +5,8 @@
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
 **Atualizado em:** 05/12/2026
-**Etapa atual:** 2.4
-**Próximo passo:** sub-passo 2.4.d, fechamento (`v2/2.4-dungeon-baus.md`)
+**Etapa atual:** 2.5
+**Próximo passo:** começar a etapa 2.5, Monstros + Missão da Reserva (`v2/2.5-monstros-reserva.md`)
 
 ---
 
@@ -16,12 +16,12 @@
 |---|---|---|
 | Etapa 0: Preparação | 4/4 | ██████████ 100% |
 | v1: Primeiro SYSTEM no celular | 8/8 | ██████████ 100% |
-| v2: Diagnóstico + Dinheiro | 3/7 | ████░░░░░░ 40% |
+| v2: Diagnóstico + Dinheiro | 4/7 | ██████░░░░ 56% |
 | v3: Corpo + Gestão | 0/7 | ░░░░░░░░░░ 0% |
 | v4: Mente + Sombras + Relacionamentos | 0/6 | ░░░░░░░░░░ 0% |
 | v5: Profissional + Espiritualidade + Progressão | 0/7 | ░░░░░░░░░░ 0% |
 | v6: Portais Ocultos + Arte e Som | 0/6 | ░░░░░░░░░░ 0% |
-| **Geral** | **15/45** | **██░░░░░░░░ 24%** |
+| **Geral** | **16/45** | **███░░░░░░░ 26%** |
 
 > O progresso é pesado pelos dias de cada etapa (🔄 conta metade). O painel visual (`painel.html`) calcula sozinho.
 
@@ -54,7 +54,7 @@
 - ✅ 2.4.a regras puras dos Baús e da Dungeon
 - ✅ 2.4.b dados
 - ✅ 2.4.c tela da Dungeon
-- ⬜ 2.4.d fechamento
+- ✅ 2.4.d fechamento
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -63,7 +63,7 @@
 | ✅ | 2.1 | Teste do Despertar completo | 5 | `v2/2.1-teste-despertar.md` |
 | ✅ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
 | ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
-| 🔄 | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
+| ✅ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ⬜ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
 | ⬜ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ⬜ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
@@ -84,6 +84,7 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v3/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 05/12/2026 | Etapa 2.4 concluída (v2.3.0): Dungeon do Ouro (5 andares) e 6 Baús na tela OURO: configuração por perfil (porcentagens em passos de 5, total tem que dar 100), distribuição de entrada nos Baús (SIM, AJUSTAR ou AGORA NÃO), gasto cai no Baú pela categoria (categoria nova Doação e dízimo; em Outros o app pergunta o Baú), GUARDEI e TIRAR nos Baús de guardar, barras amarelas em 80% e vermelhas acima de 100%, virada do mês com a sobra, Baú Selado e botão AVANÇAR ATÉ O DIA 1º no modo de teste; 205 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: as faixas do Livro viraram números, na ordem Necessidades/Liberdade/Educação/Longo Prazo/Diversão/Doação: organizado 55/10/10/10/10/5, endividado 70/0/0/0/5/0 + Guerra 25, renda baixa 85/0/5/5/5/0, jovem 30/20/20/10/20/0; o perfil confirmado vai para cacador.perfilSugerido; o andar nunca desce sozinho, começa no 1 se a pergunta 1 ou 3 de Finanças for 0 ou 1 (senão no 2) e o 1 só passa com os monstros da 2.5; os 3 meses seguidos com sobra contam até o mês passado (inclusive meses antes dos Baús); a sobra da virada é o saldo dos 4 Baús do mês (estouro desconta), é recalculada até responder e vira um lançamento que dá para editar ou apagar; o Baú de Guerra acumula desde o mês em que os Baús foram criados e nunca fica negativo; GUARDEI conta para a missão 4, retirada e sobra não; a retirada não passa do que está guardado; TIRAR da Liberdade só mostra a mensagem; Doação não pergunta de impulso; gasto antigo sem Baú segue a categoria, e Outros antigo fica sem Baú; mudar o valor de uma entrada desfaz a distribuição e pergunta de novo; AGORA NÃO deixa um lembrete nas entradas do mês; o nome do Portal fica escondido (Livro 9). Atenção para a 2.5: os monstros precisam alimentar andarAtual (dívidas em dia e atrasadas; atualizarAndar ainda não passa isso), o XP de andar concluído ainda não é pago (o histórico está em baus, registro dungeon) e o último monstro transforma o Baú de Guerra em Liberdade e Longo Prazo. |
 | 05/12/2026 | Ajuste 2.3.1 (v2.2.1), cartas que dizem o que significam: cada desafio mostra a resposta escolhida; ARMAS e BRECHAS com os blocos ÁREAS e PONTOS FORTES/FRACOS; área só é brecha com rank E, D ou C e só é arma com B ou mais, com as mensagens de carta vazia; ANTES × DEPOIS virou a carta ⚡ EVOLUÇÃO com gráfico de linhas neon (Chart.js local), resumo com singular e as respostas que trocaram de lado; o vilão vindo do Espelho entra pela cena de maior nota e a carta dele tem uma descrição só. A FOFA já gravada no aparelho é refeita sozinha ao abrir (vilão, missão aceita e campos escritos ficam). 179 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: a resposta é cortada acima de 60 caracteres, numa palavra inteira (o exemplo do texto corta antes, mas a regra diz ~60); a cor das linhas do gráfico segue a mudança de rank, não a nota, para bater com o resumo; BRECHA VIROU ARMA vale para qualquer área que saiu de E–C para B ou mais; a mensagem de sem arma não aparece se o Vigilante já é arma; sem brecha aberta e com o vilão derrotado, assume o da próxima área de nota mais baixa; no STATUS a EVOLUÇÃO é uma carta própria. |
 | 05/12/2026 | Etapa 2.3 concluída (v2.2.0): Espelho do Dinheiro na tela OURO (aparece depois do Portal das Finanças; 8 cenas, resposta gravada a cada toque, PAUSAR e retomada, pergunta do Pé-de-Meia), resultado com roteiro, vilão financeiro ou arma Vigilante, aviso de prudência, perfil de Baús sugerido (dá para trocar) e compromisso de ação no topo do OURO; o rank de Finanças não muda e não há XP; 164 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: empate entre roteiros com 5 ou mais segue a ordem evita, idolatra, status, vigilante; a arma Vigilante entra sempre que a soma for 5 ou mais, mesmo com outro roteiro dominante; vilão do Espelho que não é o pessoal aparece numa carta sem ACEITAR (só uma missão de vilão por vez); Espelho feito no meio do teste vale quando a FOFA nascer; refazer com resultado equilibrado ou vigilante não troca o vilão atual; vilão derrotado na reavaliação não volta na mesma medição por causa do Espelho; pausado, o Espelho continua na primeira cena sem resposta (não expira). Atenção para a 2.4: o perfil escolhido está em cacador.perfilSugerido (as porcentagens e a confirmação ainda faltam); sem Espelho esse campo não existe (usar organizado). |
 | 05/12/2026 | Ajuste 2.2.1 (v2.1.1): narrativa do mapa de batalha (princípio 10 do Livro): mensagem antes das 4 cartas, linha em itálico em cada carta, respostas para ACEITAR e AGORA NÃO, aviso dos 90 dias antes do ENTRAR, DERROTADA/ELA para Iara, Matinta Pereira e Boiúna, e antes × depois com resumo e uma linha por área que mudou; 147 testes. Decisões: AGORA NÃO agora fica registrado e depois dele a carta mostra só ACEITAR; o lembrete aparece nas MISSÕES na sexta, nunca no mesmo dia do "não" nem na Zona de Penalidade; uma área que sobe de rank e entra nas BRECHAS mostra VIROU BRECHA; sem nenhum rank mudado aparecem o resumo e a mensagem; reavaliação feita antes deste ajuste não tem resumo (não guardava os ranks de antes). Os textos literais ficam no plural mesmo com 1 área (1 ÁREAS SUBIRAM). |

@@ -1,6 +1,7 @@
 // Dados dos Baús: registros do Ouro, gravação e virada do mês (etapa 2.4). Valores fictícios.
 import { criarLancamento, criarMovimento, aplicarEdicao, resumoPeriodo, statusMissaoOuro, planoDoOuro, agruparPorDia } from "../js/nucleo/ouro.js";
-import { PERFIS, distribuir, acumulado } from "../js/nucleo/baus.js";
+import { PERFIS, distribuir, acumulado, saldoDoMes } from "../js/nucleo/baus.js";
+import { bausFicticios } from "../js/nucleo/ficticios.js";
 import { criarServicoDungeon } from "../js/nucleo/dungeon.js";
 import { criarCacadorInicial } from "../js/nucleo/regras.js";
 import { registroFicticio } from "./testes-fofa.js";
@@ -87,6 +88,21 @@ export const testesDungeon = [
     igual("distribuicao" in aplicarEdicao(e, { valorCentavos: 900 }), false);
     const m = aplicarEdicao({ ...mov("guardei", "longoPrazo", 100), id: 4 }, { valorCentavos: 250, tipo: "retirada", dia: "2030-01-01" });
     igual(m.valorCentavos, 250); igual(m.tipo, "guardei"); igual(m.dia, "2026-12-05"); igual(m.id, 4);
+  } },
+  { nome: "fictícios: entradas distribuídas, gastos nos Baús e nada duplicado ao repetir", rodar() {
+    const config = { perfil: "endividado", percentuais: PERFIS.endividado };
+    const antigos = [
+      { id: 1, ...criarLancamento({ tipo: "entrada", valorCentavos: 5000, categoria: "renda-extra" }, "2026-12-02", 1) },
+      { id: 2, ...criarLancamento({ tipo: "saida", valorCentavos: 900, categoria: "dividas" }, "2026-12-03", 1) },
+      { id: 3, ...criarLancamento({ tipo: "saida", valorCentavos: 400, categoria: "outros", essencial: true }, "2026-12-03", 1) },
+    ];
+    const r = bausFicticios(antigos, config, "2026-12-05");
+    igual(r.alterados.length, 3); igual(r.alterados[1].bau, "guerra"); igual(r.alterados[2].bau, "diversao");
+    igual(r.novos.length, 3);
+    const todos = [...r.alterados, ...r.novos];
+    igual(saldoDoMes("guerra", "2026-12", todos, { temGuerra: true }).planejado, 1250 + 37500);
+    const outra = bausFicticios(todos, config, "2026-12-05");
+    igual(outra.alterados.length + outra.novos.length, 0);
   } },
   { nome: "dungeon: configurar grava o perfil e recusa % inválidas", async rodar() {
     const m = mundoDungeon();

@@ -576,6 +576,20 @@ Passou de andar: `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]` + XP (valor definido na
 
 - Carta extra **Baú Selado** com o depósito anual, cadeado e a data da formatura. Abre com `[BAÚ SELADO ABERTO. A RECOMPENSA DA PERSISTÊNCIA.]`.
 
+## Textos curtos acrescentados na implementação (05/12/2026)
+
+- Antes de configurar: *O dinheiro continua no banco ou na carteira; o app só anota quanto de cada entrada "pertence" a cada Baú. Nada sai do celular.* e o botão `CONFIGURAR OS BAÚS`; depois, `AJUSTAR OS BAÚS`.
+- Topo: `DUNGEON DO OURO · ANDAR {N}: {NOME}`, `Para passar: {CONDIÇÃO}` e `[ANDAR BLOQUEADO] abre com um Portal Oculto, numa versão futura` (o nome fica escondido, Livro 9).
+- Configuração: `SEU PERFIL DE BAÚS`, `PORCENTAGENS`, `Total: {N}%`, `A soma precisa dar 100%.`, `A Diversão não pode ficar abaixo de 5% neste perfil.`, `CONFIRMAR`.
+- Distribuir: `SIM`, `AJUSTAR`, `AGORA NÃO`, `Distribuído {VALOR} de {TOTAL}`; no lembrete, `Entrada sem distribuir: {VALOR}` e `DISTRIBUIR`.
+- Cartas: `sobra {VALOR}`, `estourou {VALOR}`, `Usado {USADO} de {PLANEJADO}` (no Baú de Guerra, `... disponível`), `Guardado`, `No mês: guardou {USADO} de {PLANEJADO} planejado`, `o simbólico já vale: R$ 1 por dia`, `GUARDEI`, `TIRAR`.
+- GUARDEI e TIRAR: `Quanto você separou de verdade? (R$)`, `Quanto vai tirar? (R$)`, `Qual o motivo?` (`emergência, meta grande…`), `Não há tudo isso guardado nesse Baú.`, `Lançamento errado se corrige tocando nele na lista.`
+- Gasto em Outros: `De qual Baú saiu?`
+- Lista do Ouro: `Guardei`, `Retirada`, `Sobra de {MÊS}`.
+- Baú Selado: `Quanto já está no Baú Selado? (R$)`, `Data da formatura`, `abre em {DATA}`, `PREENCHER`, `EDITAR`.
+- Virada do mês: botões com o nome de cada Baú e `Depois`.
+- Ajustes (só no modo de teste): botão `AVANÇAR ATÉ O DIA 1º`.
+
 ---
 
 # Etapa 2.5: Monstros das dívidas + Missão da Reserva — APROVADO 04/12

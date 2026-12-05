@@ -2,12 +2,13 @@
 import { obter, salvar, adicionar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
-import { criarLancamento } from "./ouro.js";
+import { criarLancamento, criarMovimento, ehMovimento, mesDoDia } from "./ouro.js";
+import { PERFIS, distribuir, bauDaCategoria, temGuerra } from "./baus.js";
 import { podeDescansar } from "./treino.js";
 import { AREAS } from "./regras.js";
 import { novoRegistro, responder, aplicarPortalNoCacador } from "./teste.js";
 
-const GASTOS = ["mercado", "transporte", "contas", "comida-fora", "lazer", "compras", "saude"];
+const GASTOS = ["mercado", "transporte", "contas", "comida-fora", "lazer", "compras", "saude", "educacao", "doacao"];
 const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte"];
 const EMOCOES = ["Alegria", "Confiança", "Medo", "Surpresa", "Tristeza", "Raiva", "Expectativa"];
 
@@ -64,6 +65,42 @@ export function registrosFicticios(reg, { indice, diasTreino = [], aleatorio = M
   return { ouro, treinos, checkins };
 }
 
+// Baús fictícios: divide as entradas, põe cada gasto no seu Baú, garante um salário no mês atual
+// e um GUARDEI na Liberdade e no Longo Prazo. Puro: devolve { alterados, novos } só com o que falta.
+export function bausFicticios(lancamentos, config, hoje) {
+  const opcoes = { temGuerra: temGuerra(config.perfil) };
+  const alterados = [];
+  for (const l of lancamentos) {
+    if (l.tipo === "entrada" && !l.distribuicao) alterados.push({ ...l, distribuicao: distribuir(l.valorCentavos, config.percentuais) });
+    if (l.tipo === "saida" && !l.bau) alterados.push({ ...l, bau: bauDaCategoria(l.categoria, opcoes) || "diversao" });
+  }
+  const novos = [];
+  if (!lancamentos.some((l) => l.categoria === "salario" && mesDoDia(l.dia) === mesDoDia(hoje))) {
+    novos.push(criarLancamento(
+      { tipo: "entrada", valorCentavos: 150000, categoria: "salario", nota: "fictício", distribuicao: distribuir(150000, config.percentuais) },
+      hoje, horaDoDia(hoje, 8),
+    ));
+  }
+  if (!lancamentos.some(ehMovimento)) {
+    const ontem = somarDias(hoje, -1);
+    novos.push(criarMovimento({ tipo: "guardei", bau: "liberdade", valorCentavos: 5000 }, ontem, horaDoDia(ontem, 19)));
+    novos.push(criarMovimento({ tipo: "guardei", bau: "longoPrazo", valorCentavos: 8000 }, ontem, horaDoDia(ontem, 19)));
+  }
+  return { alterados, novos };
+}
+
+async function gerarBausFicticios(hoje) {
+  let config = await obter("baus", "config");
+  if (!config) {
+    const perfil = (await obter("cacador", "eu"))?.perfilSugerido || "organizado";
+    config = { id: "config", perfil, percentuais: { ...PERFIS[perfil] }, criadoEm: somarDias(hoje, -30), mesAberto: mesDoDia(hoje) };
+    await salvar("baus", config);
+  }
+  const { alterados, novos } = bausFicticios(await listar("ouro"), config, hoje);
+  for (const l of alterados) await salvar("ouro", l);
+  for (const l of novos) await adicionar("ouro", l);
+}
+
 // Teste do Despertar fictício pela metade: 3 portais fechados e 3 desafios do 4º. Puro.
 const RESPOSTAS_FICTICIAS = {
   financas: [2, 1, 2, 3, 2, 2],
@@ -97,7 +134,7 @@ async function gerarTesteFicticio(hoje) {
   return true;
 }
 
-// Preenche os 30 dias anteriores a hoje e um teste completo pela metade. Só acrescenta o que falta:
+// Preenche os 30 dias anteriores a hoje, os Baús e um teste completo pela metade. Só acrescenta o que falta:
 // tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, teste } com o que foi criado.
 export async function gerarDadosFicticios() {
   if (!emModoTeste()) throw new Error("Só no modo de teste.");
@@ -123,6 +160,7 @@ export async function gerarDadosFicticios() {
       if (store === "treinos" && novos.treinos[0]?.recuperacao) await salvar("dias", { ...reg, recuperacao: true });
     }
   }
+  await gerarBausFicticios(hoje);
   criados.teste = await gerarTesteFicticio(hoje);
   return criados;
 }
