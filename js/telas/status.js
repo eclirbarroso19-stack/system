@@ -1,9 +1,11 @@
 // Tela STATUS: ficha do caçador, radar, áreas e atributos.
-import { el, barra, letraRank } from "../ui.js";
+import { el, barra, botao, letraRank } from "../ui.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { lerMP } from "../nucleo/saude.js";
 import { nivelDe, AREAS, areasMaisFracas, aplicarTetoDiagnostico } from "../nucleo/regras.js";
 import { perguntasDespertar } from "../textos.js";
+import { testeCompleto } from "../textos-v2.js";
+import { servicoTeste } from "../nucleo/teste.js";
 import { radar } from "../radar.js";
 
 const NOMES_ATRIBUTO = {
@@ -64,8 +66,18 @@ export async function montar(elemento) {
     ]);
   }));
 
+  // Teste do Despertar completo: o cartão some depois de concluído.
+  const emAndamento = !c.testeCompleto && !!(await servicoTeste.carregar()).registro;
+  const teste = c.testeCompleto ? null : el("div", { class: "cartao destaque-noite" }, [
+    el("h2", { class: "subtitulo-azul", texto: testeCompleto.cartao }),
+    el("div", { class: "grupo-botoes" }, [
+      botao(emAndamento ? testeCompleto.continuar : testeCompleto.comecar, "primario", () => { location.hash = "#teste"; }),
+    ]),
+  ]);
+
   elemento.replaceChildren(
     el("h1", { class: "titulo-tela", texto: "STATUS" }),
+    ...(teste ? [teste] : []),
     ficha,
     el("div", { class: "cartao" }, [radar(notas)]),
     el("h2", { class: "subtitulo azul", texto: "ÁREAS" }),

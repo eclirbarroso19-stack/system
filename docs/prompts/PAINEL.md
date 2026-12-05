@@ -55,7 +55,7 @@
 - ✅ 2.1.b regras puras do teste
 - ✅ 2.1.c gravação e retomada
 - ✅ 2.1.d tela do teste
-- ⬜ 2.1.e STATUS, Ajustes e dados fictícios
+- ✅ 2.1.e STATUS, Ajustes e dados fictícios
 - ⬜ 2.1.f fechamento (versão 2.0.0)
 
 ## v2: Diagnóstico completo + Dinheiro

@@ -143,7 +143,8 @@ export async function montar(elemento, arg) {
       const area = AREAS[lista.children.length];
       const p = perguntasDespertar.find((q) => q.area === area);
       const dado = cacador.ranksArea[area];
-      lista.append(mensagemComRank(preencher(resultadoDespertar.area, { "ÁREA": p.nome.toUpperCase(), RANK: "\u0001" }), dado.rank));
+      const modelo = dado.provisorio ? resultadoDespertar.area : resultadoDespertar.area.replace(" (PROVISÓRIO)", "");
+      lista.append(mensagemComRank(preencher(modelo, { "ÁREA": p.nome.toUpperCase(), RANK: "\u0001" }), dado.rank));
       if (semAgendar) return;
       if (lista.children.length < AREAS.length) temporizador = setTimeout(revelarProxima, reduzido ? 300 : 1200);
       else temporizador = setTimeout(revelarFinal, reduzido ? 300 : 1200);

@@ -1,9 +1,11 @@
 // Dados FICTÍCIOS para o modo de teste (?teste=1). Nunca roda no app real.
-import { obter, salvar, adicionar, listarPorDia, emModoTeste } from "./db.js";
+import { obter, salvar, adicionar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
 import { criarLancamento } from "./ouro.js";
 import { podeDescansar } from "./treino.js";
+import { AREAS } from "./regras.js";
+import { novoRegistro, responder, aplicarPortalNoCacador } from "./teste.js";
 
 const GASTOS = ["mercado", "transporte", "contas", "comida-fora", "lazer", "compras", "saude"];
 const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte"];
@@ -62,8 +64,41 @@ export function registrosFicticios(reg, { indice, diasTreino = [], aleatorio = M
   return { ouro, treinos, checkins };
 }
 
-// Preenche os 30 dias anteriores a hoje (não mexe no caçador). Só acrescenta o que falta:
-// tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins } com o que foi criado.
+// Teste do Despertar fictício pela metade: 3 portais fechados e 3 desafios do 4º. Puro.
+const RESPOSTAS_FICTICIAS = {
+  financas: [2, 1, 2, 3, 2, 2],
+  corpo: [2, 3, 2, 2, 3, 2],
+  mente: [3, 3, 2, 3, 2, 3],
+  gestao: [2, 1, 3],
+};
+
+export function testeFicticio(cacador, hoje) {
+  const dia = somarDias(hoje, -2);
+  let registro = novoRegistro(dia, horaDoDia(dia, 20));
+  let novo = cacador;
+  for (const area of AREAS) {
+    (RESPOSTAS_FICTICIAS[area] || []).forEach((valor, i) => {
+      const r = responder(registro, area, i, valor, dia);
+      registro = r.registro;
+      if (r.fechou) novo = aplicarPortalNoCacador(novo, area, registro.portais[area].respostas);
+    });
+  }
+  return { registro, cacador: novo };
+}
+
+// Só cria se ainda não existe teste completo (feito ou em andamento). Devolve true se criou.
+async function gerarTesteFicticio(hoje) {
+  const cacador = await obter("cacador", "eu");
+  if (!cacador || cacador.testeCompleto) return false;
+  if ((await listar("diagnosticos")).some((r) => r.tipo === "completo")) return false;
+  const f = testeFicticio(cacador, hoje);
+  await adicionar("diagnosticos", f.registro);
+  await gravarJuntos({ cacador: [f.cacador] });
+  return true;
+}
+
+// Preenche os 30 dias anteriores a hoje e um teste completo pela metade. Só acrescenta o que falta:
+// tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, teste } com o que foi criado.
 export async function gerarDadosFicticios() {
   if (!emModoTeste()) throw new Error("Só no modo de teste.");
   const hoje = diaDoJogo();
@@ -88,5 +123,6 @@ export async function gerarDadosFicticios() {
       if (store === "treinos" && novos.treinos[0]?.recuperacao) await salvar("dias", { ...reg, recuperacao: true });
     }
   }
+  criados.teste = await gerarTesteFicticio(hoje);
   return criados;
 }

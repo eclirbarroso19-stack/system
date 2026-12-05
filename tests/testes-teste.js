@@ -2,6 +2,7 @@
 import { PORTAIS, TETO_TESTE_COMPLETO, notaDoPortal, precisaCuidado, portalExpirado, estadoDoTeste, criarServicoTeste } from "../js/nucleo/teste.js";
 import { AREAS, criarCacadorInicial } from "../js/nucleo/regras.js";
 import { portaisTeste, testeCompleto } from "../js/textos-v2.js";
+import { testeFicticio } from "../js/nucleo/ficticios.js";
 
 function igual(real, esperado) {
   if (real !== esperado) throw new Error(`esperado ${esperado}, veio ${real}`);
@@ -34,6 +35,15 @@ async function fazerPortal(mundo, area, valor, de = 0, ate = 6) {
 }
 
 export const testesTeste = [
+  { nome: "teste: dados fictícios deixam 3 portais fechados e a retomada no 4º, desafio 4", rodar() {
+    const c = criarCacadorInicial("Fictício");
+    for (const a of AREAS) c.ranksArea[a] = { nota: 50, rank: "C", provisorio: true };
+    const f = testeFicticio(c, "2026-11-24");
+    const e = estadoDoTeste(f.registro, "2026-11-24");
+    igual(e.portalAtual, 3); igual(e.desafioAtual, 3); igual(e.expirou, false); igual(f.registro.status, "andamento");
+    igual(AREAS.filter((a) => !f.cacador.ranksArea[a].provisorio).join(), "financas,corpo,mente");
+    igual(f.cacador.atributos.forca, 75); igual(f.cacador.testeCompleto, null);
+  } },
   { nome: "teste: cada toque grava na hora e a retomada volta no mesmo desafio", async rodar() {
     const m = bancoFalso();
     igual((await m.servico.carregar()).registro, null);

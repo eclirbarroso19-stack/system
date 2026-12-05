@@ -73,7 +73,8 @@ export async function montar(elemento) {
     botao("Refazer Checagem", "fantasma", async () => { await salvarParqVazio(); location.hash = "#corpo"; window.dispatchEvent(new Event("hashchange")); }),
   ]);
 
-  const despertar = el("div", { class: "cartao" }, [
+  // Depois do Teste do Despertar completo, o Rápido não tem mais o que atualizar.
+  const despertar = cacador?.testeCompleto ? null : el("div", { class: "cartao" }, [
     botao("Refazer Despertar Rápido", "fantasma", () => { location.hash = "#despertar/refazer"; }),
     el("p", { class: "aviso", texto: "Atualiza só os ranks provisórios. Não mexe em XP, HP nem Cristais." }),
   ]);
@@ -91,7 +92,8 @@ export async function montar(elemento) {
       }),
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
-        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins.`);
+        const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";
+        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins.${meio}`);
       }),
     ]),
   ]) : null;
@@ -107,7 +109,7 @@ export async function montar(elemento) {
     instalacao,
     el("p", { class: "aviso", texto: avisos.geral + "." }),
     seguranca,
-    despertar,
+    ...(despertar ? [despertar] : []),
     ...(teste ? [teste] : []),
     el("div", { class: "cartao" }, [linha("Versão do app", VERSAO_APP), linha("Versão dos dados", String(VERSAO_DADOS))]),
     perigo,
