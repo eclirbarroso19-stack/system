@@ -20,6 +20,7 @@ const ARQUIVOS = [
   "./js/nucleo/baus.js",
   "./js/nucleo/teste.js",
   "./js/nucleo/fofa.js",
+  "./js/nucleo/espelho.js",
   "./js/fofa-ui.js",
   "./js/nucleo/backup.js",
   "./js/nucleo/formato.js",

@@ -516,3 +516,55 @@ export const cadeadosPortais = {
   fundador: "Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA Rank C",
   guerreiro: "Exame do Corpo em Rank B",
 };
+
+// ---- Etapa 2.3: Espelho do Dinheiro ----
+export const cenasEspelho = [
+  { titulo: "O extrato", frase: "Prefiro nem olhar o saldo. Se eu não vejo, não me preocupo.", roteiro: "evita" },
+  { titulo: "O rico da cidade", frase: "Quem tem muito dinheiro quase sempre passou alguém para trás.", roteiro: "evita" },
+  { titulo: "O prêmio", frase: "Se eu ganhasse um bom dinheiro, quase todos os meus problemas acabavam.", roteiro: "idolatra" },
+  { titulo: "O nunca basta", frase: "Com só mais um pouco de dinheiro eu finalmente ficaria em paz.", roteiro: "idolatra" },
+  { titulo: "A vitrine", frase: "Gosto que as pessoas vejam o que eu tenho: celular, roupa, moto.", roteiro: "status" },
+  { titulo: "A aparência", frase: "Às vezes gasto só para não parecer pobre na frente dos outros.", roteiro: "status" },
+  { titulo: "O segredo", frase: "Não conto para ninguém quanto ganho ou quanto tenho guardado.", roteiro: "vigilante" },
+  { titulo: "O pé atrás", frase: "Antes de gastar, sempre penso se vou precisar desse dinheiro depois.", roteiro: "vigilante" },
+];
+
+export const escalaEspelho = ["Nada a ver comigo", "Um pouco", "Às vezes", "Bastante", "Sou eu total"];
+
+export const roteirosDinheiro = { evita: "Evita", idolatra: "Idolatra", status: "Status", vigilante: "Vigilante", equilibrado: "EQUILIBRADO" };
+
+export const perfisBaus = { organizado: "Organizado", endividado: "Endividado", "renda-baixa": "Renda muito baixa", jovem: "Jovem Pé-de-Meia" };
+
+export const compromissosOuro = {
+  evita: "toda sexta eu olho meu saldo por 2 minutos",
+  idolatra: "antes de desejar mais, eu anoto para onde foi o que já entrou",
+  status: "antes de comprar algo para os outros verem, eu espero 24 horas",
+  vigilante: "todo mês eu uso o Baú da Diversão sem culpa",
+  equilibrado: "todo dia eu registro o Ouro, mesmo quando é pouco",
+};
+
+export const espelho = {
+  cartao: "ESPELHO DO DINHEIRO",
+  refazer: "refazer",
+  abertura: "[ESPELHO DO DINHEIRO. ELE NÃO MOSTRA SEU ROSTO. MOSTRA O QUE TE ENSINARAM SOBRE DINHEIRO.]",
+  comecar: "COMEÇAR",
+  continuar: "CONTINUAR",
+  pausar: "PAUSAR",
+  voltar: "VOLTAR",
+  perguntaPeDeMeia: "Você recebe o Pé-de-Meia?",
+  sim: "SIM",
+  nao: "NÃO",
+  fechamento: "[ESPELHO CONCLUÍDO. SEU ROTEIRO: {ROTEIRO}. SEU PERFIL DE BAÚS: {PERFIL}.]",
+  vilaoFinanceiro: "VILÃO FINANCEIRO",
+  viloes: {
+    mapinguari: "as contas crescem no escuro",
+    curupira: "o cartão promete o que não entrega",
+    boto: "a compra que seduz para impressionar",
+  },
+  armaVigilante: "Vigilante",
+  avisoPrudencia: "cuidado para a prudência não virar medo de usar o dinheiro",
+  compromisso: "COMPROMISSO DE AÇÃO",
+  perfil: "PERFIL DE BAÚS SUGERIDO",
+  sugerido: "sugerido",
+  entrar: "ENTRAR",
+};
