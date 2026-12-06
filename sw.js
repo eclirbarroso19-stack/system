@@ -27,6 +27,7 @@ const ARQUIVOS = [
   "./js/fofa-ui.js",
   "./js/baus-ui.js",
   "./js/monstros-ui.js",
+  "./js/reserva-ui.js",
   "./js/nucleo/backup.js",
   "./js/nucleo/formato.js",
   "./js/nucleo/regras.js",

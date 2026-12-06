@@ -160,3 +160,119 @@ export const testesMonstros = [
     }
   } },
 ];
+
+// ---- Gravação: golpes, derrotas, Baú de Guerra e Reserva pelo serviço ----
+async function emDivida() {
+  const m = mundoDungeon();
+  await m.servico.configurar({ perfil: "endividado", percentuais: PERFIS.endividado });
+  await m.servico.novoMonstro({ nome: "Fiado", tipo: "fiado", hp: 45000, parcelaCentavos: 5000, juros: 0 });
+  await m.servico.novoMonstro({ nome: "Cartão", tipo: "cartao", hp: 100000, parcelaCentavos: 10000, juros: 12 });
+  return m;
+}
+// um gasto em "Dívidas e parcelas" gravado e aplicado ao monstro
+async function golpear(m, monstroId, valorCentavos) {
+  const id = m.lancar(criarLancamento({ tipo: "saida", valorCentavos, categoria: "dividas", bau: "guerra", monstroId }, m.hoje, 3));
+  return { id, r: await m.servico.ataque(null, id) };
+}
+const achar = (m, nome) => m.monstros.find((x) => x.nome === nome);
+const pagas = (m, parte) => m.eventos.filter((e) => e.tipo.startsWith(`conquista:${parte}`)).length;
+
+testesMonstros.push(
+  { nome: "golpe: o gasto tira HP, e editar ou apagar o lançamento devolve", async rodar() {
+    const m = await emDivida();
+    const fiado = achar(m, "Fiado").id;
+    const { id, r } = await golpear(m, fiado, 20000);
+    igual(achar(m, "Fiado").hp, 25000); igual(r.atacado.de, 45000); igual(r.atacado.para, 25000); igual(m.ouro.find((l) => l.id === id).dano, 20000);
+    const antes = m.ouro.find((l) => l.id === id);
+    m.lancar({ ...antes, valorCentavos: 5000 });
+    await m.servico.ataque(antes, id);
+    igual(achar(m, "Fiado").hp, 40000);
+    // trocar de monstro: um recupera, o outro apanha
+    const velho = m.ouro.find((l) => l.id === id);
+    m.lancar({ ...velho, monstroId: achar(m, "Cartão").id });
+    await m.servico.ataque(velho, id);
+    igual(achar(m, "Fiado").hp, 45000); igual(achar(m, "Cartão").hp, 95000);
+    const ultimo = m.ouro.find((l) => l.id === id);
+    m.ouro = m.ouro.filter((l) => l.id !== id);
+    await m.servico.ataque(ultimo, null);
+    igual(achar(m, "Cartão").hp, 100000);
+  } },
+  { nome: "derrota: mensagens, próximo alvo, XP uma vez só e título Caçador de Dívidas", async rodar() {
+    const m = await emDivida();
+    const fiado = achar(m, "Fiado").id;
+    const { id, r } = await golpear(m, fiado, 90000);
+    igual(achar(m, "Fiado").hp, 0); igual(m.ouro.find((l) => l.id === id).dano, 45000); // só o que faltava
+    igual(r.mensagens.join(" "), "[MONSTRO FIADO DERROTADO.] [O VALOR QUE IA PARA ELE AGORA ATACA CARTÃO.] [CONQUISTA DO OURO: +50 XP · +5 CRISTAIS] [TÍTULO DESBLOQUEADO: CAÇADOR DE DÍVIDAS]");
+    igual(m.cacador.titulo, textos.titulo); igual(m.cacador.xpTotal, 50);
+    const golpe = m.ouro.find((l) => l.id === id);
+    m.ouro = m.ouro.filter((l) => l.id !== id);
+    await m.servico.ataque(golpe, null);
+    igual(achar(m, "Fiado").hp, 45000); igual(achar(m, "Fiado").derrotadoEm, null);
+    await golpear(m, fiado, 45000);
+    igual(m.cacador.xpTotal, 50); igual(pagas(m, "monstro"), 1);
+  } },
+  { nome: "último monstro: a Guerra vira Liberdade e Longo Prazo, com o que sobrou nela", async rodar() {
+    const m = await emDivida();
+    m.lancar(criarLancamento({ tipo: "entrada", valorCentavos: 1000000, categoria: "salario", distribuicao: { necessidades: 750000, guerra: 250000 } }, m.hoje, 1));
+    await golpear(m, achar(m, "Fiado").id, 45000);
+    igual("guerra" in m.baus.config.percentuais, true);
+    const { id } = await golpear(m, achar(m, "Cartão").id, 100000);
+    igual("guerra" in m.baus.config.percentuais, false);
+    igual(m.baus.config.percentuais.liberdade + m.baus.config.percentuais.longoPrazo, 25);
+    igual(acumulado("liberdade", m.ouro) + acumulado("longoPrazo", m.ouro), 250000 - 145000);
+    igual(guerraNoMes("2026-12", m.ouro).resta, 0);
+    // apagar o último golpe: o monstro volta, o Baú também, e o dinheiro está nele
+    const golpe = m.ouro.find((l) => l.id === id);
+    m.ouro = m.ouro.filter((l) => l.id !== id);
+    await m.servico.ataque(golpe, null);
+    igual(m.baus.config.percentuais.guerra, 25); igual(guerraNoMes("2026-12", m.ouro).resta, 100000);
+  } },
+  { nome: "andar 1: o último monstro derrotado conclui o Sair do Vermelho (+200 XP)", async rodar() {
+    const m = mundoDungeon();
+    await m.servico.configurar({ perfil: "endividado", percentuais: PERFIS.endividado });
+    m.baus.dungeon = { id: "dungeon", andar: 1, historico: [] };
+    await m.servico.novoMonstro({ nome: "Cartão", tipo: "cartao", hp: 1000, atrasada: true });
+    igual(m.baus.dungeon.andar, 1);
+    const { r } = await golpear(m, achar(m, "Cartão").id, 1000);
+    igual(m.baus.dungeon.andar, 2);
+    igual(r.mensagens.includes("[ANDAR CONCLUÍDO. SAIR DO VERMELHO DOMINADO.]"), true);
+    igual(m.cacador.xpTotal, 250); igual(m.cacador.cristais, 25);
+  } },
+  { nome: "conferência do mês: HP novo, zero derrota e quem foi conferido não volta", async rodar() {
+    const m = await emDivida();
+    m.hoje = "2027-01-01";
+    igual(monstrosAConferir(m.monstros, "2027-01").length, 2);
+    const r = await m.servico.conferirMonstros([{ id: achar(m, "Fiado").id, hp: 0 }, { id: achar(m, "Cartão").id, hp: 112000 }]);
+    igual(achar(m, "Cartão").hp, 112000); igual(achar(m, "Cartão").hpMaximo, 112000);
+    igual(r.derrotados.length, 1); igual(monstrosAConferir(m.monstros, "2027-01").length, 0);
+  } },
+  { nome: "reserva: só abre no Andar 3 e pede estimativa sem 3 meses de Necessidades", async rodar() {
+    const m = mundoDungeon();
+    await m.servico.configurar({ perfil: "endividado", percentuais: PERFIS.endividado });
+    m.baus.dungeon = { id: "dungeon", andar: 2, historico: [] };
+    let erro = 0;
+    await m.servico.aceitarReserva({ estimativaCentavos: 1000 }).catch(() => erro++);
+    m.baus.dungeon.andar = 3;
+    await m.servico.aceitarReserva().catch(() => erro++);
+    igual(erro, 2); igual(m.baus.reserva, undefined);
+  } },
+  { nome: "reserva: guardiões pagam uma vez, completa conclui o Andar 3 e o saque não desfaz", async rodar() {
+    const m = mundoDungeon();
+    await m.servico.configurar({ perfil: "endividado", percentuais: PERFIS.endividado });
+    m.baus.dungeon = { id: "dungeon", andar: 3, historico: [] };
+    await m.servico.aceitarReserva({ estimativaCentavos: 100000 });
+    m.lancar(criarMovimento({ tipo: "guardei", bau: "longoPrazo", valorCentavos: 50000 }, m.hoje, 1));
+    let r = await m.servico.atualizarAndar();
+    igual(r.mensagens[0], "[GUARDIÃO VENCIDO: PIRANHA.]"); igual(pagas(m, "guardiao"), 2); igual(m.cacador.xpTotal, 100); igual(r.progresso.reservaPct, 50);
+    const saque = m.lancar(criarMovimento({ tipo: "retirada", bau: "longoPrazo", valorCentavos: 40000, motivo: "emergência" }, m.hoje, 2));
+    r = await m.servico.atualizarAndar();
+    igual(r.progresso.reservaPct, 10); igual(m.baus.reserva.vencidos.join(), "25,50"); igual(m.cacador.xpTotal, 100);
+    m.ouro = m.ouro.filter((l) => l.id !== saque);
+    m.lancar(criarMovimento({ tipo: "guardei", bau: "longoPrazo", valorCentavos: 50000 }, m.hoje, 3));
+    r = await m.servico.atualizarAndar();
+    igual(r.mensagens.includes(textosReserva.completa), true); igual(r.andar, 4);
+    igual(pagas(m, "guardiao"), 3); igual(pagas(m, "cheia"), 1); igual(pagas(m, "andar"), 1);
+    igual(m.cacador.xpTotal, 100 + 50 + 150 + 200);
+    igual((await m.servico.atualizarAndar()).mensagens.length, 0);
+  } },
+);

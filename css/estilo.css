@@ -293,6 +293,16 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .linha-juros { display: flex; gap: 8px; }
 .linha-juros .campo { flex: 1; min-width: 0; }
 .linha-hist.derrotado { min-height: 48px; align-items: center; cursor: pointer; }
+
+/* ---- Missão da Reserva (etapa 2.5) ---- */
+.reserva .desc { margin: 4px 0; }
+.reserva-guardado { margin: 10px 0 8px; font-weight: 700; }
+.barra-reserva { position: relative; margin: 0 2px 8px; }
+.barra-reserva .marca { position: absolute; top: -3px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--texto2); }
+.barra-reserva .marca.vencida { background: var(--azul); box-shadow: 0 0 8px var(--azul); }
+.guardioes { list-style: none; margin: 0 0 12px; padding: 0; }
+.guardioes li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; color: var(--texto2); }
+.guardioes li.vencido { color: var(--azul); font-weight: 700; }
 .conferencia .rotulo { display: block; margin: 8px 0 4px; }
 .conquista { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; overflow-y: auto; background: radial-gradient(circle, #2a0f66f2, #0A0A12fa); animation: fade 250ms ease-out; }
 .conquista > :first-child { margin-top: auto; }

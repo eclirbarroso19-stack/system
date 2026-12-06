@@ -220,10 +220,11 @@ function lembrete(config, lancamentos, ym, aoMudar) {
 }
 
 // ---- GUARDEI e TIRAR ----
-function fluxoGuardar(bau, config, aoTerminar) {
+export function fluxoGuardar(bau, config, aoTerminar, sugerido = null) {
   const j = telaCheia(`${nomeBau(bau)}`);
   const simbolico = bau === "liberdade" && PERFIS_SIMBOLICOS.includes(config.perfil);
-  const campo = campoValor(simbolico ? semCifrao(SIMBOLICO_CENTAVOS) : "");
+  const inicial = sugerido ?? (simbolico ? SIMBOLICO_CENTAVOS : null);
+  const campo = campoValor(inicial ? semCifrao(inicial) : "");
   const erro = el("p", { class: "aviso", texto: "" });
   let gravando = false;
   const ok = async () => {

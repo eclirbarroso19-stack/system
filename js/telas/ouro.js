@@ -5,6 +5,8 @@ import { lerDia, lerCacador } from "../nucleo/cacador.js";
 import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
 import { espelho as textosEspelho, dungeon as textosDungeon, monstros as textosMonstros } from "../textos-v2.js";
 import { vivo } from "../nucleo/monstros.js";
+import { msgDaRetirada } from "../nucleo/reserva.js";
+import { cartaoReserva } from "../reserva-ui.js";
 import { secaoMonstros, cartaoConferencia, perguntaMonstro, celebrar } from "../monstros-ui.js";
 import { BAUS, bausDeGastoDaConfig, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerraAtiva, temGuerraNoHistorico } from "../nucleo/baus.js";
 import { servicoDungeon } from "../nucleo/dungeon.js";
@@ -44,6 +46,7 @@ export async function montar(elemento) {
   let monstros = [];
   let modo; // ordem de ataque
   let golpe = null; // último ataque: o HP desce animado no próximo desenho
+  let reserva = null;
 
   // Mensagens do Sistema depois de salvar/editar/apagar.
   function mostrarResultado(r, lancamento) {
@@ -66,6 +69,15 @@ export async function montar(elemento) {
   }
 
   const aposMonstro = async (luta) => { mostrarLuta(luta); await desenhar(); };
+
+  // Depois de GUARDEI ou TIRAR. Usar a reserva numa hora de aperto não tem castigo.
+  async function aposMovimento(r) {
+    mostrarResultado(r, r.lancamento);
+    const aviso = msgDaRetirada(reserva, r.lancamento);
+    if (aviso) { mensagensTela = [...mensagensTela, aviso]; celebrar("🌊", [aviso]); }
+    mes = mesAtual;
+    await desenhar();
+  }
 
   const depoisDeApagar = async (id, j) => {
     if (!confirm("Apagar este lançamento?")) return false;
@@ -367,7 +379,7 @@ export async function montar(elemento) {
     mostrarLuta(andar);
     if (await servicoDungeon.abrirSelado()) conquistas.push(textosDungeon.seladoAberto);
     const estado = await servicoDungeon.estado();
-    ({ config, monstros, modo } = estado);
+    ({ config, monstros, modo, reserva } = estado);
     return { virada, andar, estado };
   }
 
@@ -397,11 +409,10 @@ export async function montar(elemento) {
     ]));
 
     if (config) {
-      partes.push(...secaoBaus(estado, {
-        mudou: desenhar,
-        movimento: async (r) => { mostrarResultado(r, r.lancamento); mes = mesAtual; await desenhar(); },
-      }));
+      partes.push(...secaoBaus(estado, { mudou: desenhar, movimento: aposMovimento }));
       partes.push(...secaoMonstros(estado, { aoMudar: aposMonstro, golpe }));
+      const daReserva = cartaoReserva(estado, andar?.andar, { aoMudar: aposMonstro, movimento: aposMovimento });
+      if (daReserva) partes.push(daReserva);
     }
     const doEspelho = await cartaoEspelho();
     if (doEspelho) partes.push(doEspelho);
