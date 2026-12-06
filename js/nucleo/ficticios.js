@@ -95,8 +95,8 @@ export function monstrosFicticios(hoje) {
   const dia = somarDias(hoje, -30);
   return [
     { nome: "Fiado da mercearia (fictício)", tipo: "fiado", hp: 18000, parcelaCentavos: 5000, juros: 0 },
-    { nome: "Cartão (fictício)", tipo: "cartao", hp: 145000, parcelaCentavos: 20000, juros: 12, atrasada: true },
-    { nome: "Empréstimo (fictício)", tipo: "emprestimo", hp: 360000, parcelaCentavos: 30000, juros: 3.5 },
+    { nome: "Empréstimo (fictício)", tipo: "emprestimo", hp: 90000, parcelaCentavos: 10000, juros: 3.5 },
+    { nome: "Cartão (fictício)", tipo: "cartao", hp: 360000, parcelaCentavos: 50000, juros: 12, atrasada: true },
   ].map((m, i) => ({ ...criarMonstro(m, dia, horaDoDia(dia, 10 + i)), conferidoMes: mesDoDia(hoje) }));
 }
 

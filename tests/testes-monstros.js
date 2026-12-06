@@ -285,6 +285,8 @@ testesMonstros.push(
     igual(lista.length, 3); igual(lista.filter((m) => m.atrasada).length, 1);
     igual(lista.map((m) => rankDoMonstro(m.hp)).join(), "E,C,B");
     igual(monstrosAConferir(lista, "2026-12").length, 0);
+    const parcelas = lista.reduce((s, m) => s + m.parcelaCentavos, 0);
+    igual(diferencaAvalanche(lista, parcelas).economia > 0, true); // trocar a ordem mostra a diferença
     const config = { perfil: "endividado", percentuais: PERFIS.endividado };
     const ruim = [criarLancamento({ tipo: "saida", valorCentavos: 9000, categoria: "lazer", bau: "diversao" }, "2026-11-20", 1)];
     const novos = mesesFechadosFicticios(ruim, config, hoje);
