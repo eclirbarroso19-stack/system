@@ -51,10 +51,10 @@
 
 ### Sub-passos da etapa em andamento
 
-- ✅ 2.4.a regras puras dos Baús e da Dungeon
-- ✅ 2.4.b dados
-- ✅ 2.4.c tela da Dungeon
-- ✅ 2.4.d fechamento
+- ✅ 2.5.a regras puras dos monstros e da reserva
+- ⬜ 2.5.b monstros na tela OURO
+- ⬜ 2.5.c Missão da Reserva
+- ⬜ 2.5.d fechamento
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -64,7 +64,7 @@
 | ✅ | 2.2 | FOFA em jogo + vilão pessoal | 3 | `v2/2.2-fofa-vilao.md` |
 | ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ✅ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
-| ⬜ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
+| 🔄 | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
 | ⬜ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ⬜ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
 

@@ -26,6 +26,37 @@ export const bausDoPerfil = (perfil) => ORDEM_BAUS.filter((b) => b in (PERFIS[pe
 // Baús de onde pode sair um gasto (Liberdade e Longo Prazo não têm gasto).
 export const bausDeGasto = (perfil) => bausDoPerfil(perfil).filter((b) => !BAUS_DE_GUARDAR.includes(b));
 
+// Os Baús que existem hoje saem das porcentagens gravadas: o de Guerra some quando o último monstro cai.
+export const bausDaConfig = (config) => ORDEM_BAUS.filter((b) => b in (config?.percentuais || {}));
+export const bausDeGastoDaConfig = (config) => bausDaConfig(config).filter((b) => !BAUS_DE_GUARDAR.includes(b));
+export const temGuerraAtiva = (config) => "guerra" in (config?.percentuais || {});
+// Para as contas do passado: um Baú de Guerra desfeito continua dono dos gastos que foram dele.
+export const temGuerraNoHistorico = (config) => temGuerraAtiva(config) || !!config?.guerraEncerrada;
+
+// Último monstro derrotado (Livro 7.1.1): metade do % da Guerra vai para a Liberdade e metade para o
+// Longo Prazo (ponto ímpar: Longo Prazo, porque a reserva vem primeiro).
+export function encerrarGuerra(config, dia) {
+  if (!temGuerraAtiva(config)) return config;
+  const { guerra, ...p } = config.percentuais;
+  const liberdade = Math.floor(guerra / 2);
+  return {
+    ...config,
+    percentuais: { ...p, liberdade: (p.liberdade || 0) + liberdade, longoPrazo: (p.longoPrazo || 0) + guerra - liberdade },
+    guerraEncerrada: { dia, antes: { ...config.percentuais } },
+  };
+}
+
+// Voltou a existir monstro: o Baú de Guerra volta (devolvendo as metades, ou como era antes).
+export function reabrirGuerra(config) {
+  if (!config?.guerraEncerrada || temGuerraAtiva(config) || !temGuerra(config.perfil)) return config;
+  const { guerraEncerrada: { antes }, ...resto } = config;
+  const liberdade = Math.floor(antes.guerra / 2);
+  const p = { ...config.percentuais, guerra: antes.guerra };
+  p.liberdade -= liberdade;
+  p.longoPrazo -= antes.guerra - liberdade;
+  return { ...resto, percentuais: p.liberdade >= 0 && p.longoPrazo >= 0 ? p : { ...antes } };
+}
+
 // Categoria de saída -> Baú (textos-v2.md, "Para qual Baú vai cada gasto").
 // "dividas" vai para o Baú de Guerra; em "outros" o jogador escolhe (null).
 export const MAPA_BAU = {
@@ -56,8 +87,9 @@ export function bauDoLancamento(l, opcoes = {}) {
 }
 
 // Devolve { ok, total, erro: null | "invalido" | "soma" | "diversao" }.
-export function validarPercentuais(p, perfil) {
-  const chaves = Object.keys(PERFIS[perfil] || {});
+// semGuerra: o Baú de Guerra já foi desfeito.
+export function validarPercentuais(p, perfil, { semGuerra = false } = {}) {
+  const chaves = Object.keys(PERFIS[perfil] || {}).filter((b) => !(semGuerra && b === "guerra"));
   const valores = chaves.map((b) => p?.[b]);
   const total = valores.reduce((s, v) => s + (Number.isInteger(v) ? v : 0), 0);
   const sobrando = Object.keys(p || {}).some((b) => !chaves.includes(b));
@@ -114,9 +146,10 @@ export function saldoDoMes(bau, ym, lancamentos, opcoes = {}) {
   return { planejado, usado, pct, cor: guardar ? "verde" : corDaBarra(usado, planejado) };
 }
 
-// Liberdade e Longo Prazo: o que foi guardado (mais as sobras mandadas para lá) menos as retiradas.
+// Liberdade e Longo Prazo: o que foi guardado (mais as sobras e o que veio do Baú de Guerra) menos as retiradas.
 export function acumulado(bau, lancamentos) {
-  return movimento("guardei", bau, lancamentos) + movimento("sobra", bau, lancamentos) - movimento("retirada", bau, lancamentos);
+  return movimento("guardei", bau, lancamentos) + movimento("sobra", bau, lancamentos)
+    + movimento("conversao", bau, lancamentos) - movimento("retirada", bau, lancamentos);
 }
 
 // Baú de Guerra: acumula mês a mês. Disponível = o que veio de antes + o que entrou no mês.
@@ -127,7 +160,9 @@ export function guerraNoMes(ym, lancamentos, desde = ym) {
   let veio = 0;
   for (;;) {
     const doMes = lancamentos.filter((l) => mesDoDia(l.dia) === mes);
-    const disponivel = veio + planejadoDe("guerra", doMes) + movimento("sobra", "guerra", doMes);
+    // "conversao": o que saiu da Guerra para a Liberdade e o Longo Prazo quando ela foi desfeita
+    const convertido = somar(doMes, (l) => (l.tipo === "conversao" ? l.valorCentavos : 0));
+    const disponivel = Math.max(0, veio + planejadoDe("guerra", doMes) + movimento("sobra", "guerra", doMes) - convertido);
     const usado = gastoDe("guerra", doMes, { temGuerra: true });
     const resta = Math.max(0, disponivel - usado);
     if (mes === ym) {
@@ -156,7 +191,7 @@ export function fecharMes(ym, lancamentos, opcoes = {}) {
 }
 
 // Para onde a sobra pode ir.
-export const destinosDaSobra = (perfil) => ["liberdade", "longoPrazo", ...(temGuerra(perfil) ? ["guerra"] : [])];
+export const destinosDaSobra = (config) => ["liberdade", "longoPrazo", ...(temGuerraAtiva(config) ? ["guerra"] : [])];
 
 // ---- Dungeon do Ouro ----
 export const ANDARES = andaresDungeon;
@@ -175,20 +210,23 @@ export function noVermelho(respostasFinancas) {
   return !!respostasFinancas && (respostasFinancas[0] <= 1 || respostasFinancas[2] <= 1);
 }
 
-// estado: { andar (o salvo, se houver), respostasFinancas, atrasadas (nº de dívidas atrasadas),
-// dividasEmDia (true/false/null enquanto não há monstros: etapa 2.5), mesesComSobra }.
+// estado: { andar (o salvo, se houver), respostasFinancas, atrasadas (nº de monstros atrasados),
+// dividasEmDia (true/false/null quando não dá para saber), mesesComSobra, reservaCompleta }.
 // O andar nunca desce sozinho: subir é conquista. 4 e 5 ficam com cadeado na v2.
-export function andarAtual({ andar, respostasFinancas, atrasadas = 0, dividasEmDia = null, mesesComSobra: meses = 0 }) {
+export function andarAtual({ andar, respostasFinancas, atrasadas = 0, dividasEmDia = null, mesesComSobra: meses = 0, reservaCompleta = false }) {
   let a = andar ?? (noVermelho(respostasFinancas) || atrasadas > 0 ? 1 : 2);
   if (a === 1 && dividasEmDia === true && !atrasadas) a = 2;
   if (a === 2 && !atrasadas && meses >= MESES_PARA_RESERVA) a = 3;
+  if (a === 3 && reservaCompleta) a = 4;
   return a;
 }
 
-// Barra até o próximo andar. Nos andares 1 e 3 a medida chega na etapa 2.5.
-export function progressoDoAndar(andar, meses = 0) {
-  if (andar !== 2) return { feito: 0, total: 1 };
-  return { feito: Math.min(meses, MESES_PARA_RESERVA), total: MESES_PARA_RESERVA };
+// Barra até o próximo andar. 1: dívidas em dia; 2: meses com sobra; 3: % da reserva.
+export function progressoDoAndar(andar, { meses = 0, dividas, reservaPct = 0 } = {}) {
+  if (andar === 1) return dividas?.total ? dividas : { feito: 0, total: 1 };
+  if (andar === 2) return { feito: Math.min(meses, MESES_PARA_RESERVA), total: MESES_PARA_RESERVA };
+  if (andar === 3) return { feito: reservaPct, total: 100 };
+  return { feito: 0, total: 1 };
 }
 
 // ---- Jovem Pé-de-Meia ----

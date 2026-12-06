@@ -4,9 +4,9 @@ import { listarEntreDias } from "../nucleo/db.js";
 import { lerDia, lerCacador } from "../nucleo/cacador.js";
 import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
 import { espelho as textosEspelho, dungeon as textosDungeon } from "../textos-v2.js";
-import { BAUS, bausDeGasto, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerra } from "../nucleo/baus.js";
+import { BAUS, bausDeGastoDaConfig, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerraAtiva, temGuerraNoHistorico } from "../nucleo/baus.js";
 import { servicoDungeon } from "../nucleo/dungeon.js";
-import { nomeBau, tituloDungeon, msgAndarConcluido, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir, botaoPergaminho, pergaminhoNaPrimeiraVez } from "../baus-ui.js";
+import { nomeBau, tituloDungeon, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir, botaoPergaminho, pergaminhoNaPrimeiraVez } from "../baus-ui.js";
 import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancamento } from "../nucleo/diario.js";
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
@@ -62,7 +62,7 @@ export async function montar(elemento) {
   function editarMovimento(l) {
     const j = telaCheia("EDITAR LANÇAMENTO");
     const valor = el("input", { class: "campo", inputmode: "decimal", value: formatarReais(l.valorCentavos).replace("R$ ", "") });
-    const destino = l.tipo === "sobra" && config ? seletor([...new Set([l.bau, ...destinosDaSobra(config.perfil)])].map((b) => [b, nomeBau(b)]), l.bau) : null;
+    const destino = l.tipo === "sobra" && config ? seletor([...new Set([l.bau, ...destinosDaSobra(config)])].map((b) => [b, nomeBau(b)]), l.bau) : null;
     const motivo = l.tipo === "retirada" ? el("input", { class: "campo", type: "text", maxlength: "120", value: l.motivo || "" }) : null;
     const erro = el("p", { class: "aviso", texto: "" });
     j.corpo.append(
@@ -115,10 +115,10 @@ export async function montar(elemento) {
     // Com os Baús criados, dá para mudar de onde o gasto saiu.
     let bau = null;
     if (ehSaida && config) {
-      const opcoes = { temGuerra: temGuerra(config.perfil) };
-      const atual = bauDoLancamento(l, opcoes) || "";
-      bau = seletor([...(atual ? [] : [["", "—"]]), ...bausDeGasto(config.perfil).map((b) => [b, nomeBau(b)])], atual);
-      cat.addEventListener("change", () => { const b = bauDaCategoria(cat.value, opcoes); if (b) bau.value = b; });
+      const atual = bauDoLancamento(l, { temGuerra: temGuerraNoHistorico(config) }) || "";
+      const opcoes = [...new Set([...(atual ? [atual] : []), ...bausDeGastoDaConfig(config)])]; // gasto antigo da Guerra desfeita continua dela
+      bau = seletor([...(atual ? [] : [["", "—"]]), ...opcoes.map((b) => [b, nomeBau(b)])], atual);
+      cat.addEventListener("change", () => { const b = bauDaCategoria(cat.value, { temGuerra: temGuerraAtiva(config) }); if (b) bau.value = b; });
     }
     const erro = el("p", { class: "aviso", texto: "" });
     const chaveNota = `ouro:nota:${l.id}`;
@@ -212,7 +212,7 @@ export async function montar(elemento) {
       if (!config) return passoImpulso(cat, essencial);
       j.corpo.replaceChildren(
         el("p", { class: "pergunta-area", texto: textosDungeon.qualBau }),
-        el("div", { class: "grade-cat" }, bausDeGasto(config.perfil).map((id) => {
+        el("div", { class: "grade-cat" }, bausDeGastoDaConfig(config).map((id) => {
           const b = el("button", { class: "botao cat", type: "button" }, [el("span", { class: "emoji", texto: BAUS[id].emoji }), el("span", { texto: BAUS[id].nome })]);
           b.addEventListener("click", () => passoImpulso(cat, essencial, id));
           return b;
@@ -326,7 +326,8 @@ export async function montar(elemento) {
   async function lerDungeon() {
     const virada = await servicoDungeon.verificarVirada();
     const andar = await servicoDungeon.atualizarAndar();
-    for (const n of andar?.concluidos || []) conquistas.push(msgAndarConcluido(n));
+    conquistas.push(...(andar?.mensagens || []));
+    for (const n of andar?.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));
     if (await servicoDungeon.abrirSelado()) conquistas.push(textosDungeon.seladoAberto);
     const estado = await servicoDungeon.estado();
     config = estado.config;

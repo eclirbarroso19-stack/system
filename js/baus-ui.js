@@ -1,10 +1,10 @@
 // A parte visual dos Baús e da Dungeon do Ouro (fica dentro da tela OURO).
 import { el, botao, barra, mensagemSistema, cartaNeon, telaCheia, modal } from "./ui.js";
 import { avisos, preencher } from "./textos.js";
-import { dungeon as t, perfisBaus, espelho as textosEspelho, pergaminho } from "./textos-v2.js";
+import { dungeon as t, perfisBaus, espelho as textosEspelho, pergaminho, monstros as textosMonstros } from "./textos-v2.js";
 import {
   BAUS, PERFIS, ANDARES, PERFIS_SIMBOLICOS, SIMBOLICO_CENTAVOS, PASSO_PERCENTUAL, BAUS_DE_GUARDAR,
-  bausDoPerfil, temGuerra, validarPercentuais, distribuir, distribuicaoValida, semDistribuir,
+  bausDoPerfil, bausDaConfig, temGuerraNoHistorico, validarPercentuais, distribuir, distribuicaoValida, semDistribuir,
   saldoDoMes, acumulado, guerraNoMes, destinosDaSobra, progressoDoAndar,
 } from "./nucleo/baus.js";
 import { servicoDungeon } from "./nucleo/dungeon.js";
@@ -31,29 +31,33 @@ function barraBau(pct, cor) {
 
 // ---- Dungeon ----
 export const tituloDungeon = (andar) => preencher(t.andar, { N: andar, NOME: ANDARES[andar - 1].nome.toUpperCase() });
-export const msgAndarConcluido = (numero) => preencher(t.concluido, { ANDAR: ANDARES[numero - 1].nome.toUpperCase() });
 
 // Barra até o próximo andar, a condição e os 5 andares (4 e 5 com cadeado).
-export function cartaoAndar({ andar, meses }) {
-  const p = progressoDoAndar(andar, meses);
-  const contagem = andar === 2 ? ` (${p.feito}/${p.total})` : "";
+export function cartaoAndar({ andar, progresso }) {
+  const p = progressoDoAndar(andar, progresso);
+  const comContagem = andar === 2 || (andar === 1 && progresso.dividas.total > 0);
+  const contagem = comContagem ? ` (${p.feito}/${p.total})` : andar === 3 ? ` (${p.feito}%)` : "";
   const itens = ANDARES.map((a) => {
     const marca = a.cadeado ? "🔒" : a.numero < andar ? "✓" : a.numero === andar ? "▶" : "·";
     const classe = a.numero === andar ? "atual" : a.cadeado ? "trancado" : "";
     return el("li", { class: classe, texto: `${marca} ${a.numero} · ${a.nome}` });
   });
+  const aberto = !ANDARES[andar - 1].cadeado;
   return el("div", { class: "cartao andar" }, [
-    barra(p.feito, p.total, "xp"),
-    el("p", { class: "desc", texto: preencher(t.paraPassar, { "CONDIÇÃO": ANDARES[andar - 1].passa }) + contagem }),
+    ...(aberto ? [
+      barra(p.feito, p.total, "xp"),
+      el("p", { class: "desc", texto: preencher(t.paraPassar, { "CONDIÇÃO": ANDARES[andar - 1].passa }) + contagem }),
+    ] : []),
+    ...(progresso.aguardando ? [el("p", { class: "aviso", texto: textosMonstros.aguardando })] : []),
     el("ul", { class: "andares" }, itens),
     el("p", { class: "aviso", texto: `${t.bloqueado} ${t.abreCom}` }),
   ]);
 }
 
 // ---- Pergaminho dos Baús (ajuste 2.4.1) ----
-// Tela que rola, com a explicação de cada Baú. perfil: o confirmado ou o sugerido (Guerra só se existir).
+// Tela que rola, com a explicação de cada Baú. ids: os do perfil confirmado ou sugerido (Guerra só se existir).
 // botaoFinal: { rotulo, aoTocar } (o toque também grava que o Pergaminho foi visto).
-export function abrirPergaminho(perfil, { rotulo, aoTocar } = {}) {
+export function abrirPergaminho(ids, { rotulo, aoTocar } = {}) {
   if (document.querySelector(".pergaminho")) return;
   const aoSair = () => fechar();
   const fechar = () => { window.removeEventListener("hashchange", aoSair); j.fechar(); };
@@ -69,7 +73,7 @@ export function abrirPergaminho(perfil, { rotulo, aoTocar } = {}) {
   j.corpo.append(
     mensagemSistema(pergaminho.abertura),
     el("p", { class: "pergaminho-intro", texto: pergaminho.introducao }),
-    ...bausDoPerfil(perfil).map((id, i) => cartaNeon({
+    ...ids.map((id, i) => cartaNeon({
       icone: BAUS[id].emoji, titulo: BAUS[id].nome, cor: i % 2 ? "var(--azul)" : "var(--roxo)",
       linhas: [pergaminho.baus[id].texto],
     })),
@@ -82,14 +86,14 @@ export function abrirPergaminho(perfil, { rotulo, aoTocar } = {}) {
 export async function comecarBaus(aoSalvar) {
   if (await servicoDungeon.pergaminhoVisto()) return fluxoConfigurar(null, aoSalvar);
   const cacador = await lerCacador();
-  abrirPergaminho(cacador?.perfilSugerido, { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
+  abrirPergaminho(bausDoPerfil(cacador?.perfilSugerido), { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
 }
 
 // Primeira vez no OURO. Quem já tinha os Baús lê e só fecha.
 export async function pergaminhoNaPrimeiraVez(config, aoSalvar) {
   if (await servicoDungeon.pergaminhoVisto()) return;
   if (!location.hash.startsWith("#ouro")) return;
-  if (config) return abrirPergaminho(config.perfil);
+  if (config) return abrirPergaminho(bausDaConfig(config));
   await comecarBaus(aoSalvar);
 }
 
@@ -97,9 +101,9 @@ export async function pergaminhoNaPrimeiraVez(config, aoSalvar) {
 export function botaoPergaminho(lerConfig, aoSalvar) {
   const b = botao("ⓘ", "fantasma", async () => {
     const config = lerConfig();
-    if (config) return abrirPergaminho(config.perfil);
+    if (config) return abrirPergaminho(bausDaConfig(config));
     const cacador = await lerCacador();
-    abrirPergaminho(cacador?.perfilSugerido, { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
+    abrirPergaminho(bausDoPerfil(cacador?.perfilSugerido), { rotulo: pergaminho.entendi, aoTocar: () => fluxoConfigurar(null, aoSalvar) });
   });
   b.classList.add("botao-pergaminho");
   b.setAttribute("aria-label", pergaminho.abrir);
@@ -110,13 +114,14 @@ export function botaoPergaminho(lerConfig, aoSalvar) {
 export async function fluxoConfigurar(config, aoSalvar) {
   const cacador = await lerCacador();
   const sugerido = cacador?.perfilSugerido || "organizado"; // vem do Espelho
+  const semGuerra = (p) => !!config?.guerraEncerrada && !("guerra" in percentuais) && p === config.perfil;
   let perfil = config?.perfil || sugerido;
   const iniciais = (p) => ({ ...(config?.perfil === p ? config.percentuais : PERFIS[p]) });
   let percentuais = iniciais(perfil);
   const j = telaCheia(config ? t.mudarBaus : t.configurar);
 
   function desenhar() {
-    const v = validarPercentuais(percentuais, perfil);
+    const v = validarPercentuais(percentuais, perfil, { semGuerra: semGuerra(perfil) });
     const perfis = el("div", { class: "opcoes" }, Object.keys(PERFIS).map((id) => {
       const b = botao(id === sugerido ? `${perfisBaus[id]} (${textosEspelho.sugerido})` : perfisBaus[id], id === perfil ? "primario" : "", () => {
         perfil = id;
@@ -127,7 +132,7 @@ export async function fluxoConfigurar(config, aoSalvar) {
       b.setAttribute("aria-pressed", String(id === perfil));
       return b;
     }));
-    const passos = bausDoPerfil(perfil).map((id) => {
+    const passos = bausDoPerfil(perfil).filter((id) => id in percentuais).map((id) => {
       const mudar = (n) => () => { percentuais[id] = Math.max(0, Math.min(100, percentuais[id] + n)); desenhar(); };
       const menos = botao("−", "fantasma", mudar(-PASSO_PERCENTUAL));
       const mais = botao("+", "fantasma", mudar(PASSO_PERCENTUAL));
@@ -165,7 +170,7 @@ const listaDeValores = (partes, ids) => el("div", { class: "cartao" }, ids.map((
 
 export function fluxoDistribuir(entrada, config, aoTerminar) {
   const j = telaCheia(formatarReais(entrada.valorCentavos), aoTerminar);
-  const ids = bausDoPerfil(config.perfil);
+  const ids = bausDaConfig(config);
   const sugestao = distribuir(entrada.valorCentavos, config.percentuais);
   const gravar = async (partes) => {
     await distribuirEntrada(entrada.id, partes);
@@ -291,7 +296,7 @@ function cartaBau(id, config, lancamentos, ym, acoes) {
   } else {
     const guerra = id === "guerra";
     const s = guerra ? guerraNoMes(ym, lancamentos, mesDoDia(config.criadoEm))
-      : saldoDoMes(id, ym, lancamentos, { temGuerra: temGuerra(config.perfil) });
+      : saldoDoMes(id, ym, lancamentos, { temGuerra: temGuerraNoHistorico(config) });
     const resta = s.planejado - s.usado;
     linhas = [
       el("p", { class: `bau-valor${resta < 0 ? " negativo" : ""}`, texto: preencher(resta < 0 ? t.estourou : t.sobra, { VALOR: formatarReais(Math.abs(resta)) }) }),
@@ -343,7 +348,7 @@ export function secaoBaus({ config, selado, lancamentos }, acoes) {
   const pendente = lembrete(config, lancamentos, ym, acoes.mudou);
   return [
     ...(pendente ? [pendente] : []),
-    ...bausDoPerfil(config.perfil).map((id) => cartaBau(id, config, lancamentos, ym, acoes)),
+    ...bausDaConfig(config).map((id) => cartaBau(id, config, lancamentos, ym, acoes)),
     ...(config.perfil === "jovem" ? [cartaSelado(selado, acoes.mudou)] : []),
     el("div", { class: "grupo-botoes ajustar-baus" }, [botao(t.mudarBaus, "fantasma", () => fluxoConfigurar(config, acoes.mudou))]),
   ];
@@ -363,7 +368,7 @@ const msgSobra = (centavos) => preencher(t.sobraram, { X: semCifrao(centavos) })
 export function cartaoVirada(virada, config, aoMudar) {
   return el("div", { class: "cartao destaque-noite virada" }, [
     mensagemSistema(msgSobra(virada.sobra)),
-    el("div", { class: "opcoes" }, destinosDaSobra(config.perfil).map((id) => botao(nomeBau(id), "primario", async () => {
+    el("div", { class: "opcoes" }, destinosDaSobra(config).map((id) => botao(nomeBau(id), "primario", async () => {
       await servicoDungeon.resolverVirada(id);
       await aoMudar();
     }))),
@@ -380,7 +385,7 @@ export async function mostrarViradaSePendente() {
   modal({
     conteudo,
     botoes: [
-      ...destinosDaSobra(config.perfil).map((id) => ({ rotulo: nomeBau(id), tipo: "primario", aoClicar: () => servicoDungeon.resolverVirada(id) })),
+      ...destinosDaSobra(config).map((id) => ({ rotulo: nomeBau(id), tipo: "primario", aoClicar: () => servicoDungeon.resolverVirada(id) })),
       { rotulo: t.depois, tipo: "fantasma" },
     ],
   });

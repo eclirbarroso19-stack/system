@@ -3,7 +3,7 @@ import { criarLancamento, criarMovimento, aplicarEdicao, resumoPeriodo, statusMi
 import { PERFIS, distribuir, acumulado, saldoDoMes } from "../js/nucleo/baus.js";
 import { bausFicticios } from "../js/nucleo/ficticios.js";
 import { criarServicoDungeon } from "../js/nucleo/dungeon.js";
-import { criarCacadorInicial } from "../js/nucleo/regras.js";
+import { criarCacadorInicial, criarDiaVazio, calcularGanho } from "../js/nucleo/regras.js";
 import { registroFicticio } from "./testes-fofa.js";
 
 function igual(real, esperado) {
@@ -22,17 +22,40 @@ const mov = (tipo, bau, valorCentavos, extra = {}) => criarMovimento({ tipo, bau
 
 // Banco de mentira, na memória.
 export function mundoDungeon({ hoje = "2026-12-05", ouro = [], diagnosticos = [] } = {}) {
-  const m = { hoje, ouro: [...ouro], baus: {}, cacador: criarCacadorInicial("Fictício"), diagnosticos };
+  const m = { hoje, ouro: [], baus: {}, monstros: [], eventos: [], dia: {}, cacador: criarCacadorInicial("Fictício"), diagnosticos };
+  let proximoId = 1;
+  // como no banco: sem id ganha um; com id substitui
+  const por = (lista, r) => {
+    const novo = structuredClone(r);
+    if (novo.id === undefined) novo.id = proximoId++;
+    const i = lista.findIndex((x) => x.id === novo.id);
+    if (i < 0) lista.push(novo); else lista[i] = novo;
+    return novo.id;
+  };
+  m.lancar = (l) => por(m.ouro, l);
+  for (const l of ouro) m.lancar(l);
   m.servico = criarServicoDungeon({
     lerBau: async (id) => structuredClone(m.baus[id]),
     salvarBau: async (b) => { m.baus[b.id] = structuredClone(b); },
     listarOuro: async () => structuredClone(m.ouro),
+    obterOuro: async (id) => structuredClone(m.ouro.find((l) => l.id === id)),
+    listarMonstros: async () => structuredClone(m.monstros),
+    adicionarMonstro: async (x) => por(m.monstros, x),
+    apagarMonstro: async (id) => { m.monstros = m.monstros.filter((x) => x.id !== id); },
+    listarEventos: async () => structuredClone(m.eventos),
+    ganhar: async (g) => {
+      const dia = m.dia[m.hoje] || criarDiaVazio(m.hoje);
+      const r = calcularGanho(m.cacador, dia, g, 1);
+      m.cacador = r.cacador; m.dia[m.hoje] = r.dia; m.eventos.push(r.evento);
+      return { subiuPara: r.subiuPara, evento: r.evento };
+    },
     listarDiagnosticos: async () => structuredClone(m.diagnosticos),
     lerCacador: async () => structuredClone(m.cacador),
     salvarCacador: async (c) => { m.cacador = structuredClone(c); },
     gravarJuntos: async (porStore) => {
       for (const b of porStore.baus || []) m.baus[b.id] = structuredClone(b);
-      m.ouro.push(...structuredClone(porStore.ouro || []));
+      for (const l of porStore.ouro || []) por(m.ouro, l);
+      for (const x of porStore.dividas || []) por(m.monstros, x);
     },
     hoje: () => m.hoje,
     quando: () => 1,

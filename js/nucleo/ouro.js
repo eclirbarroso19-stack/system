@@ -37,6 +37,7 @@ export const BAUS_DO_MOVIMENTO = {
   guardei: ["liberdade", "longoPrazo"],
   retirada: ["longoPrazo"], // a Liberdade só recebe
   sobra: ["liberdade", "longoPrazo", "guerra"], // destino da sobra na virada do mês
+  conversao: ["liberdade", "longoPrazo"], // o que veio do Baú de Guerra desfeito (etapa 2.5)
 };
 export const ehMovimento = (l) => !!l && l.tipo in BAUS_DO_MOVIMENTO;
 // O que conta como "registro do Ouro" num dia (retirada e sobra não contam).
@@ -57,7 +58,8 @@ export function criarMovimento({ tipo, bau, valorCentavos, motivo = "", mes = nu
 
 // Monta o registro do banco. `dia` vem de diaDoJogo() (madrugada até 4h conta no dia anterior).
 // bau (só gasto) e distribuicao (só entrada) são guardados quando informados (etapa 2.4).
-export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao }, dia, quando) {
+// monstroId e dano (quanto do HP este gasto tirou) só existem em "Dívidas e parcelas" (etapa 2.5).
+export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao, monstroId, dano }, dia, quando) {
   if (tipo !== "saida" && tipo !== "entrada") throw new Error("Tipo inválido.");
   if (!Number.isInteger(valorCentavos) || valorCentavos <= 0) throw new Error("Valor inválido.");
   const cat = categoriaPorId(tipo, categoria);
@@ -69,6 +71,7 @@ export function criarLancamento({ tipo, valorCentavos, categoria, essencial = nu
     impulso: ehSaida ? !!impulso : false,
     nota: nota || "",
     ...(ehSaida && bau !== undefined ? { bau } : {}),
+    ...(ehSaida && categoria === "dividas" && monstroId ? { monstroId, ...(dano === undefined ? {} : { dano }) } : {}),
     ...(!ehSaida && distribuicao ? { distribuicao } : {}),
   };
 }

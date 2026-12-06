@@ -35,7 +35,7 @@ window.PAINEL = {
         { id: "2.2", nome: "FOFA em jogo + vilão pessoal", dias: 3, status: "feito", arquivo: "v2/2.2-fofa-vilao.md" },
         { id: "2.3", nome: "Espelho do Dinheiro", dias: 2, status: "feito", arquivo: "v2/2.3-espelho-dinheiro.md" },
         { id: "2.4", nome: "Dungeon do Ouro + 6 Baús", dias: 4, status: "feito", arquivo: "v2/2.4-dungeon-baus.md" },
-        { id: "2.5", nome: "Monstros + Missão da Reserva", dias: 3, status: "aberto", arquivo: "v2/2.5-monstros-reserva.md" },
+        { id: "2.5", nome: "Monstros + Missão da Reserva", dias: 3, status: "andamento", arquivo: "v2/2.5-monstros-reserva.md" },
         { id: "2.6", nome: "Relatório do Mês + Exame Rank D", dias: 3, status: "aberto", arquivo: "v2/2.6-relatorio-mes.md" },
         { id: "2.7", nome: "Uso real e ajustes", dias: 5, status: "aberto", arquivo: "v2/2.7-uso-real.md" }
       ]

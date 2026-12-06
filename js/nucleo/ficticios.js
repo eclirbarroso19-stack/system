@@ -3,7 +3,7 @@ import { obter, salvar, adicionar, listar, listarPorDia, gravarJuntos, emModoTes
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
 import { criarLancamento, criarMovimento, ehMovimento, mesDoDia } from "./ouro.js";
-import { PERFIS, distribuir, bauDaCategoria, temGuerra } from "./baus.js";
+import { PERFIS, distribuir, bauDaCategoria, temGuerraAtiva } from "./baus.js";
 import { podeDescansar } from "./treino.js";
 import { AREAS } from "./regras.js";
 import { novoRegistro, responder, aplicarPortalNoCacador } from "./teste.js";
@@ -68,7 +68,7 @@ export function registrosFicticios(reg, { indice, diasTreino = [], aleatorio = M
 // Baús fictícios: divide as entradas, põe cada gasto no seu Baú, garante um salário no mês atual
 // e um GUARDEI na Liberdade e no Longo Prazo. Puro: devolve { alterados, novos } só com o que falta.
 export function bausFicticios(lancamentos, config, hoje) {
-  const opcoes = { temGuerra: temGuerra(config.perfil) };
+  const opcoes = { temGuerra: temGuerraAtiva(config) };
   const alterados = [];
   for (const l of lancamentos) {
     if (l.tipo === "entrada" && !l.distribuicao) alterados.push({ ...l, distribuicao: distribuir(l.valorCentavos, config.percentuais) });

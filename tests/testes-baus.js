@@ -41,7 +41,7 @@ export const testesBaus = [
       igual(validarPercentuais(p, perfil).ok, true);
       igual(bausDoPerfil(perfil).length, perfil === "endividado" ? 7 : 6);
       igual(bausDeGasto(perfil).includes("liberdade"), false);
-      igual(destinosDaSobra(perfil).includes("guerra"), perfil === "endividado");
+      igual(destinosDaSobra({ percentuais: PERFIS[perfil] }).includes("guerra"), perfil === "endividado");
     }
     igual(PERFIS.organizado.necessidades, 55); igual(PERFIS.endividado.guerra, 25);
     igual(PERFIS["renda-baixa"].necessidades, 85); igual(PERFIS.jovem.liberdade, 20);
@@ -124,7 +124,7 @@ export const testesBaus = [
     igual(mesesComSobra(dois, "2026-12"), 2); igual(mesesComSobra(tres, "2026-12"), 3);
     igual(andarAtual({ andar: 2, mesesComSobra: 2 }), 2);
     igual(andarAtual({ andar: 2, mesesComSobra: 3 }), 3);
-    igual(progressoDoAndar(2, 2).feito, 2);
+    igual(progressoDoAndar(2, { meses: 2 }).feito, 2);
   } },
   { nome: "dungeon: o mês atual não conta e um mês sem sobra quebra a sequência", rodar() {
     const l = [entrada("2026-09-05", 100), entrada("2026-11-05", 100), entrada("2026-12-05", 100)];

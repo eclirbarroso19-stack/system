@@ -10,7 +10,8 @@ import { faltouTreinoPlanejado, diasTreinoDoDia, fixarDiasTreino } from "./trein
 import { rascunhos } from "./rascunho.js";
 import { vilaoComMissao } from "./fofa.js";
 import { statusMissaoOuro, planoDoOuro, criarLancamento, criarMovimento, ehRegistro, aplicarEdicao, dataDoLancamentoValida, mexeNoDia } from "./ouro.js";
-import { bauDaCategoria, temGuerra, distribuicaoValida, acumulado } from "./baus.js";
+import { bauDaCategoria, temGuerraAtiva, distribuicaoValida, acumulado } from "./baus.js";
+import { servicoDungeon } from "./dungeon.js";
 
 let _rodando = null;
 
@@ -273,17 +274,19 @@ async function sincronizarSeForDeHoje(lancamento) {
 }
 
 // Registra um lançamento. data = "AAAA-MM-DD" (padrão: o dia do jogo atual).
-// "dia" é a data escolhida; "quando" é a hora real do registro. Devolve { lancamento, sync }.
+// "dia" é a data escolhida; "quando" é a hora real do registro. Devolve { lancamento, sync, luta }.
+// luta: o golpe no monstro (gasto em "Dívidas e parcelas" com monstroId) ou null.
 export async function registrarLancamento(dados, data = null) {
   const hoje = diaDoJogo();
   const dia = data || hoje;
   if (!dataDoLancamentoValida(dia, hoje)) throw new Error("Data fora do limite.");
   // com os Baús criados, o gasto já nasce no Baú da categoria ("outros" vem escolhido pela tela)
   const config = dados.tipo === "saida" && dados.bau === undefined ? await obter("baus", "config") : null;
-  const bau = config ? bauDaCategoria(dados.categoria, { temGuerra: temGuerra(config.perfil) }) : dados.bau;
+  const bau = config ? bauDaCategoria(dados.categoria, { temGuerra: temGuerraAtiva(config) }) : dados.bau;
   const lancamento = criarLancamento({ ...dados, bau }, dia, agora().getTime());
   lancamento.id = await adicionar("ouro", lancamento);
-  return { lancamento, sync: await sincronizarSeForDeHoje(lancamento) };
+  const sync = await sincronizarSeForDeHoje(lancamento);
+  return { lancamento, sync, luta: await servicoDungeon.ataque(null, lancamento.id) };
 }
 
 // GUARDEI e retirada do Longo Prazo (sempre no dia de hoje). Só o GUARDEI conta para a missão 4.
@@ -309,13 +312,15 @@ export async function editarLancamento(id, mudancas) {
   if (!atual) return null;
   const novo = aplicarEdicao({ ...atual, id }, mudancas);
   await salvar("ouro", novo);
-  return { lancamento: novo, sync: await sincronizarSeForDeHoje(novo) };
+  const sync = await sincronizarSeForDeHoje(novo);
+  return { lancamento: novo, sync, luta: await servicoDungeon.ataque(atual, id) }; // devolve o HP antigo e bate de novo
 }
 
 export async function apagarLancamento(id) {
   const atual = await obter("ouro", id);
   await apagar("ouro", id);
-  return sincronizarSeForDeHoje(atual);
+  const sync = await sincronizarSeForDeHoje(atual);
+  return { sync, luta: await servicoDungeon.ataque(atual, null) }; // o HP do golpe volta
 }
 
 export async function registrarSono(dormiuCedo) {
