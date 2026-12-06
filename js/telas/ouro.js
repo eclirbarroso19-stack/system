@@ -3,7 +3,9 @@ import { el, botao, barra, mensagemSistema, toast, levelUp, telaCheia } from "..
 import { listarEntreDias } from "../nucleo/db.js";
 import { lerDia, lerCacador } from "../nucleo/cacador.js";
 import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
-import { espelho as textosEspelho, dungeon as textosDungeon } from "../textos-v2.js";
+import { espelho as textosEspelho, dungeon as textosDungeon, monstros as textosMonstros } from "../textos-v2.js";
+import { vivo } from "../nucleo/monstros.js";
+import { secaoMonstros, cartaoConferencia, perguntaMonstro, celebrar } from "../monstros-ui.js";
 import { BAUS, bausDeGastoDaConfig, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerraAtiva, temGuerraNoHistorico } from "../nucleo/baus.js";
 import { servicoDungeon } from "../nucleo/dungeon.js";
 import { nomeBau, tituloDungeon, cartaoAndar, cartaoComecar, cartaoVirada, secaoBaus, fluxoDistribuir, botaoPergaminho, pergaminhoNaPrimeiraVez } from "../baus-ui.js";
@@ -39,6 +41,9 @@ export async function montar(elemento) {
   const diasAbertos = new Set(); // dias anteriores que o jogador abriu
   const conquistas = []; // andar concluído e Baú Selado aberto: ficam enquanto a tela estiver aberta
   let config = null; // os Baús (null antes de configurar)
+  let monstros = [];
+  let modo; // ordem de ataque
+  let golpe = null; // último ataque: o HP desce animado no próximo desenho
 
   // Mensagens do Sistema depois de salvar/editar/apagar.
   function mostrarResultado(r, lancamento) {
@@ -47,13 +52,26 @@ export async function montar(elemento) {
     if (lancamento?.impulso && lancamento.tipo === "saida") msgs.push(mensagens.impulso);
     mensagensTela = msgs;
     for (const n of r.sync.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));
+    mostrarLuta(r.luta);
   }
+
+  // Golpe num monstro, derrota, guardião ou andar: mensagens, animação e level up.
+  function mostrarLuta(luta) {
+    if (!luta) return;
+    conquistas.push(...luta.mensagens);
+    const derrota = !!luta.derrotados?.length;
+    celebrar(derrota ? "👹" : "🏆", luta.mensagens);
+    for (const n of luta.subiuPara) levelUp(n, preencher(mensagens.levelUp, { N: n }));
+    if (luta.atacado && !luta.derrotados.includes(luta.atacado.id)) golpe = luta.atacado;
+  }
+
+  const aposMonstro = async (luta) => { mostrarLuta(luta); await desenhar(); };
 
   const depoisDeApagar = async (id, j) => {
     if (!confirm("Apagar este lançamento?")) return false;
-    const s = await apagarLancamento(id);
+    const r = await apagarLancamento(id);
     j.fechar();
-    mostrarResultado({ sync: s }, null);
+    mostrarResultado(r, null);
     await desenhar();
     return true;
   };
@@ -120,6 +138,18 @@ export async function montar(elemento) {
       bau = seletor([...(atual ? [] : [["", "—"]]), ...opcoes.map((b) => [b, nomeBau(b)])], atual);
       cat.addEventListener("change", () => { const b = bauDaCategoria(cat.value, { temGuerra: temGuerraAtiva(config) }); if (b) bau.value = b; });
     }
+    // Em "Dívidas e parcelas", dá para trocar o monstro atacado (o HP volta e bate de novo).
+    let alvo = null;
+    let linhasAlvo = [];
+    const escolhiveis = monstros.filter((m) => vivo(m) || m.id === l.monstroId);
+    if (ehSaida && config && escolhiveis.length) {
+      alvo = seletor([["", textosMonstros.nenhum], ...escolhiveis.map((m) => [String(m.id), m.nome])], escolhiveis.some((m) => m.id === l.monstroId) ? String(l.monstroId) : "");
+      const rotuloAlvo = el("label", { class: "rotulo", texto: textosMonstros.atacado });
+      const mostrarAlvo = () => { alvo.hidden = rotuloAlvo.hidden = cat.value !== "dividas"; };
+      cat.addEventListener("change", mostrarAlvo);
+      mostrarAlvo();
+      linhasAlvo = [rotuloAlvo, alvo];
+    }
     const erro = el("p", { class: "aviso", texto: "" });
     const chaveNota = `ouro:nota:${l.id}`;
     const recuperado = await criarLigador()(nota, chaveNota);
@@ -129,6 +159,7 @@ export async function montar(elemento) {
       el("label", { class: "rotulo", texto: "Categoria" }), cat,
       ...(ehSaida ? [rotuloEss, ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
       ...(bau ? [el("label", { class: "rotulo", texto: textosDungeon.bau }), bau] : []),
+      ...linhasAlvo,
       el("label", { class: "rotulo", texto: "Nota" }), nota,
       ...(recuperado ? [avisoRascunho()] : []),
       erro,
@@ -140,6 +171,7 @@ export async function montar(elemento) {
             valorCentavos: v, categoria: cat.value, nota: nota.value.trim(),
             ...(ehSaida ? { essencial: ess.value === "1", impulso: imp.value === "1" } : {}),
             ...(bau ? { bau: bau.value || null } : {}),
+            ...(alvo ? { monstroId: cat.value === "dividas" && alvo.value ? Number(alvo.value) : null } : {}),
           });
           await rascunhos.descartar(chaveNota);
           j.fechar();
@@ -204,7 +236,13 @@ export async function montar(elemento) {
       if (!ehSaida) return salvar({ categoria: cat.id });
       if (cat.essencialPadrao === null) return passoEssencial(cat);
       if (cat.id === "doacao") return salvar({ categoria: cat.id, impulso: false }); // doação não é impulso por padrão
+      if (cat.id === "dividas" && config && monstros.some(vivo)) return passoMonstro(cat);
       passoImpulso(cat, cat.essencialPadrao);
+    }
+
+    // Um toque a mais nos gastos de dívida.
+    function passoMonstro(cat) {
+      j.corpo.replaceChildren(...perguntaMonstro(monstros, modo, (monstroId) => passoImpulso(cat, cat.essencialPadrao, undefined, monstroId)));
     }
 
     // "Outros" não tem Baú próprio: um toque escolhe.
@@ -230,12 +268,12 @@ export async function montar(elemento) {
       );
     }
 
-    function passoImpulso(cat, essencial, bau) {
+    function passoImpulso(cat, essencial, bau, monstroId) {
       j.corpo.replaceChildren(
         el("p", { class: "pergunta-area", texto: "Foi por impulso?" }),
         el("div", { class: "acoes" }, [
-          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false, bau })),
-          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true, bau })),
+          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false, bau, monstroId })),
+          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true, bau, monstroId })),
         ]),
       );
     }
@@ -322,15 +360,14 @@ export async function montar(elemento) {
     return el("div", { class: "cartao destaque-noite" }, filhos);
   }
 
-  // Conta a virada do mês, sobe os andares conquistados e abre o Baú Selado na data.
+  // Conta a virada do mês, confere guardiões e andares e abre o Baú Selado na data.
   async function lerDungeon() {
     const virada = await servicoDungeon.verificarVirada();
     const andar = await servicoDungeon.atualizarAndar();
-    conquistas.push(...(andar?.mensagens || []));
-    for (const n of andar?.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));
+    mostrarLuta(andar);
     if (await servicoDungeon.abrirSelado()) conquistas.push(textosDungeon.seladoAberto);
     const estado = await servicoDungeon.estado();
-    config = estado.config;
+    ({ config, monstros, modo } = estado);
     return { virada, andar, estado };
   }
 
@@ -350,6 +387,8 @@ export async function montar(elemento) {
     const partes = [];
     for (const t of [...conquistas, ...mensagensTela]) partes.push(mensagemSistema(t));
     if (virada) partes.push(cartaoVirada(virada, config, desenhar));
+    const conferir = config && cartaoConferencia(monstros, aposMonstro);
+    if (conferir) partes.push(conferir);
     partes.push(andar ? cartaoAndar(andar) : cartaoComecar(desenhar));
 
     partes.push(el("div", { class: "botoes-ouro" }, [
@@ -362,6 +401,7 @@ export async function montar(elemento) {
         mudou: desenhar,
         movimento: async (r) => { mostrarResultado(r, r.lancamento); mes = mesAtual; await desenhar(); },
       }));
+      partes.push(...secaoMonstros(estado, { aoMudar: aposMonstro, golpe }));
     }
     const doEspelho = await cartaoEspelho();
     if (doEspelho) partes.push(doEspelho);
@@ -433,6 +473,10 @@ export async function montar(elemento) {
     ]);
     elemento.replaceChildren(topo, ...partes);
     window.scrollTo(0, rolagem);
+    if (golpe) {
+      elemento.querySelector(`[data-monstro="${golpe.id}"]`)?.scrollIntoView({ block: "center" });
+      golpe = null;
+    }
   }
 
   await desenhar();

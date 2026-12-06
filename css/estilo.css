@@ -276,4 +276,30 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .botao.botao-pergaminho { flex: 0 0 48px; width: 48px; padding: 0; font-size: 1.4rem; text-transform: none; }
 .pergaminho-intro { margin: 0 0 4px; font-style: italic; color: var(--texto); }
 .pergaminho .carta-linha { margin: 0; }
+
+/* ---- Monstros das dívidas (etapa 2.5) ---- */
+.monstro-marcas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.monstro-marcas .tag { margin: 0; }
+.tag.alvo { border-color: var(--azul); color: var(--azul); box-shadow: 0 0 8px #00D4FF66; }
+.monstro.furia .tag.perigo { box-shadow: 0 0 8px #FF3B5C88; }
+.barra-golpe > i { background: var(--perigo); transition: width 900ms ease; }
+.monstro.atacado { animation: golpe 450ms ease 2; }
+@keyframes golpe { 0%, 100% { transform: none; } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.escolhas { margin-top: 0; }
+.escolhas .botao { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+.escolhas .botao:not(.primario) { border-color: #2a2a44; }
+.ordem .rotulo { margin: 0 0 8px; }
+.novo-monstro { margin: 0 0 16px; }
+.linha-juros { display: flex; gap: 8px; }
+.linha-juros .campo { flex: 1; min-width: 0; }
+.linha-hist.derrotado { min-height: 48px; align-items: center; cursor: pointer; }
+.conferencia .rotulo { display: block; margin: 8px 0 4px; }
+.conquista { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; overflow-y: auto; background: radial-gradient(circle, #2a0f66f2, #0A0A12fa); animation: fade 250ms ease-out; }
+.conquista > :first-child { margin-top: auto; }
+.conquista > :last-child { margin-bottom: auto; flex-shrink: 0; }
+.conquista-icone { font-size: 5.5rem; line-height: 1; animation: tremer 900ms ease forwards; }
+.conquista.derrota .conquista-icone { animation: tombar 1100ms ease forwards; }
+.conquista-msgs { width: 100%; max-width: 420px; }
+@keyframes tremer { 0% { transform: scale(0.3); } 50% { transform: scale(1.25) rotate(-6deg); } 100% { transform: scale(1); } }
+@keyframes tombar { 0% { transform: scale(1.2); } 15% { transform: translateX(-14px) rotate(-10deg); } 30% { transform: translateX(14px) rotate(10deg); } 45% { transform: translateX(-9px) rotate(-6deg); } 100% { transform: translateY(8px) rotate(90deg); filter: grayscale(1); opacity: 0.55; } }
 .modal-virada .botoes .botao { flex: 1 1 100%; }

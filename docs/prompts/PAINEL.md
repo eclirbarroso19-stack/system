@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 2.5.a regras puras dos monstros e da reserva
-- ⬜ 2.5.b monstros na tela OURO
+- ✅ 2.5.b monstros na tela OURO
 - ⬜ 2.5.c Missão da Reserva
 - ⬜ 2.5.d fechamento
 
