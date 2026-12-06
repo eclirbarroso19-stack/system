@@ -1,5 +1,5 @@
 // Configuração global. Ao mudar qualquer arquivo do app, aumente VERSAO_APP
 // (e a mesma constante no topo de sw.js: um teste confere se são iguais).
-export const VERSAO_APP = "2.3.1";
+export const VERSAO_APP = "2.4.0";
 export const VERSAO_DADOS = 2;
 export const NOME_BANCO = "system";

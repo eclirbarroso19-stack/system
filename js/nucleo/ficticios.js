@@ -2,8 +2,9 @@
 import { obter, salvar, adicionar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
-import { criarLancamento, criarMovimento, ehMovimento, mesDoDia } from "./ouro.js";
-import { PERFIS, distribuir, bauDaCategoria, temGuerraAtiva } from "./baus.js";
+import { criarLancamento, criarMovimento, ehMovimento, mesDoDia, somarMes, resumoPeriodo } from "./ouro.js";
+import { PERFIS, distribuir, bauDaCategoria, temGuerraAtiva, saldoDoMes } from "./baus.js";
+import { criarMonstro } from "./monstros.js";
 import { podeDescansar } from "./treino.js";
 import { AREAS } from "./regras.js";
 import { novoRegistro, responder, aplicarPortalNoCacador } from "./teste.js";
@@ -89,6 +90,50 @@ export function bausFicticios(lancamentos, config, hoje) {
   return { alterados, novos };
 }
 
+// 3 monstros fictícios, um deles atrasado (FÚRIA). Puro: cadastrados há 30 dias e conferidos neste mês.
+export function monstrosFicticios(hoje) {
+  const dia = somarDias(hoje, -30);
+  return [
+    { nome: "Fiado da mercearia (fictício)", tipo: "fiado", hp: 18000, parcelaCentavos: 5000, juros: 0 },
+    { nome: "Cartão (fictício)", tipo: "cartao", hp: 145000, parcelaCentavos: 20000, juros: 12, atrasada: true },
+    { nome: "Empréstimo (fictício)", tipo: "emprestimo", hp: 360000, parcelaCentavos: 30000, juros: 3.5 },
+  ].map((m, i) => ({ ...criarMonstro(m, dia, horaDoDia(dia, 10 + i)), conferidoMes: mesDoDia(hoje) }));
+}
+
+// Garante gasto em Necessidades e sobra nos 3 meses fechados, para a Dungeon chegar à Reserva.
+// Puro: devolve só os lançamentos que faltam.
+export function mesesFechadosFicticios(lancamentos, config, hoje) {
+  const opcoes = { temGuerra: temGuerraAtiva(config) };
+  const novos = [];
+  for (let i = 1; i <= 3; i++) {
+    const ym = somarMes(mesDoDia(hoje), -i);
+    const doMes = lancamentos.filter((l) => mesDoDia(l.dia) === ym);
+    const criar = (dados, diaDoMes) => {
+      const dia = `${ym}-${diaDoMes}`;
+      const l = criarLancamento({ ...dados, nota: "fictício" }, dia, horaDoDia(dia, 10));
+      novos.push(l);
+      doMes.push(l);
+    };
+    if (!(saldoDoMes("necessidades", ym, doMes, opcoes).usado > 0)) {
+      criar({ tipo: "saida", valorCentavos: 60000, categoria: "mercado", bau: "necessidades" }, "12");
+    }
+    const { sobrou } = resumoPeriodo(doMes);
+    if (sobrou <= 0) {
+      const valorCentavos = 150000 - sobrou;
+      const categoria = doMes.some((l) => l.categoria === "salario") ? "renda-extra" : "salario";
+      criar({ tipo: "entrada", valorCentavos, categoria, distribuicao: distribuir(valorCentavos, config.percentuais) }, "05");
+    }
+  }
+  return novos;
+}
+
+async function gerarMonstrosFicticios(hoje) {
+  if ((await listar("dividas")).length) return 0;
+  const novos = monstrosFicticios(hoje);
+  for (const m of novos) await adicionar("dividas", m);
+  return novos.length;
+}
+
 async function gerarBausFicticios(hoje) {
   let config = await obter("baus", "config");
   if (!config) {
@@ -99,6 +144,7 @@ async function gerarBausFicticios(hoje) {
   const { alterados, novos } = bausFicticios(await listar("ouro"), config, hoje);
   for (const l of alterados) await salvar("ouro", l);
   for (const l of novos) await adicionar("ouro", l);
+  for (const l of mesesFechadosFicticios(await listar("ouro"), config, hoje)) await adicionar("ouro", l);
 }
 
 // Teste do Despertar fictício pela metade: 3 portais fechados e 3 desafios do 4º. Puro.
@@ -134,8 +180,8 @@ async function gerarTesteFicticio(hoje) {
   return true;
 }
 
-// Preenche os 30 dias anteriores a hoje, os Baús e um teste completo pela metade. Só acrescenta o que falta:
-// tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, teste } com o que foi criado.
+// Preenche os 30 dias anteriores a hoje, os Baús, 3 monstros e um teste completo pela metade. Só acrescenta
+// o que falta: tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, monstros, teste }.
 export async function gerarDadosFicticios() {
   if (!emModoTeste()) throw new Error("Só no modo de teste.");
   const hoje = diaDoJogo();
@@ -161,6 +207,7 @@ export async function gerarDadosFicticios() {
     }
   }
   await gerarBausFicticios(hoje);
+  criados.monstros = await gerarMonstrosFicticios(hoje);
   criados.teste = await gerarTesteFicticio(hoje);
   return criados;
 }

@@ -4,11 +4,12 @@ import {
   dividasEmDia, monstrosAConferir, XP_CONQUISTAS_OURO,
 } from "../js/nucleo/monstros.js";
 import { custoEssencial, sobraMedia, metaReserva, prazoMeses, pctReserva, guardioes, msgRitmo, msgDaRetirada, quadroReserva } from "../js/nucleo/reserva.js";
-import { PERFIS, andarAtual, encerrarGuerra, reabrirGuerra, acumulado, guerraNoMes } from "../js/nucleo/baus.js";
+import { PERFIS, andarAtual, mesesComSobra, encerrarGuerra, reabrirGuerra, acumulado, guerraNoMes } from "../js/nucleo/baus.js";
 import { criarLancamento, criarMovimento } from "../js/nucleo/ouro.js";
 import { LIMITE_XP_DIA } from "../js/nucleo/regras.js";
 import { monstros as textos, reserva as textosReserva, guardioesReserva } from "../js/textos-v2.js";
 import { mundoDungeon } from "./testes-dungeon.js";
+import { monstrosFicticios, mesesFechadosFicticios } from "../js/nucleo/ficticios.js";
 
 function igual(real, esperado) {
   if (real !== esperado) throw new Error(`esperado ${esperado}, veio ${real}`);
@@ -274,5 +275,23 @@ testesMonstros.push(
     igual(pagas(m, "guardiao"), 3); igual(pagas(m, "cheia"), 1); igual(pagas(m, "andar"), 1);
     igual(m.cacador.xpTotal, 100 + 50 + 150 + 200);
     igual((await m.servico.atualizarAndar()).mensagens.length, 0);
+  } },
+);
+
+testesMonstros.push(
+  { nome: "fictícios: 3 monstros (1 atrasado) e 3 meses fechados com sobra para a Reserva", rodar() {
+    const hoje = "2026-12-05";
+    const lista = monstrosFicticios(hoje);
+    igual(lista.length, 3); igual(lista.filter((m) => m.atrasada).length, 1);
+    igual(lista.map((m) => rankDoMonstro(m.hp)).join(), "E,C,B");
+    igual(monstrosAConferir(lista, "2026-12").length, 0);
+    const config = { perfil: "endividado", percentuais: PERFIS.endividado };
+    const ruim = [criarLancamento({ tipo: "saida", valorCentavos: 9000, categoria: "lazer", bau: "diversao" }, "2026-11-20", 1)];
+    const novos = mesesFechadosFicticios(ruim, config, hoje);
+    const todos = [...ruim, ...novos];
+    igual(custoEssencial(todos, hoje) > 0, true);
+    igual(sobraMedia(todos, hoje), 150000);
+    igual(andarAtual({ andar: 2, mesesComSobra: mesesComSobra(todos, hoje) }), 3);
+    igual(mesesFechadosFicticios(todos, config, hoje).length, 0);
   } },
 );

@@ -632,6 +632,19 @@ Passou de andar: `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]` + XP (valor definido na
 
 > Copiado para a tabela 3.1 do Livro de Regras em 04/12.
 
+## Textos curtos acrescentados na implementação (05/12/2026)
+
+- Seção `MONSTROS`: *Cada dívida vira um monstro. O HP dele é quanto falta pagar.* e os botões `+ MONSTRO`, `NOVO MONSTRO`, `EDITAR MONSTRO`.
+- Cadastro: `Nome do monstro` (`Cartão do banco, Fiado da mercearia…`), `Tipo`, `Quanto falta pagar (R$)`, `Parcela do mês (R$)`, `Juros ao mês (%)`, `NÃO SEI`, `Situação`, `EM DIA`, `ATRASADA`, `SALVAR`, `APAGAR`, `Apagar este monstro?`.
+- Avisos do cadastro: `Dê um nome ao monstro.`, `Digite quanto falta pagar (maior que zero).`, `A parcela precisa ser um valor (ou fique vazia).`, `Digite os juros em % (ex.: 12,5) ou toque em NÃO SEI.`
+- Cartas: `ALVO`, `FÚRIA`, `HP {HP} de {MÁXIMO}`, `parcela {VALOR}`, `juros {N}% ao mês`, `juros: não sei`, `só a parcela mínima`, `DERROTADOS`, `derrotado em {DATA}`.
+- Ordem: `ORDEM DE ATAQUE`, `BOLA DE NEVE`, `AVALANCHE`, `A avalanche economiza {VALOR} em juros.`, `As duas ordens pagam o mesmo em juros.`, `Informe os juros de todos os monstros para comparar as duas ordens.`, `Pagando {VALOR} por mês as dívidas não terminam: os juros comem o pagamento.`, `Conta feita pagando {VALOR} por mês.`
+- Ataque: `nenhum`, `Monstro atacado`, `[CONQUISTA DO OURO: +{XP} XP · +{CRISTAIS} CRISTAIS]`, `CONTINUAR`, título `Caçador de Dívidas`.
+- Dia 1º: *O app não vê o banco: confira o valor real que falta em cada um.* e `CONFIRMAR`.
+- Andar 1: *Todas em dia. O andar fecha amanhã: dá tempo de cadastrar o que faltou.*
+- Reserva: *Opcional. Guarde no Longo Prazo para quando a cheia vier.*, `ACEITAR`, `AGORA NÃO`, `Quanto você gasta por mês só com o essencial? (R$)`, `CONFIRMAR`, `Custo essencial: {VALOR} por mês`, `média das Necessidades nos últimos 3 meses`, `sua estimativa`, `MUDAR A ESTIMATIVA`, `Meta: {VALOR} ({N}× o custo essencial)`, `Guardado no Longo Prazo: {VALOR} ({PCT}%)`, `[ADMINISTRE O POUCO: R$ 1 POR DIA NO GUARDEI.]`, `[GUARDIÃO VENCIDO: {NOME}.]`; com 1 mês, `[NO SEU RITMO: 1 MÊS.]`
+- Lista do Ouro: `Do Baú de Guerra` (o que sobrava na Guerra quando o último monstro caiu).
+
 ---
 
 # Etapa 2.6: Relatório do Mês — APROVADO 04/12

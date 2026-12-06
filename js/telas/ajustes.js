@@ -102,7 +102,7 @@ export async function montar(elemento) {
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
         const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";
-        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins. Baús prontos na aba OURO.${meio}`);
+        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins, ${n.monstros} monstros. Baús prontos na aba OURO.${meio}`);
       }),
     ]),
   ]) : null;
