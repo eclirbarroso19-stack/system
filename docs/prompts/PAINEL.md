@@ -5,8 +5,8 @@
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
 **Atualizado em:** 07/12/2026
-**Etapa atual:** 2.6
-**Próximo passo:** começar a etapa 2.6, Relatório do Mês + Exame Rank D (`v2/2.6-relatorio-mes.md`)
+**Etapa atual:** 2.7
+**Próximo passo:** etapa 2.7, 5 dias de uso real (`v2/2.7-uso-real.md`). Antes de atualizar no celular, fazer backup
 
 ---
 
@@ -16,12 +16,12 @@
 |---|---|---|
 | Etapa 0: Preparação | 4/4 | ██████████ 100% |
 | v1: Primeiro SYSTEM no celular | 8/8 | ██████████ 100% |
-| v2: Diagnóstico + Dinheiro | 5/7 | ███████░░░ 68% |
+| v2: Diagnóstico + Dinheiro | 6/7 | ████████░░ 80% |
 | v3: Corpo + Gestão | 0/7 | ░░░░░░░░░░ 0% |
 | v4: Mente + Sombras + Relacionamentos | 0/6 | ░░░░░░░░░░ 0% |
 | v5: Profissional + Espiritualidade + Progressão | 0/7 | ░░░░░░░░░░ 0% |
 | v6: Portais Ocultos + Arte e Som | 0/6 | ░░░░░░░░░░ 0% |
-| **Geral** | **17/45** | **███░░░░░░░ 28%** |
+| **Geral** | **18/45** | **███░░░░░░░ 30%** |
 
 > O progresso é pesado pelos dias de cada etapa (🔄 conta metade). O painel visual (`painel.html`) calcula sozinho.
 
@@ -54,7 +54,7 @@
 - ✅ 2.6.a regras puras do relatório
 - ✅ 2.6.b tela do relatório
 - ✅ 2.6.c Exame de Promoção (Rank D)
-- ⬜ 2.6.d fechamento da v2
+- ✅ 2.6.d fechamento da v2
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -65,7 +65,7 @@
 | ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ✅ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ✅ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
-| 🔄 | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
+| ✅ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ⬜ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
 
 ## v3 a v6 (em esboço)
@@ -84,6 +84,7 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v3/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 07/12/2026 | Etapa 2.6 concluída (v2.5.0), fecha a v2: Relatório do Mês (#relatorio) que abre sozinho no mês novo, com ouro, Baús, 3 cortes, Dungeon e evolução; meta mensal dos Baús com trava de 20 dias; histórico [RELATÓRIOS] e missões de corte no OURO; Exame de Promoção para o Rank D no STATUS; botão PREPARAR O EXAME no modo de teste; 269 testes (Node e navegador), telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: sem nenhuma entrada dividida nos Baús no mês, nenhum Baú conta como cumprido (senão pagaria 300 XP por nada); com a meta bloqueada o fechamento mostra 0/6; Baú com 0% planejado segue a regra ao pé da letra (conta como cumprido); mês anterior aos Baús não tem meta; app sem nenhum dado no mês não gera relatório; quem já usa o app verá o relatório de novembro ao atualizar; só o relatório do mês passado vira missão de corte; o resultado da missão de corte aparece no relatório seguinte; melhor sequência = dias seguidos com 3 ou mais missões; a % de dias completos conta a partir do primeiro dia do app no mês; o cartão do humor leva o aviso de psicólogo e o CVV 188. Textos novos da 2.6 no textos-v2.md, aguardando revisão. |
 | 07/12/2026 | Ajuste 2.5.1 (v2.4.2), aprovado pelo Eclir: andar concluído com a mensagem neutra; perfil Endividado começa no Andar 1 (e quem estava salvo no Andar 2 sem ter passado pelo 1 volta a ele); parcela de dívida não pergunta impulso; Dia do vencimento nos monstros, com aviso em tela cheia 5 dias e 1 dia antes, JÁ PAGUEI, e [O PRAZO PASSOU] com AINDA NÃO (nunca marca atraso sozinho); 2 monstros fictícios com vencimento; 251 testes, telas conferidas no Chrome sem janela em 360 px. Decisões: no próprio dia do vencimento não há aviso (não há texto aprovado para HOJE); o gasto feito pelo JÁ PAGUEI guarda qual vencimento quitou, para a parcela atrasada registrada depois não calar o mês seguinte (gasto lançado à mão segue a regra de desde o vencimento anterior); vencimento anterior ao dia em que o campo foi preenchido não é cobrado; o marco só conta como visto quando o jogador toca num botão; depois que a fila do dia termina, só volta no dia do jogo seguinte; monstro sem parcela mostra o aviso sem o valor. |
 | 05/12/2026 | Etapa 2.5 concluída (v2.4.1): monstros das dívidas na tela OURO (cadastro em 1 tela, rank pelo valor, FÚRIA para atrasada, ordem bola de neve ou avalanche com a diferença em juros, ataque pelo gasto em Dívidas e parcelas, derrota, conferência do HP no dia 1º e título Caçador de Dívidas), Missão da Reserva a partir do Andar 3 com os 4 guardiões do rio, XP das conquistas do Ouro por fora do limite diário e 3 monstros nos dados fictícios; 240 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: o rank do monstro usa o HP atual; empate na fila: o atrasado primeiro; a comparação com a avalanche paga o maior valor entre a soma das parcelas e o planejado na Guerra no mês, com aviso se falta juro ou se a dívida nunca termina; o golpe guarda monstro e dano no lançamento, o excesso é ignorado, editar ou apagar devolve o HP e o XP já pago não é tirado nem pago de novo; no último monstro o % da Guerra vira metade Liberdade e metade Longo Prazo (o ponto ímpar vai para o Longo Prazo), o saldo da Guerra passa junto como Do Baú de Guerra, os gastos antigos ficam no histórico e a Guerra volta se um monstro reviver ou entrar outro; o Andar 1 só fecha no dia seguinte ao cadastro (a não ser que todos estejam derrotados ou tenham sido marcados em dia); andares passados antes desta versão são pagos agora; a conferência do dia 1º é um cartão no OURO (o mês do cadastro já conta como conferido; HP 0 derrota); corrigir o valor de um monstro que nunca apanhou corrige também o máximo; Caçador de Dívidas vira o título em uso; o custo essencial é a média dos 3 últimos meses fechados só se todos tiverem gasto em Necessidades, senão vale a estimativa; sem sobra nos meses fechados entra o Administre o pouco; a mensagem da retirada aparece em qualquer saque do Longo Prazo com a missão aceita; depois de AGORA NÃO a carta mostra só ACEITAR. |
 | 05/12/2026 | Ajuste 2.4.1 (v2.3.1): a sobra da virada passou a somar o planejado e não guardado de Liberdade e Longo Prazo; o aviso [DIA DO CONSELHO] não aparece no Teste do Despertar nem no Espelho (aparece ao sair); queda de rank em Mente ou Espiritualidade na carta EVOLUÇÃO usa a frase de cuidado, com aviso de psicólogo e CVV 188; Doação e dízimo saiu de essencial/não essencial e ganhou linha própria no resumo do mês; Pergaminho dos Baús na primeira vez no OURO, lembrete em cada carta e ⓘ no topo da Dungeon; 214 testes, telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: para nenhum centavo sumir, a sobra também soma as entradas do mês que ficaram sem distribuir e desconta o gasto antigo sem Baú (estouro continua descontando do total); guardar mais que o planejado não desconta a mais; o aviso de sexta só conta como mostrado quando aparece de fato; o Pergaminho só fica como visto no botão do fim (fechar no ✕ faz ele voltar); quem já tinha os Baús vê o Pergaminho uma vez com FECHAR; antes de configurar, o Baú de Guerra segue o perfil sugerido; a frase de cuidado vale para as duas áreas e o CVV aparece uma vez no fim da carta; ao editar um gasto de Doação a pergunta Essencial? some. |
