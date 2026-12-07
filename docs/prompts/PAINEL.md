@@ -51,10 +51,10 @@
 
 ### Sub-passos da etapa em andamento
 
-- ✅ 2.5.a regras puras dos monstros e da reserva
-- ✅ 2.5.b monstros na tela OURO
-- ✅ 2.5.c Missão da Reserva
-- ✅ 2.5.d fechamento
+- ✅ 2.6.a regras puras do relatório
+- ⬜ 2.6.b tela do relatório
+- ⬜ 2.6.c Exame de Promoção (Rank D)
+- ⬜ 2.6.d fechamento da v2
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -65,7 +65,7 @@
 | ✅ | 2.3 | Espelho do Dinheiro | 2 | `v2/2.3-espelho-dinheiro.md` |
 | ✅ | 2.4 | Dungeon do Ouro + 6 Baús | 4 | `v2/2.4-dungeon-baus.md` |
 | ✅ | 2.5 | Monstros + Missão da Reserva | 3 | `v2/2.5-monstros-reserva.md` |
-| ⬜ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
+| 🔄 | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ⬜ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
 
 ## v3 a v6 (em esboço)
