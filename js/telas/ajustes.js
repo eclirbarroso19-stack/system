@@ -9,7 +9,7 @@ import { mesDoDia, somarMes } from "../nucleo/ouro.js";
 import { mostrarViradaSePendente } from "../baus-ui.js";
 import { abrirRelatorioSePendente } from "../relatorio-ui.js";
 import { abrirDia } from "../nucleo/diario.js";
-import { gerarDadosFicticios } from "../nucleo/ficticios.js";
+import { gerarDadosFicticios, prepararExameFicticio } from "../nucleo/ficticios.js";
 import { formatarData } from "../nucleo/formato.js";
 import { fazerBackup, escolherEPedirRestauracao } from "../backup-ui.js";
 import { jaInstalado, podeInstalar, instalar, aoMudarInstalacao } from "../instalacao.js";
@@ -101,6 +101,10 @@ export async function montar(elemento) {
       botao("AVANÇAR 1 DIA", "primario", () => viajar(1, "#missoes", "Um dia avançou. Veja a aba MISSÕES.")),
       botao("AVANÇAR ATÉ O DIA 1º", "fantasma", () => viajar(ateODiaPrimeiro(), "#missoes", "Mês novo. Veja a aba OURO.")),
       botao("AVANÇAR 90 DIAS", "fantasma", () => viajar(90, "#status", "90 dias avançaram. Veja a aba STATUS.")),
+      botao("PREPARAR O EXAME", "fantasma", async () => {
+        await prepararExameFicticio();
+        toast("Nível 10 e teste completo. Com os dados fictícios há 14 dias de registro: veja o STATUS.");
+      }),
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
         const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";

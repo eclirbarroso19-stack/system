@@ -3,6 +3,7 @@ import {
   montarRelatorio, bauCumprido, bausAvaliados, diasComRegistro, metaLiberada, xpMetaBaus, cortesSugeridos, corteCumprido,
 } from "../js/nucleo/relatorio.js";
 import { criarServicoRelatorio } from "../js/nucleo/relatorio-servico.js";
+import { diasDeRegistro, condicoesDoExame, exameVisivel, promover, criarServicoExame } from "../js/nucleo/exame.js";
 import { relatorio as textos } from "../js/textos-v2.js";
 import { PERFIS, distribuir, encerrarGuerra } from "../js/nucleo/baus.js";
 import { criarLancamento, criarMovimento } from "../js/nucleo/ouro.js";
@@ -214,3 +215,44 @@ export const testesRelatorio = [
     }
   } },
 ];
+
+// ---- Exame de Promoção (2.6.c) ----
+const nivel10 = { ...criarCacadorInicial("Fictício"), xpTotal: 1800, testeCompleto: "2026-12-01" };
+const comMissao = (d) => ({ ...criarDiaVazio(d), missoes: { ...criarDiaVazio(d).missoes, agua: true } });
+
+testesRelatorio.push(
+  { nome: "exame: dias de registro juntam missão, check-in e Ouro sem contar o mesmo dia duas vezes", rodar() {
+    igual(diasDeRegistro({
+      dias: [comMissao(dia(1)), criarDiaVazio(dia(2)), semGastos(dia(3))],
+      checkins: [{ dia: dia(1) }, { dia: dia(4) }],
+      ouro: [gasto(dia(4), 1, "mercado"), gasto(dia(5), 1, "mercado"), criarMovimento({ tipo: "retirada", bau: "longoPrazo", valorCentavos: 1, motivo: "x" }, dia(6), 1)],
+    }), 4);
+  } },
+  { nome: "exame: cada condição faltando bloqueia e as 3 juntas liberam", rodar() {
+    igual(promover(nivel10, 14).rankCacador, "D");
+    igual(promover({ ...nivel10, xpTotal: 1799 }, 14), null);
+    igual(promover({ ...nivel10, testeCompleto: null }, 14), null);
+    igual(promover(nivel10, 13), null);
+    igual(condicoesDoExame(nivel10, 13).map((c) => c.ok).join(), "true,true,false");
+    igual(exameVisivel({ ...nivel10, testeCompleto: null }), true);
+    igual(exameVisivel({ ...nivel10, xpTotal: 1799 }), false);
+    igual(promover(nivel10, 14).xpTotal, 1800); // sem XP extra
+  } },
+  { nome: "exame: o rank não muda duas vezes", async rodar() {
+    let cacador = nivel10;
+    let gravacoes = 0;
+    const servico = criarServicoExame({
+      lerCacador: async () => cacador,
+      salvarCacador: async (c) => { cacador = c; gravacoes++; },
+      listarDias: async () => Array.from({ length: 14 }, (_, i) => comMissao(dia(i + 1))),
+      listarCheckins: async () => [],
+      listarOuro: async () => [],
+    });
+    igual((await servico.estado()).liberado, true);
+    igual(await servico.fazer(), true);
+    igual(await servico.fazer(), false);
+    igual(cacador.rankCacador, "D"); igual(gravacoes, 1);
+    igual(await servico.estado(), null);
+    igual(promover(cacador, 14), null);
+  } },
+);

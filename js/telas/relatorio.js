@@ -181,9 +181,10 @@ function secaoEvolucao(e) {
 }
 
 export async function montar(elemento, ym) {
+  // marca como visto antes de tudo: um relatório que sumiu não pode ficar chamando a tela
+  if ((await servicoRelatorio.paraAbrir()) === ym) await servicoRelatorio.marcarVisto();
   const r = ym ? await servicoRelatorio.ler(ym) : null;
   if (!r) { location.replace("#ouro"); return; }
-  if ((await servicoRelatorio.paraAbrir()) === ym) await servicoRelatorio.marcarVisto();
   const podeAceitar = somarMes(ym, 1) === mesDoDia(diaDoJogo());
   const aceitas = await servicoRelatorio.aceitas(ym);
   elemento.replaceChildren(

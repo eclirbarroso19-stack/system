@@ -823,3 +823,13 @@ export const relatorio = {
   lista: "[RELATÓRIOS]",
   voltar: "VOLTAR AO OURO",
 };
+
+// ---- Etapa 2.6: Exame de Promoção para o Rank D ----
+export const exame = {
+  titulo: "EXAME DE PROMOÇÃO · RANK D",
+  nivel: "Nível 10",
+  teste: "Teste do Despertar completo",
+  dias: "14 dias com registro ({N}/14)",
+  fazer: "FAZER O EXAME",
+  concluido: "[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]",
+};

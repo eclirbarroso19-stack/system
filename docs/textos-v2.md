@@ -588,7 +588,7 @@ Passou de andar: `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]` + XP (valor definido na
 - Lista do Ouro: `Guardei`, `Retirada`, `Sobra de {MÊS}`.
 - Baú Selado: `Quanto já está no Baú Selado? (R$)`, `Data da formatura`, `abre em {DATA}`, `PREENCHER`, `EDITAR`.
 - Virada do mês: botões com o nome de cada Baú e `Depois`.
-- Ajustes (só no modo de teste): botão `AVANÇAR ATÉ O DIA 1º`.
+- Ajustes (só no modo de teste): botões `AVANÇAR ATÉ O DIA 1º` e `PREPARAR O EXAME` (2.6).
 
 ---
 
@@ -745,3 +745,12 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 - No OURO: `MISSÃO DO MÊS`, `Gastou {USADO} de {LIMITE}`
 - Dungeon: `Andar {N}: {NOME}`, `HP dos monstros que caiu`, `Monstros derrotados`, `nenhum`, `Reserva: {PCT}%`, `Guardiões vencidos`, `A Dungeon começa quando os Baús forem configurados.`
 - Evolução: `XP do mês`, `Níveis subidos`, `Cristais ganhos`, `Dias com todas as missões`, `Treinos feitos`, `Humor médio`, `Melhor sequência`, `{N} dias com 3 ou mais missões`
+
+---
+
+## 2.6 Exame de Promoção (textos do Claude, aguardando revisão)
+
+- Cartão no STATUS (a partir do nível 10): `EXAME DE PROMOÇÃO · RANK D`
+- Condições, cada uma com ✓ ou ✗: `Nível 10`, `Teste do Despertar completo`, `14 dias com registro ({N}/14)`
+- Botão (só com as 3 cumpridas): `FAZER O EXAME`
+- Mensagem: `[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]`

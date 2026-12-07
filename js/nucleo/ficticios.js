@@ -6,8 +6,9 @@ import { criarLancamento, criarMovimento, ehMovimento, mesDoDia, somarMes, resum
 import { PERFIS, distribuir, bauDaCategoria, temGuerraAtiva, saldoDoMes } from "./baus.js";
 import { criarMonstro } from "./monstros.js";
 import { podeDescansar } from "./treino.js";
-import { AREAS } from "./regras.js";
-import { novoRegistro, responder, aplicarPortalNoCacador } from "./teste.js";
+import { AREAS, nivelDe, xpParaProximo } from "./regras.js";
+import { novoRegistro, responder, aplicarPortalNoCacador, servicoTeste } from "./teste.js";
+import { EXAME_D } from "./exame.js";
 
 const GASTOS = ["mercado", "transporte", "contas", "comida-fora", "lazer", "compras", "saude", "educacao", "doacao"];
 const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte"];
@@ -193,6 +194,20 @@ async function gerarTesteFicticio(hoje) {
   await adicionar("diagnosticos", f.registro);
   await gravarJuntos({ cacador: [f.cacador] });
   return true;
+}
+
+// Para testar o Exame de Promoção: nível 10 e o Teste do Despertar fechado com respostas fictícias.
+export async function prepararExameFicticio() {
+  if (!emModoTeste()) throw new Error("Só no modo de teste.");
+  let cacador = await obter("cacador", "eu");
+  if (!cacador.testeCompleto) {
+    for (const area of AREAS) for (let i = 0; i < 6; i++) await servicoTeste.responder(area, i, 2);
+    cacador = await obter("cacador", "eu");
+  }
+  let minimo = 0;
+  for (let n = 1; n < EXAME_D.nivel; n++) minimo += xpParaProximo(n);
+  const xpTotal = Math.max(cacador.xpTotal, minimo);
+  await salvar("cacador", { ...cacador, xpTotal, nivel: nivelDe(xpTotal).nivel });
 }
 
 // Preenche os 30 dias anteriores a hoje, os Baús, 3 monstros e um teste completo pela metade. Só acrescenta

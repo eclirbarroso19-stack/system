@@ -4,13 +4,16 @@ import { lerCacador } from "../nucleo/cacador.js";
 import { lerMP } from "../nucleo/saude.js";
 import { nivelDe, AREAS, areasMaisFracas, aplicarTetoDiagnostico } from "../nucleo/regras.js";
 import { perguntasDespertar } from "../textos.js";
-import { testeCompleto, fofa as textosFofa } from "../textos-v2.js";
+import { testeCompleto, fofa as textosFofa, exame as textosExame } from "../textos-v2.js";
 import { servicoTeste, reavaliacaoDisponivel } from "../nucleo/teste.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { radar } from "../radar.js";
 import { servicoFofa } from "../nucleo/fofa.js";
 import { secaoFofa } from "../fofa-ui.js";
 import { criarLigador } from "../rascunho-ui.js";
+import { servicoExame } from "../nucleo/exame.js";
+import { celebrar } from "../monstros-ui.js";
+import { preencher } from "../textos.js";
 
 const NOMES_ATRIBUTO = {
   forca: "FORÇA", agilidade: "AGILIDADE", vitalidade: "VITALIDADE", financas: "FINANÇAS",
@@ -21,6 +24,24 @@ function linhaBarra(rotulo, valorTexto, barraEl) {
   return el("div", { class: "linha-barra" }, [
     el("div", { class: "linha-ajuste" }, [el("span", { texto: rotulo }), el("strong", { texto: valorTexto })]),
     barraEl,
+  ]);
+}
+
+// Exame de Promoção: as 3 condições com ✓/✗ e o botão quando todas estão cumpridas.
+function cartaoExame({ condicoes, dias, liberado }, aoPromover) {
+  const fazer = botao(textosExame.fazer, "primario", async () => {
+    fazer.disabled = true;
+    if (!(await servicoExame.fazer())) return;
+    celebrar("🏆", [textosExame.concluido]);
+    await aoPromover();
+  });
+  return el("div", { class: "cartao destaque-noite exame" }, [
+    el("h2", { class: "subtitulo-azul", texto: textosExame.titulo }),
+    el("ul", { class: "condicoes" }, condicoes.map((c) => el("li", { class: c.ok ? "ok" : "" }, [
+      el("span", { class: "marca", texto: c.ok ? "✓" : "✗" }),
+      el("span", { texto: preencher(textosExame[c.id], { N: Math.min(dias, 14) }) }),
+    ]))),
+    ...(liberado ? [el("div", { class: "grupo-botoes" }, [fazer])] : []),
   ]);
 }
 
@@ -82,9 +103,12 @@ export async function montar(elemento) {
     ]),
   ]) : null;
 
+  const doExame = await servicoExame.estado();
+
   elemento.replaceChildren(
     el("h1", { class: "titulo-tela", texto: "STATUS" }),
     ...(teste ? [teste] : []),
+    ...(doExame ? [cartaoExame(doExame, () => montar(elemento))] : []),
     ficha,
     el("div", { class: "cartao" }, [radar(notas)]),
     el("h2", { class: "subtitulo azul", texto: "ÁREAS" }),
