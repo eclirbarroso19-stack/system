@@ -3,7 +3,7 @@ import { el, botao, mensagemSistema, cartaNeon, letraRank, telaCheia } from "./u
 import { avisos, preencher } from "./textos.js";
 import { monstros as t, tiposMonstro } from "./textos-v2.js";
 import {
-  TIPOS_MONSTRO, MODOS, rankDoMonstro, vivo, filaDeAtaque, diferencaAvalanche, todosComJuros, somaDasParcelas, lerJuros, monstrosAConferir,
+  TIPOS_MONSTRO, MODOS, rankDoMonstro, vivo, filaDeAtaque, diferencaAvalanche, todosComJuros, somaDasParcelas, lerJuros, lerDiaVencimento, monstrosAConferir,
 } from "./nucleo/monstros.js";
 import { saldoDoMes } from "./nucleo/baus.js";
 import { servicoDungeon } from "./nucleo/dungeon.js";
@@ -84,6 +84,7 @@ export async function fluxoMonstro(monstro, aoSalvar) {
   const dinheiro = (texto, valor) => el("input", { class: "campo", inputmode: "decimal", placeholder: "0,00", "aria-label": texto, value: valor });
   const falta = dinheiro(t.falta, monstro ? semCifrao(monstro.hp) : "");
   const parcela = dinheiro(t.parcela, monstro?.parcelaCentavos ? semCifrao(monstro.parcelaCentavos) : "");
+  const venc = el("input", { class: "campo", inputmode: "numeric", maxlength: "2", placeholder: t.diaVencimentoExemplo, "aria-label": t.diaVencimento, value: monstro?.vencimentoDia ? String(monstro.vencimentoDia) : "" });
   const temJuros = typeof monstro?.juros === "number";
   const juros = el("input", { class: "campo", inputmode: "decimal", placeholder: "%", "aria-label": t.juros, value: temJuros ? String(monstro.juros).replace(".", ",") : "" });
   const naoSei = botao(t.naoSei, "", () => { juros.value = ""; marcarNaoSei(); });
@@ -116,12 +117,14 @@ export async function fluxoMonstro(monstro, aoSalvar) {
     const hp = lerReais(falta.value);
     const valorParcela = parcela.value.trim() ? lerReais(parcela.value) : 0;
     const taxa = lerJuros(juros.value);
+    const vencimentoDia = lerDiaVencimento(venc.value);
     const problema = !nome.value.trim() ? t.faltaNome
       : hp === null || hp < (monstro ? 0 : 1) ? t.valorInvalido
         : valorParcela === null || valorParcela < 0 ? t.parcelaInvalida
-          : taxa === undefined ? t.jurosInvalidos : "";
+          : taxa === undefined ? t.jurosInvalidos
+            : vencimentoDia === undefined ? t.diaVencimentoInvalido : "";
     if (problema) { erro.textContent = problema; return; }
-    const dados = { nome: nome.value, tipo: tipo.value, hp, parcelaCentavos: valorParcela, juros: taxa, atrasada };
+    const dados = { nome: nome.value, tipo: tipo.value, hp, parcelaCentavos: valorParcela, juros: taxa, atrasada, vencimentoDia };
     terminar(() => (monstro ? servicoDungeon.editarMonstro(monstro.id, dados) : servicoDungeon.novoMonstro(dados)));
   };
   const apagar = () => {
@@ -134,6 +137,7 @@ export async function fluxoMonstro(monstro, aoSalvar) {
     rotulo(t.tipo), tipo,
     rotulo(t.falta), falta,
     rotulo(t.parcela), parcela,
+    rotulo(t.diaVencimento), venc,
     rotulo(t.juros), el("div", { class: "linha-juros" }, [juros, naoSei]),
     rotulo(t.situacao), situacao,
     erro,

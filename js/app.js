@@ -5,6 +5,7 @@ import { emModoTeste } from "./nucleo/db.js";
 import { lerCacador } from "./nucleo/cacador.js";
 import { abrirDia } from "./nucleo/diario.js";
 import { mostrarViradaSePendente } from "./baus-ui.js";
+import { mostrarAvisosDeVencimento } from "./vencimento-ui.js";
 import { textoFaixaTeste } from "./nucleo/dia.js";
 import { migrarAparelho } from "./nucleo/migracoes.js";
 import { servicoFofa } from "./nucleo/fofa.js";
@@ -71,7 +72,10 @@ if (emModoTeste()) {
 await migrarAparelho().catch((erro) => mostrarErro(erro, "migração dos dados"));
 await servicoFofa.atualizar().catch((erro) => mostrarErro(erro, "atualização da FOFA"));
 
+const avisarVencimentos = () => mostrarAvisosDeVencimento().catch((erro) => mostrarErro(erro, "aviso de vencimento"));
+
 window.addEventListener("hashchange", mostrar);
+window.addEventListener("hashchange", avisarVencimentos); // saindo do Teste ou do Espelho
 
 // Ao voltar do segundo plano: avalia dias que viraram e redesenha as Missões.
 document.addEventListener("visibilitychange", async () => {
@@ -79,9 +83,10 @@ document.addEventListener("visibilitychange", async () => {
   await abrirDia().catch(() => {});
   if (rotaAtual().rota === "missoes") mostrar();
   await mostrarViradaSePendente().catch((erro) => mostrarErro(erro, "virada do mês"));
+  await avisarVencimentos();
 });
 mostrar();
-aoAbrir();
+aoAbrir().then(avisarVencimentos);
 
 if ("serviceWorker" in navigator) {
   montarNovaVersao();

@@ -18,9 +18,10 @@ import { ANDAR_DA_RESERVA, custoEssencial, quadroReserva, reservaCompleta, msgGu
 import { dungeon as textos, monstros as textosMonstros } from "../textos-v2.js";
 import { preencher, mensagens as textosSistema } from "../textos.js";
 import { respostasDeFinancas } from "./espelho.js";
+import { avisosPendentes } from "./vencimento.js";
 import { ganhar } from "./cacador.js";
 
-export const msgAndarConcluido = (numero) => preencher(textos.concluido, { ANDAR: ANDARES[numero - 1].nome.toUpperCase() });
+export const msgAndarConcluido = (numero) => preencher(textos.concluido, { N: numero, "NOME EM MAIÚSCULAS": ANDARES[numero - 1].nome.toUpperCase() });
 
 // O que uma ação devolve para a tela: mensagens do Sistema e níveis subidos.
 const resultadoVazio = () => ({ mensagens: [], subiuPara: [], derrotados: [] });
@@ -98,14 +99,17 @@ export function criarServicoDungeon(banco) {
     const meses = mesesComSobra(lancamentos, mesAtual());
     const atrasadas = atrasados(monstros).length;
     const emDia = dividasEmDia(monstros, banco.hoje());
-    const inicio = salvo?.andar ?? andarAtual({ respostasFinancas, atrasadas });
+    // Ajuste 2.5.1: o Endividado começa no Andar 1; quem já estava no 2 sem ter passado pelo 1 volta a ele.
+    const endividado = config.perfil === "endividado";
+    const corrigir = endividado && salvo?.andar === 2 && !salvo.historico?.some((h) => h.andar === 1);
+    const inicio = corrigir ? 1 : salvo?.andar ?? (endividado ? 1 : andarAtual({ respostasFinancas, atrasadas }));
     const andar = andarAtual({
       andar: inicio, atrasadas, dividasEmDia: emDia, mesesComSobra: meses, reservaCompleta: reservaCompleta(reserva),
     });
     const concluidos = [];
     for (let n = inicio; n < andar; n++) concluidos.push(n);
     const historico = [...(salvo?.historico || []), ...concluidos.map((n) => ({ andar: n, dia: banco.hoje() }))];
-    if (!salvo || concluidos.length) await banco.salvarBau({ id: "dungeon", andar, historico });
+    if (!salvo || concluidos.length || corrigir) await banco.salvarBau({ id: "dungeon", andar, historico });
 
     // o que ainda não foi pago (inclui andares concluídos antes de existir o XP)
     for (const m of monstros.filter((x) => x.derrotadoEm)) await premiar("monstro", m.id, m.nome, r);
@@ -274,6 +278,25 @@ export function criarServicoDungeon(banco) {
       });
     },
     ataque: (antes, id) => emOrdem(() => mexerAtaque(antes, id)),
+
+    // ---- Vencimentos (ajuste 2.5.1) ----
+    avisosDeVencimento: () => emOrdem(async () => avisosPendentes(await banco.listarMonstros(), await banco.listarOuro(), banco.hoje())),
+    avisoVisto(id, chave) {
+      return emOrdem(async () => {
+        const m = await obterMonstro(id);
+        if (m) await banco.gravarJuntos({ dividas: [{ ...m, avisos: [...(m.avisos || []), chave].slice(-6) }] });
+      });
+    },
+    // Só o jogador marca atraso (AINDA NÃO). Não conta como conferência do HP.
+    naoPaguei(id) {
+      return emOrdem(async () => {
+        const m = await obterMonstro(id);
+        if (!m || !vivo(m)) return null;
+        const { emDiaEm, ...resto } = m;
+        await banco.gravarJuntos({ dividas: [{ ...resto, atrasada: true }] });
+        return depoisDaLuta([]);
+      });
+    },
 
     // ---- Missão da Reserva ----
     // estimativaCentavos só é preciso enquanto não há 3 meses de Necessidades.

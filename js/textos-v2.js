@@ -607,7 +607,7 @@ export const dungeon = {
   faltaMotivo: "Escreva o motivo.",
   faltaData: "Escolha a data da formatura.",
   andar: "DUNGEON DO OURO · ANDAR {N}: {NOME}",
-  concluido: "[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]",
+  concluido: "[ANDAR {N} CONCLUÍDO: {NOME EM MAIÚSCULAS}. VOCÊ SUBIU NA DUNGEON.]", // ajuste 2.5.1: neutra para todos
   bloqueado: "[ANDAR BLOQUEADO]",
   abreCom: "abre com um Portal Oculto, numa versão futura", // o nome fica escondido (Livro 9)
   paraPassar: "Para passar: {CONDIÇÃO}",
@@ -729,6 +729,22 @@ export const monstros = {
   derrotadoEm: "derrotado em {DATA}",
   aguardando: "Todas em dia. O andar fecha amanhã: dá tempo de cadastrar o que faltou.",
   titulo: "Caçador de Dívidas",
+  diaVencimento: "Dia do vencimento",
+  diaVencimentoExemplo: "1 a 31 (opcional)",
+  diaVencimentoInvalido: "O dia do vencimento vai de 1 a 31 (ou fique vazio).",
+};
+
+// ---- Ajuste 2.5.1: aviso de vencimento dos monstros ----
+export const vencimento = {
+  emDias: "[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. PARCELA DE {VALOR}, VENCE DIA {DD/MM}.]",
+  amanha: "[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ. PARCELA DE {VALOR}.]",
+  // monstro sem parcela informada: o mesmo texto, sem o pedaço do valor
+  emDiasSemParcela: "[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. VENCE DIA {DD/MM}.]",
+  amanhaSemParcela: "[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ.]",
+  passou: "[O PRAZO DE {NOME} PASSOU. VOCÊ PAGOU?]",
+  jaPaguei: "JÁ PAGUEI",
+  aindaNao: "AINDA NÃO",
+  fechar: "FECHAR",
 };
 
 // ---- Etapa 2.5: Missão da Reserva ----

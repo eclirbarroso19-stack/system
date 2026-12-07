@@ -15,12 +15,14 @@ import { marcarSemGastos, registrarLancamento, editarLancamento, apagarLancament
 import {
   CATEGORIAS_SAIDA, CATEGORIAS_ENTRADA, categoriaPorId, resumoPeriodo, mesDoDia, limitesDoMes, somarMes, nomeDoMes,
   limitesDaData, dataDoLancamentoValida, agruparPorDia, tituloDoDia, ehMovimento, tagsDoLancamento, foraDoEssencial,
+  SEM_PERGUNTA_DE_IMPULSO,
 } from "../nucleo/ouro.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarReais, lerReais, formatarData } from "../nucleo/formato.js";
 import { mensagens, avisos, preencher } from "../textos.js";
 import { rascunhos } from "../nucleo/rascunho.js";
 import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
+import { pegarPagamento } from "../vencimento-ui.js";
 
 // Seletor com as opções [valor, texto] e o valor marcado.
 function seletor(opcoes, marcado) {
@@ -141,6 +143,10 @@ export async function montar(elemento) {
       el("option", { value: "1", texto: "Foi por impulso" }),
     ]);
     imp.value = l.impulso ? "1" : "0";
+    const rotuloImp = el("label", { class: "rotulo", texto: "Impulso?" });
+    const mostrarImp = () => { imp.hidden = rotuloImp.hidden = cat.value === "dividas"; };
+    cat.addEventListener("change", mostrarImp);
+    mostrarImp();
     const nota = el("input", { class: "campo", type: "text", maxlength: "120", placeholder: "Nota (opcional)", value: l.nota || "" });
     // Com os Baús criados, dá para mudar de onde o gasto saiu.
     let bau = null;
@@ -169,7 +175,7 @@ export async function montar(elemento) {
     j.corpo.append(
       el("label", { class: "rotulo", texto: "Valor" }), valor,
       el("label", { class: "rotulo", texto: "Categoria" }), cat,
-      ...(ehSaida ? [rotuloEss, ess, el("label", { class: "rotulo", texto: "Impulso?" }), imp] : []),
+      ...(ehSaida ? [rotuloEss, ess, rotuloImp, imp] : []),
       ...(bau ? [el("label", { class: "rotulo", texto: textosDungeon.bau }), bau] : []),
       ...linhasAlvo,
       el("label", { class: "rotulo", texto: "Nota" }), nota,
@@ -200,9 +206,10 @@ export async function montar(elemento) {
   }
 
   // Fluxo rápido: valor -> categoria -> (essencial e Baú se "Outros") -> impulso (só gasto).
-  function novoLancamento(tipo) {
+  // pagamento (JÁ PAGUEI do aviso de vencimento): já é Dívidas e parcelas naquele monstro, só falta o valor.
+  function novoLancamento(tipo, pagamento = null) {
     const ehSaida = tipo === "saida";
-    const j = telaCheia(ehSaida ? "NOVO GASTO" : "NOVA ENTRADA");
+    const j = telaCheia(ehSaida ? "NOVO GASTO" : "NOVA ENTRADA", pagamento?.aoFechar);
     let valorCentavos = 0;
     let dataEscolhida = null; // null = hoje
 
@@ -221,15 +228,19 @@ export async function montar(elemento) {
         }
         valorCentavos = v;
         dataEscolhida = data.value === hojeAgora ? null : data.value;
-        passoCategoria();
+        if (pagamento) salvar({ categoria: "dividas", monstroId: pagamento.monstroId, vencimento: pagamento.vencimento });
+        else passoCategoria();
       };
       campo.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); });
+      const alvo = pagamento && monstros.find((m) => m.id === pagamento.monstroId);
+      if (pagamento?.valorCentavos) campo.value = formatarReais(pagamento.valorCentavos).replace("R$ ", "");
       j.corpo.replaceChildren(
+        ...(alvo ? [el("p", { class: "pergunta-area", texto: `👹 ${alvo.nome} · ${categoriaPorId("saida", "dividas").nome}` })] : []),
         el("label", { class: "rotulo", texto: "Quanto foi? (R$)" }), campo,
         el("label", { class: "rotulo", texto: "Data" }), data,
         erro, botao("OK", "primario", ok),
       );
-      setTimeout(() => campo.focus(), 50);
+      setTimeout(() => { campo.focus(); campo.select(); }, 50);
     }
 
     function passoCategoria() {
@@ -247,14 +258,14 @@ export async function montar(elemento) {
     function escolheu(cat) {
       if (!ehSaida) return salvar({ categoria: cat.id });
       if (cat.essencialPadrao === null) return passoEssencial(cat);
-      if (cat.id === "doacao") return salvar({ categoria: cat.id, impulso: false }); // doação não é impulso por padrão
       if (cat.id === "dividas" && config && monstros.some(vivo)) return passoMonstro(cat);
+      if (SEM_PERGUNTA_DE_IMPULSO.includes(cat.id)) return salvar({ categoria: cat.id, impulso: false });
       passoImpulso(cat, cat.essencialPadrao);
     }
 
     // Um toque a mais nos gastos de dívida.
     function passoMonstro(cat) {
-      j.corpo.replaceChildren(...perguntaMonstro(monstros, modo, (monstroId) => passoImpulso(cat, cat.essencialPadrao, undefined, monstroId)));
+      j.corpo.replaceChildren(...perguntaMonstro(monstros, modo, (monstroId) => salvar({ categoria: cat.id, impulso: false, monstroId })));
     }
 
     // "Outros" não tem Baú próprio: um toque escolhe.
@@ -280,19 +291,23 @@ export async function montar(elemento) {
       );
     }
 
-    function passoImpulso(cat, essencial, bau, monstroId) {
+    function passoImpulso(cat, essencial, bau) {
       j.corpo.replaceChildren(
         el("p", { class: "pergunta-area", texto: "Foi por impulso?" }),
         el("div", { class: "acoes" }, [
-          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false, bau, monstroId })),
-          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true, bau, monstroId })),
+          botao("NÃO", "primario", () => salvar({ categoria: cat.id, essencial, impulso: false, bau })),
+          botao("SIM", "perigo", () => salvar({ categoria: cat.id, essencial, impulso: true, bau })),
         ]),
       );
     }
 
+    let gravando = false;
     async function salvar(extra) {
+      if (gravando) return;
+      gravando = true;
       const r = await registrarLancamento({ tipo, valorCentavos, ...extra }, dataEscolhida);
       j.fechar();
+      pagamento?.aoFechar();
       mostrarResultado(r, r.lancamento);
       mes = mesDoDia(r.lancamento.dia); // mostra o mês em que o lançamento entrou
       diasAbertos.add(r.lancamento.dia); // e deixa o dia dele aberto
@@ -491,6 +506,8 @@ export async function montar(elemento) {
   }
 
   await desenhar();
+  const pagamento = pegarPagamento();
+  if (pagamento) return novoLancamento("saida", pagamento);
   // depois de a tela aparecer (o app ainda está terminando a troca de rota)
   setTimeout(() => pergaminhoNaPrimeiraVez(config, desenhar), 0);
 }

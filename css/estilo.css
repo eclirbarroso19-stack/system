@@ -313,3 +313,9 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 @keyframes tremer { 0% { transform: scale(0.3); } 50% { transform: scale(1.25) rotate(-6deg); } 100% { transform: scale(1); } }
 @keyframes tombar { 0% { transform: scale(1.2); } 15% { transform: translateX(-14px) rotate(-10deg); } 30% { transform: translateX(14px) rotate(10deg); } 45% { transform: translateX(-9px) rotate(-6deg); } 100% { transform: translateY(8px) rotate(90deg); filter: grayscale(1); opacity: 0.55; } }
 .modal-virada .botoes .botao { flex: 1 1 100%; }
+
+/* ---- Aviso de vencimento (ajuste 2.5.1): igual ao LEVEL UP, mas abaixo das conquistas ---- */
+.levelup.aviso-venc { z-index: 44; overflow-y: auto; border: 2px solid var(--perigo); }
+.levelup.aviso-venc[hidden] { display: none; }
+.aviso-venc .msg-sistema { width: 100%; max-width: 420px; margin: 0; }
+.aviso-venc-botoes { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; }

@@ -1,6 +1,6 @@
 // Service worker do SYSTEM: cache-first, versionado.
 // VERSAO_APP deve ser igual à de js/config.js (um teste confere).
-const VERSAO_APP = "2.4.1";
+const VERSAO_APP = "2.4.2";
 const CACHE = `system-v${VERSAO_APP}`;
 
 const ARQUIVOS = [
@@ -20,6 +20,8 @@ const ARQUIVOS = [
   "./js/nucleo/baus.js",
   "./js/nucleo/dungeon.js",
   "./js/nucleo/monstros.js",
+  "./js/nucleo/vencimento.js",
+  "./js/vencimento-ui.js",
   "./js/nucleo/reserva.js",
   "./js/nucleo/teste.js",
   "./js/nucleo/fofa.js",

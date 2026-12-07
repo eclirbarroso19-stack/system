@@ -98,19 +98,28 @@ export function lerJuros(texto) {
   return /^\d{1,3}([.,]\d{1,2})?$/.test(t) ? Number(t.replace(",", ".")) : undefined;
 }
 
-function validar({ nome, tipo, hp, parcelaCentavos, juros }, { aceitaZero = false } = {}) {
+// "10" -> 10 · vazio -> null (sem aviso) · fora de 1 a 31 -> undefined
+export function lerDiaVencimento(texto) {
+  const t = String(texto ?? "").trim();
+  if (!t) return null;
+  return /^\d{1,2}$/.test(t) && Number(t) >= 1 && Number(t) <= 31 ? Number(t) : undefined;
+}
+
+function validar({ nome, tipo, hp, parcelaCentavos, juros, vencimentoDia = null }, { aceitaZero = false } = {}) {
   if (!String(nome || "").trim()) throw new Error(textos.faltaNome);
   if (!TIPOS_MONSTRO.includes(tipo)) throw new Error("Tipo inválido.");
   if (!Number.isInteger(hp) || hp < (aceitaZero ? 0 : 1)) throw new Error(textos.valorInvalido);
   if (!Number.isInteger(parcelaCentavos) || parcelaCentavos < 0) throw new Error(textos.parcelaInvalida);
   if (juros !== null && !(typeof juros === "number" && juros >= 0)) throw new Error(textos.jurosInvalidos);
+  if (vencimentoDia !== null && !(Number.isInteger(vencimentoDia) && vencimentoDia >= 1 && vencimentoDia <= 31)) throw new Error(textos.diaVencimentoInvalido);
 }
 
-export function criarMonstro({ nome, tipo, hp, parcelaCentavos = 0, juros = null, atrasada = false }, dia, quando) {
-  validar({ nome, tipo, hp, parcelaCentavos, juros });
+export function criarMonstro({ nome, tipo, hp, parcelaCentavos = 0, juros = null, atrasada = false, vencimentoDia = null }, dia, quando) {
+  validar({ nome, tipo, hp, parcelaCentavos, juros, vencimentoDia });
   return {
     nome: nome.trim(), tipo, hp, hpMaximo: hp, parcelaCentavos, juros, atrasada: !!atrasada,
     criadoEm: dia, quando, conferidoMes: mesDoDia(dia), derrotadoEm: null,
+    ...(vencimentoDia ? { vencimentoDia, vencimentoDesde: dia } : {}),
   };
 }
 
@@ -123,6 +132,10 @@ export function editarMonstro(atual, mudancas, hoje) {
   const novo = comHp({ ...dados, nome: dados.nome.trim(), atrasada: !!dados.atrasada, hpMaximo: intacto ? dados.hp : atual.hpMaximo }, dados.hp, hoje);
   if (atual.atrasada && !novo.atrasada) novo.emDiaEm = hoje;
   if (novo.atrasada) delete novo.emDiaEm;
+  if ("vencimentoDia" in mudancas && mudancas.vencimentoDia !== (atual.vencimentoDia ?? null)) {
+    if (mudancas.vencimentoDia) novo.vencimentoDesde = hoje; // o que venceu antes não é cobrado
+    else { delete novo.vencimentoDia; delete novo.vencimentoDesde; }
+  }
   novo.conferidoMes = mesDoDia(hoje);
   return novo;
 }

@@ -140,7 +140,7 @@ export const testesMonstros = [
     await m.servico.configurar({ perfil: "organizado", percentuais: PERFIS.organizado });
     const r = await m.servico.atualizarAndar();
     igual(r.andar, 3); igual(m.cacador.xpTotal, 200); igual(m.cacador.cristais, 20);
-    igual(r.mensagens[0], "[ANDAR CONCLUÍDO. CONTROLE DOMINADO.]");
+    igual(r.mensagens[0], "[ANDAR 2 CONCLUÍDO: CONTROLE. VOCÊ SUBIU NA DUNGEON.]");
     igual(r.mensagens[1], "[CONQUISTA DO OURO: +200 XP · +20 CRISTAIS]");
     igual(m.dia["2026-12-05"].xpDia, LIMITE_XP_DIA);
     igual((await m.servico.atualizarAndar()).mensagens.length, 0);
@@ -236,7 +236,7 @@ testesMonstros.push(
     igual(m.baus.dungeon.andar, 1);
     const { r } = await golpear(m, achar(m, "Cartão").id, 1000);
     igual(m.baus.dungeon.andar, 2);
-    igual(r.mensagens.includes("[ANDAR CONCLUÍDO. SAIR DO VERMELHO DOMINADO.]"), true);
+    igual(r.mensagens.includes("[ANDAR 1 CONCLUÍDO: SAIR DO VERMELHO. VOCÊ SUBIU NA DUNGEON.]"), true);
     igual(m.cacador.xpTotal, 250); igual(m.cacador.cristais, 25);
   } },
   { nome: "conferência do mês: HP novo, zero derrota e quem foi conferido não volta", async rodar() {

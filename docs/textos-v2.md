@@ -708,3 +708,27 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 - Resumo do mês: Doação e dízimo numa linha própria, `Doação: {VALOR}`, sem etiqueta NÃO ESSENCIAL.
 
 **Textos curtos acrescentados na implementação (05/12/2026):** título da tela `PERGAMINHO DOS BAÚS`; o ⓘ se chama `Pergaminho dos Baús`; ao reabrir (ou para quem já tinha os Baús), o botão do fim é `FECHAR`.
+
+---
+
+# Ajuste 2.5.1 — APROVADO 07/12
+
+**Andar concluído (neutra para todos):** `[ANDAR {N} CONCLUÍDO: {NOME EM MAIÚSCULAS}. VOCÊ SUBIU NA DUNGEON.]` (substitui a mensagem antiga `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]`).
+
+**Andar inicial:** com o perfil de Baús **Endividado**, a Dungeon começa no Andar 1 (mesmo sem respostas de Finanças) e só sai dele com as dívidas em dia.
+
+**Impulso:** gasto em "Dívidas e parcelas" não pergunta se foi por impulso (igual a Doação e dízimo).
+
+## Vencimento dos monstros
+
+- No cadastro e na edição do monstro, campo opcional `Dia do vencimento` (1 a 31, repete todo mês; em mês curto vale o último dia). Sem dia, sem aviso.
+- Aviso em tela cheia (estilo LEVEL UP), na primeira abertura do dia do jogo, uma vez por monstro por marco:
+  - 5 dias antes: `[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. PARCELA DE {VALOR}, VENCE DIA {DD/MM}.]`
+  - 1 dia antes: `[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ. PARCELA DE {VALOR}.]`
+  - Botões: `JÁ PAGUEI` (abre o + GASTO já em Dívidas e parcelas, com o monstro escolhido) e `FECHAR`.
+- **Pago = silêncio:** com um gasto em Dívidas e parcelas ligado ao monstro desde o vencimento anterior, nenhum aviso aparece.
+- No dia seguinte ao vencimento, sem pagamento: `[O PRAZO DE {NOME} PASSOU. VOCÊ PAGOU?]` com `JÁ PAGUEI` e `AINDA NÃO` (marca ATRASADA: o monstro entra em FÚRIA). O sistema nunca marca atraso sozinho.
+
+**Textos curtos acrescentados na implementação (07/12/2026), aguardando revisão:**
+- Monstro sem parcela informada: `[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. VENCE DIA {DD/MM}.]` e `[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ.]`
+- Dica do campo: `1 a 31 (opcional)`; aviso de erro: `O dia do vencimento vai de 1 a 31 (ou fique vazio).`

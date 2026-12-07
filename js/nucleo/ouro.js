@@ -56,10 +56,14 @@ export function criarMovimento({ tipo, bau, valorCentavos, motivo = "", mes = nu
   return novo;
 }
 
+// Não perguntam "Foi por impulso?": doação (2.4.1) e parcela de dívida (2.5.1).
+export const SEM_PERGUNTA_DE_IMPULSO = ["doacao", "dividas"];
+
 // Monta o registro do banco. `dia` vem de diaDoJogo() (madrugada até 4h conta no dia anterior).
 // bau (só gasto) e distribuicao (só entrada) são guardados quando informados (etapa 2.4).
 // monstroId e dano (quanto do HP este gasto tirou) só existem em "Dívidas e parcelas" (etapa 2.5).
-export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao, monstroId, dano }, dia, quando) {
+// vencimento: a parcela que o JÁ PAGUEI do aviso quitou (ajuste 2.5.1).
+export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao, monstroId, dano, vencimento }, dia, quando) {
   if (tipo !== "saida" && tipo !== "entrada") throw new Error("Tipo inválido.");
   if (!Number.isInteger(valorCentavos) || valorCentavos <= 0) throw new Error("Valor inválido.");
   const cat = categoriaPorId(tipo, categoria);
@@ -68,10 +72,10 @@ export function criarLancamento({ tipo, valorCentavos, categoria, essencial = nu
   return {
     dia, quando, tipo, valorCentavos, categoria,
     essencial: ehSaida ? (essencial === null || essencial === undefined ? cat.essencialPadrao : !!essencial) : null,
-    impulso: ehSaida ? !!impulso : false,
+    impulso: ehSaida && categoria !== "dividas" ? !!impulso : false, // parcela nunca é impulso
     nota: nota || "",
     ...(ehSaida && bau !== undefined ? { bau } : {}),
-    ...(ehSaida && categoria === "dividas" && monstroId ? { monstroId, ...(dano === undefined ? {} : { dano }) } : {}),
+    ...(ehSaida && categoria === "dividas" && monstroId ? { monstroId, ...(dano === undefined ? {} : { dano }), ...(vencimento ? { vencimento } : {}) } : {}),
     ...(!ehSaida && distribuicao ? { distribuicao } : {}),
   };
 }
@@ -191,6 +195,7 @@ export function aplicarEdicao(atual, mudancas = {}) {
   // outra categoria: o Baú volta a vir dela. Outro valor de entrada: a divisão antiga não vale mais.
   if (mudancas.categoria && mudancas.categoria !== atual.categoria) delete base.bau;
   if (atual.tipo === "entrada" && mudancas.valorCentavos !== undefined && mudancas.valorCentavos !== atual.valorCentavos) delete base.distribuicao;
+  if (mudancas.monstroId !== undefined && mudancas.monstroId !== atual.monstroId) delete base.vencimento;
   const dados = { ...base, ...mudancas };
   const novo = ehMovimento(atual)
     ? criarMovimento({ ...dados, tipo: atual.tipo }, atual.dia, atual.quando)

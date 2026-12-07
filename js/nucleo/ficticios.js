@@ -1,5 +1,5 @@
 // Dados FICTÍCIOS para o modo de teste (?teste=1). Nunca roda no app real.
-import { obter, salvar, adicionar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
+import { obter, salvar, adicionar, apagar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
 import { criarLancamento, criarMovimento, ehMovimento, mesDoDia, somarMes, resumoPeriodo } from "./ouro.js";
@@ -90,6 +90,12 @@ export function bausFicticios(lancamentos, config, hoje) {
   return { alterados, novos };
 }
 
+// Vencimentos para testar os avisos: o 1º monstro vence em 5 dias e o 2º amanhã.
+export const VENCIMENTOS_FICTICIOS = [5, 1];
+const comVencimento = (m, emDias, hoje) => ({
+  ...m, vencimentoDia: Number(somarDias(hoje, emDias).slice(8)), vencimentoDesde: hoje, avisos: [],
+});
+
 // 3 monstros fictícios, um deles atrasado (FÚRIA). Puro: cadastrados há 30 dias e conferidos neste mês.
 export function monstrosFicticios(hoje) {
   const dia = somarDias(hoje, -30);
@@ -97,7 +103,8 @@ export function monstrosFicticios(hoje) {
     { nome: "Fiado da mercearia (fictício)", tipo: "fiado", hp: 18000, parcelaCentavos: 5000, juros: 0 },
     { nome: "Empréstimo (fictício)", tipo: "emprestimo", hp: 90000, parcelaCentavos: 10000, juros: 3.5 },
     { nome: "Cartão (fictício)", tipo: "cartao", hp: 360000, parcelaCentavos: 50000, juros: 12, atrasada: true },
-  ].map((m, i) => ({ ...criarMonstro(m, dia, horaDoDia(dia, 10 + i)), conferidoMes: mesDoDia(hoje) }));
+  ].map((m, i) => ({ ...criarMonstro(m, dia, horaDoDia(dia, 10 + i)), conferidoMes: mesDoDia(hoje) }))
+    .map((m, i) => (i < VENCIMENTOS_FICTICIOS.length ? comVencimento(m, VENCIMENTOS_FICTICIOS[i], hoje) : m));
 }
 
 // Garante gasto em Necessidades e sobra nos 3 meses fechados, para a Dungeon chegar à Reserva.
@@ -128,8 +135,16 @@ export function mesesFechadosFicticios(lancamentos, config, hoje) {
 }
 
 async function gerarMonstrosFicticios(hoje) {
-  if ((await listar("dividas")).length) return 0;
   const novos = monstrosFicticios(hoje);
+  const atuais = await listar("dividas");
+  if (atuais.length) {
+    // já existiam: só renova os vencimentos dos fictícios, para os avisos aparecerem de novo
+    for (const [i, emDias] of VENCIMENTOS_FICTICIOS.entries()) {
+      const m = atuais.find((x) => x.nome === novos[i].nome);
+      if (m) await salvar("dividas", comVencimento(m, emDias, hoje));
+    }
+    return 0;
+  }
   for (const m of novos) await adicionar("dividas", m);
   return novos.length;
 }
@@ -208,6 +223,7 @@ export async function gerarDadosFicticios() {
   }
   await gerarBausFicticios(hoje);
   criados.monstros = await gerarMonstrosFicticios(hoje);
+  await apagar("meta", "avisosVencimentoDia"); // a fila de avisos vale de novo hoje
   criados.teste = await gerarTesteFicticio(hoje);
   return criados;
 }
