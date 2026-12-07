@@ -2,9 +2,11 @@
 import {
   montarRelatorio, bauCumprido, bausAvaliados, diasComRegistro, metaLiberada, xpMetaBaus, cortesSugeridos, corteCumprido,
 } from "../js/nucleo/relatorio.js";
+import { criarServicoRelatorio } from "../js/nucleo/relatorio-servico.js";
+import { relatorio as textos } from "../js/textos-v2.js";
 import { PERFIS, distribuir, encerrarGuerra } from "../js/nucleo/baus.js";
 import { criarLancamento, criarMovimento } from "../js/nucleo/ouro.js";
-import { criarDiaVazio, criarCacadorInicial } from "../js/nucleo/regras.js";
+import { criarDiaVazio, criarCacadorInicial, calcularGanho } from "../js/nucleo/regras.js";
 
 function igual(real, esperado) {
   if (real !== esperado) throw new Error(`esperado ${esperado}, veio ${real}`);
@@ -16,6 +18,43 @@ const gasto = (d, valorCentavos, categoria, extra = {}) => criarLancamento({ tip
 const entrada = (d, valorCentavos) => criarLancamento({ tipo: "entrada", valorCentavos, categoria: "salario", distribuicao: distribuir(valorCentavos, PERFIS.organizado) }, d, 1);
 const guardei = (d, bau, valorCentavos) => criarMovimento({ tipo: "guardei", bau, valorCentavos }, d, 1);
 const semGastos = (d) => ({ ...criarDiaVazio(d), semGastos: true });
+
+// Banco de mentira do serviço do relatório.
+function mundo({ hoje = "2027-01-01", ouro = [], dias = [] } = {}) {
+  const m = { hoje, ouro, dias, eventos: [], extras: [], meta: {}, cacador: criarCacadorInicial("Fictício") };
+  m.servico = criarServicoRelatorio({
+    lerCacador: async () => structuredClone(m.cacador),
+    lerBau: async (id) => (id === "config" ? structuredClone(config) : undefined),
+    listarOuro: async () => structuredClone(m.ouro),
+    listarDias: async () => structuredClone(m.dias),
+    listarEventos: async () => structuredClone(m.eventos),
+    listarTreinos: async () => [],
+    listarCheckins: async () => [],
+    listarMonstros: async () => [],
+    listarExtras: async () => structuredClone(m.extras),
+    adicionarExtra: async (x) => { m.extras.push({ ...x, id: m.extras.length + 1 }); },
+    salvarExtra: async (x) => { m.extras = m.extras.map((e) => (e.id === x.id ? x : e)); },
+    listarMeta: async () => Object.entries(m.meta).map(([chave, valor]) => ({ chave, valor })),
+    lerMeta: async (c) => structuredClone(m.meta[c]),
+    gravarMeta: async (c, v) => { m.meta[c] = structuredClone(v); },
+    atualizarDungeon: async () => ({ andar: 2, progresso: { meses: 1 }, mensagens: [], subiuPara: [] }),
+    ganhar: async (g) => {
+      const r = calcularGanho(m.cacador, criarDiaVazio(m.hoje), g, 1);
+      m.cacador = r.cacador; m.eventos.push(r.evento);
+      return { subiuPara: r.subiuPara, evento: r.evento };
+    },
+    hoje: () => m.hoje,
+    quando: () => 1,
+  });
+  return m;
+}
+
+// Dezembro com 20 dias registrados, tudo dentro do plano e um pouco de lazer.
+const dezembro = () => [
+  entrada(dia(1), 100000), guardei(dia(1), "liberdade", 10000), guardei(dia(1), "longoPrazo", 10000),
+  gasto(dia(2), 8000, "lazer", { impulso: true }),
+];
+const vinteDias = () => Array.from({ length: 20 }, (_, i) => semGastos(dia(i + 1)));
 
 export const testesRelatorio = [
   { nome: "relatório: cada Baú é cumprido pela sua regra", rodar() {
@@ -126,5 +165,52 @@ export const testesRelatorio = [
     igual(e.diasContados, 31); igual(e.diasCompletos, 2); igual(e.pctDiasCompletos, 6);
     igual(e.treinos, 1); igual(e.humor, 4.5); igual(e.sequencia, 3);
     igual(montarRelatorio("2026-11", { dias }).evolucao.diasContados, 1); // o app começou no dia 30
+  } },
+  { nome: "relatório: gera uma vez no mês novo, paga a meta uma única vez e fica no histórico", async rodar() {
+    const m = mundo({ ouro: dezembro(), dias: vinteDias() });
+    m.hoje = "2027-01-09"; // app aberto dias depois: vale igual
+    igual((await m.servico.gerarSePendente()).ym, "2026-12");
+    igual(m.cacador.xpTotal, 300); igual(m.cacador.cristais, 30);
+    igual(m.meta["relatorio:2026-12"].baus.premio.xp, 300);
+    igual(await m.servico.paraAbrir(), "2026-12");
+    igual((await m.servico.gerarSePendente()).ym, null);
+    delete m.meta.ultimoRelatorio; // mesmo refeito, não paga de novo
+    await m.servico.gerarSePendente();
+    igual(m.cacador.xpTotal, 300);
+    igual(m.meta["relatorio:2026-12"].baus.premio.xp, 300);
+    igual((await m.servico.meses()).join(), "2026-12");
+  } },
+  { nome: "relatório: bloqueado não dá XP; app sem dados no mês não gera nada", async rodar() {
+    const m = mundo({ ouro: dezembro(), dias: vinteDias().slice(0, 19) });
+    await m.servico.gerarSePendente();
+    igual(m.meta["relatorio:2026-12"].baus.liberada, false); igual(m.cacador.xpTotal, 0);
+    const novo = mundo();
+    igual((await novo.servico.gerarSePendente()).ym, null);
+    igual((await novo.servico.meses()).length, 0);
+    igual(novo.meta.ultimoRelatorio, "2026-12");
+  } },
+  { nome: "relatório: corte aceito vira missão do mês e paga +5 XP no fim, se cumprida", async rodar() {
+    const m = mundo({ ouro: dezembro(), dias: vinteDias().slice(0, 3) });
+    await m.servico.gerarSePendente();
+    igual(await m.servico.aceitarCorte("2026-12", "lazer"), true);
+    await m.servico.aceitarCorte("2026-12", "lazer"); // tocar de novo não duplica
+    igual(m.extras.length, 1); igual(m.extras[0].ym, "2027-01"); igual(m.extras[0].limiteCentavos, 5600);
+    m.ouro.push(gasto("2027-01-05", 5600, "lazer"));
+    igual((await m.servico.missoesDoMes())[0].gasto, 5600);
+    m.hoje = "2027-02-01";
+    await m.servico.gerarSePendente();
+    igual(m.cacador.xpTotal, 5);
+    igual(m.meta["relatorio:2027-01"].missoes[0].cumprida, true);
+    igual((await m.servico.aceitarCorte("2026-12", "lazer")), false); // relatório velho não vira missão
+    await m.servico.gerarSePendente();
+    igual(m.cacador.xpTotal, 5);
+  } },
+  { nome: "relatório: textos do roteiro iguais aos de docs/textos-v2.md", async rodar() {
+    if (typeof process === "undefined" || !process.versions?.node) return; // pulado no navegador
+    const fs = await import("node:fs");
+    const md = fs.readFileSync(new URL("../docs/textos-v2.md", import.meta.url), "utf8");
+    for (const t of [textos.abertura, textos.bloqueada, textos.fechamento, textos.corte, textos.aceitar, textos.lista]) {
+      if (!md.includes(t)) throw new Error("não está nos docs: " + t);
+    }
   } },
 ];

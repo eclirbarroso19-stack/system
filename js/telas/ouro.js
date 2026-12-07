@@ -23,6 +23,8 @@ import { mensagens, avisos, preencher } from "../textos.js";
 import { rascunhos } from "../nucleo/rascunho.js";
 import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 import { pegarPagamento } from "../vencimento-ui.js";
+import { servicoRelatorio } from "../nucleo/relatorio-servico.js";
+import { cartaoMissoesDeCorte, listaDeRelatorios } from "../relatorio-ui.js";
 
 // Seletor com as opções [valor, texto] e o valor marcado.
 function seletor(opcoes, marcado) {
@@ -423,6 +425,9 @@ export async function montar(elemento) {
       botao("+ ENTRADA", "entrada", () => novoLancamento("entrada")),
     ]));
 
+    const doCorte = cartaoMissoesDeCorte(await servicoRelatorio.missoesDoMes());
+    if (doCorte) partes.push(doCorte);
+
     if (config) {
       partes.push(...secaoBaus(estado, { mudou: desenhar, movimento: aposMovimento }));
       partes.push(...secaoMonstros(estado, { aoMudar: aposMonstro, golpe }));
@@ -490,6 +495,8 @@ export async function montar(elemento) {
       });
     }
     partes.push(mesCartao);
+    const historico = listaDeRelatorios(await servicoRelatorio.meses());
+    if (historico) partes.push(historico);
 
     partes.push(el("p", { class: "aviso", texto: avisos.financas }));
     const rolagem = window.scrollY; // redesenhar não tira o jogador do lugar

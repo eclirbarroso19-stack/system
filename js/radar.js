@@ -9,7 +9,7 @@ export const ROTULOS_AREA = {
 };
 
 let _carregando = null;
-function carregarChart() {
+export function carregarChart() {
   if (window.Chart) return Promise.resolve();
   if (_carregando) return _carregando;
   _carregando = new Promise((resolve, reject) => {

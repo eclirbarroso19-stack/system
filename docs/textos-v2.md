@@ -732,3 +732,16 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 **Textos curtos acrescentados na implementação (07/12/2026), aguardando revisão:**
 - Monstro sem parcela informada: `[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. VENCE DIA {DD/MM}.]` e `[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ.]`
 - Dica do campo: `1 a 31 (opcional)`; aviso de erro: `O dia do vencimento vai de 1 a 31 (ou fique vazio).`
+
+---
+
+## 2.6 Relatório do Mês: textos curtos acrescentados na implementação (07/12/2026), aguardando revisão
+
+- Modelo da linha de corte: `{CATEGORIA}: {VALOR} ({N} impulsos). Cortando 30% → {CORTE} a mais por mês na Liberdade.` (com 1, `impulso`).
+- Botão e lista: `ACEITAR COMO MISSÃO`, `[RELATÓRIOS]`, `VOLTAR AO OURO`.
+- Ouro: `Entrou`, `Saiu`, `Sobrou`, `Setas comparando com {MÊS}`, `Sem mês anterior para comparar.`, `Impulsos: {N} ({VALOR}) · {PCT}% do que saiu`, `Gasto por categoria`, `Nenhum gasto neste mês.`
+- Baús: `{USADO} de {PLANEJADO} planejado`, `✓ CUMPRIDO`, `✗ NÃO CUMPRIDO`, `Os Baús ainda não existiam neste mês.`, `Nenhuma entrada foi dividida nos Baús neste mês.`, `Meta dos Baús: +{XP} XP · +{CRISTAIS} Cristais`
+- Cortes: `Nenhum gasto não essencial para cortar.`, `MISSÃO ACEITA`, `gastar até {VALOR} em {CATEGORIA}`, `✓ Missão cumprida: {MISSÃO}`, `✗ Missão não cumprida: {MISSÃO}`
+- No OURO: `MISSÃO DO MÊS`, `Gastou {USADO} de {LIMITE}`
+- Dungeon: `Andar {N}: {NOME}`, `HP dos monstros que caiu`, `Monstros derrotados`, `nenhum`, `Reserva: {PCT}%`, `Guardiões vencidos`, `A Dungeon começa quando os Baús forem configurados.`
+- Evolução: `XP do mês`, `Níveis subidos`, `Cristais ganhos`, `Dias com todas as missões`, `Treinos feitos`, `Humor médio`, `Melhor sequência`, `{N} dias com 3 ou mais missões`

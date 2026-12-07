@@ -319,3 +319,21 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .levelup.aviso-venc[hidden] { display: none; }
 .aviso-venc .msg-sistema { width: 100%; max-width: 420px; margin: 0; }
 .aviso-venc-botoes { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; }
+
+/* ---- Relatório do Mês (etapa 2.6) ---- */
+.relatorio .desc { margin: 4px 0 8px; }
+.linha-numero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid #1d1d33; }
+.linha-numero strong { font-size: 1.2rem; text-align: right; }
+.linha-numero .seta { grid-column: 2; text-align: right; font-size: 0.9rem; color: var(--texto2); }
+.bom { color: #2BE38B !important; }
+.ruim { color: var(--perigo) !important; }
+.desc.negativo { color: var(--perigo); }
+.grafico-categorias { position: relative; margin: 4px 0; }
+.bau-relatorio { margin-bottom: 8px; }
+.selo-bau { font-family: var(--fonte-titulo); font-size: 0.65rem; letter-spacing: 1px; white-space: nowrap; align-self: center; }
+.corte { padding: 6px 0 12px; border-bottom: 1px solid #1d1d33; }
+.corte .botao { width: 100%; }
+.relatorio .msg-sistema { margin: 10px 0 4px; }
+.relatorio .linha-ajuste strong { text-align: right; }
+.missao-corte { margin-bottom: 8px; }
+.missao-corte .desc { margin: 4px 0; }

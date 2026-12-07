@@ -7,6 +7,7 @@ import { lerMeta, limparTudo, emModoTeste } from "../nucleo/db.js";
 import { avancarDiaTeste, diaDoJogo, diasEntre } from "../nucleo/dia.js";
 import { mesDoDia, somarMes } from "../nucleo/ouro.js";
 import { mostrarViradaSePendente } from "../baus-ui.js";
+import { abrirRelatorioSePendente } from "../relatorio-ui.js";
 import { abrirDia } from "../nucleo/diario.js";
 import { gerarDadosFicticios } from "../nucleo/ficticios.js";
 import { formatarData } from "../nucleo/formato.js";
@@ -89,6 +90,7 @@ export async function montar(elemento) {
     location.hash = rota;
     window.dispatchEvent(new Event("hashchange"));
     await mostrarViradaSePendente();
+    await abrirRelatorioSePendente();
   }
   const ateODiaPrimeiro = () => diasEntre(diaDoJogo(), `${somarMes(mesDoDia(diaDoJogo()), 1)}-01`);
 
@@ -102,7 +104,7 @@ export async function montar(elemento) {
       botao("GERAR DADOS FICTÍCIOS", "fantasma", async () => {
         const n = await gerarDadosFicticios();
         const meio = n.teste ? " Teste do Despertar pela metade (3 portais)." : "";
-        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins, ${n.monstros} monstros. Baús prontos na aba OURO.${meio}`);
+        toast(`Criados: ${n.dias} dias, ${n.ouro} lançamentos, ${n.treinos} treinos/descansos, ${n.checkins} check-ins, ${n.monstros} monstros. Baús prontos na aba OURO.${meio} Recarregue a página para ver o relatório do mês passado e os avisos de vencimento.`, { duracao: 9000 });
       }),
     ]),
   ]) : null;

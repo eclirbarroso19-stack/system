@@ -52,7 +52,7 @@
 ### Sub-passos da etapa em andamento
 
 - ✅ 2.6.a regras puras do relatório
-- ⬜ 2.6.b tela do relatório
+- ✅ 2.6.b tela do relatório
 - ⬜ 2.6.c Exame de Promoção (Rank D)
 - ⬜ 2.6.d fechamento da v2
 

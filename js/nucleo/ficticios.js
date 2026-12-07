@@ -224,6 +224,7 @@ export async function gerarDadosFicticios() {
   await gerarBausFicticios(hoje);
   criados.monstros = await gerarMonstrosFicticios(hoje);
   await apagar("meta", "avisosVencimentoDia"); // a fila de avisos vale de novo hoje
+  await apagar("meta", "ultimoRelatorio"); // e o mês passado é fechado de novo, agora com dados
   criados.teste = await gerarTesteFicticio(hoje);
   return criados;
 }
