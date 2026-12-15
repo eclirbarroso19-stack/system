@@ -682,7 +682,7 @@ Passou de andar: `[ANDAR CONCLUÍDO. {ANDAR} DOMINADO.]` + XP (valor definido na
 - % de dias com todas as missões, treinos feitos, média do humor nos check-ins.
 - Melhor sequência do mês.
 
-**Fechamento:** `[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/6. +{XP} XP.]`
+**Fechamento:** `[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/{N}. +{XP} XP.]` (ajuste 2.6.1: N = só os Baús com % maior que zero; antes era sempre 6)
 
 ## Ajuste 2.4.1: Pergaminho dos Baús — APROVADO 05/12
 
@@ -735,7 +735,7 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 
 ---
 
-## 2.6 Relatório do Mês: textos curtos acrescentados na implementação (07/12/2026), aguardando revisão
+## 2.6 Relatório do Mês: textos curtos acrescentados na implementação (07/12/2026) — APROVADO 14/12
 
 - Modelo da linha de corte: `{CATEGORIA}: {VALOR} ({N} impulsos). Cortando 30% → {CORTE} a mais por mês na Liberdade.` (com 1, `impulso`).
 - Botão e lista: `ACEITAR COMO MISSÃO`, `[RELATÓRIOS]`, `VOLTAR AO OURO`.
@@ -748,9 +748,50 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 
 ---
 
-## 2.6 Exame de Promoção (textos do Claude, aguardando revisão)
+## 2.6 Exame de Promoção (textos do Claude, 07/12/2026) — APROVADO 14/12
 
 - Cartão no STATUS (a partir do nível 10): `EXAME DE PROMOÇÃO · RANK D`
 - Condições, cada uma com ✓ ou ✗: `Nível 10`, `Teste do Despertar completo`, `14 dias com registro ({N}/14)`
 - Botão (só com as 3 cumpridas): `FAZER O EXAME`
 - Mensagem: `[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]`
+
+---
+
+## Ajuste 2.6.1 — APROVADO 14/12
+
+**a) Cortes do relatório no perfil Endividado** (nos outros perfis continua "na Liberdade"):
+- `{CATEGORIA}: {VALOR} ({N} impulsos). Cortando 30% → {CORTE} a mais por mês contra os monstros.` (com 1, `impulso`)
+
+**b) JÁ PAGUEI:** abre o + GASTO em Dívidas e parcelas, com o monstro e o valor da parcela já preenchidos (o campo continua editável). Sem texto novo.
+
+**c) Aviso no dia do vencimento** (mesmas regras dos outros: uma vez, tela cheia, JÁ PAGUEI e FECHAR, nada se já estiver pago):
+- `[ALERTA DO SISTEMA: {NOME} ATACA HOJE. PARCELA DE {VALOR}.]`
+- Monstro sem parcela informada: `[ALERTA DO SISTEMA: {NOME} ATACA HOJE.]`
+
+**d) Pagamento atrasado:** um gasto lançado depois de um vencimento sem pagamento cobre esse vencimento atrasado; o aviso do mês seguinte continua. Sem texto novo.
+
+**e) Meta dos Baús:** Baú com 0% planejado não entra na conta.
+- `META DOS BAÚS: {X}/{N}`, onde N = Baús com % maior que zero (no fechamento: `[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/{N}. +{XP} XP.]`).
+
+**f) Avaliação do Sistema** (logo abaixo da abertura do Relatório do Mês; tom: duro com a escolha, nunca com o caçador):
+- Sem mês anterior: `[AVALIAÇÃO DO SISTEMA: PRIMEIRO MÊS REGISTRADO. AGORA O SISTEMA CONHECE O SEU TERRENO.]`
+- Saiu mais do que entrou: `[AVALIAÇÃO DO SISTEMA: SAIU MAIS DO QUE ENTROU. ISSO VIRA MONSTRO SE NÃO FOR CORTADO AGORA.]`
+- Sobrou mais que o mês anterior: `[AVALIAÇÃO DO SISTEMA: VOCÊ FECHOU O MÊS MAIS FORTE QUE {MÊS ANTERIOR}: SOBRARAM {DIF} A MAIS.]`
+- Sobrou menos: `[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR BRECHA FOI {CATEGORIA}: {N} IMPULSOS. O PRÓXIMO MÊS COMEÇA AGORA.]`
+- Sobrou menos, sem impulsos: `[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR SAÍDA FOI {CATEGORIA}. O PRÓXIMO MÊS COMEÇA AGORA.]`
+
+**g) Cerimônia do Rank** (tela cheia depois de FAZER O EXAME, no estilo do LEVEL UP, com a letra do novo rank grande na cor do rank):
+- `[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]`
+- `Você provou constância: 14 dias registrando a própria vida. Poucos passam do primeiro mês. Você passou.`
+- `PRÓXIMO EXAME: RANK {RANK} · nível {NÍVEL} · {CONDIÇÕES}`, com os dados da tabela 4.2 do Livro: D → `RANK C · nível 25 · 4 áreas em D ou mais · 1º Soldado Sombra`; C → `RANK B · nível 45 · 5 áreas em C ou mais · Baú de Longo Prazo iniciado`; B → `RANK A · nível 70 · 6 áreas em B ou mais · 1 Portal Oculto concluído`; A → `RANK S · nível 100 · 7 áreas em A ou mais · Declaração de Propósito revisada`.
+- Botão: `CONTINUAR`
+
+**h) Dungeon do Ouro em escada** (5 degraus subindo da esquerda para a direita, número e nome curto embaixo):
+- Nomes curtos: `Vermelho`, `Controle`, `Reserva`, `Investir`, `Liberdade`.
+- Cores dos degraus: 1 `#FF3B5C`, 2 `#FF8A3D`, 3 `#2BE38B`, 4 `#00D4FF`, 5 `#FFD34D`. Andar atual com brilho e ▶; concluídos com ✓; trancados (4 e 5) apagados com 🔒.
+- "Para passar: …" e a barra de progresso continuam.
+- Texto alternativo da escada: `Escada da Dungeon do Ouro. Você está no andar {N}: {NOME}.` · `Andares concluídos: {LISTA}.` · `Andares trancados: {LISTA}.` · `Escada da Dungeon do Ouro. O andar {N}, {NOME}, está trancado.`
+
+**i) CORPO, Histórico por mês** (blocos que abrem e fecham no toque; o mês atual começa aberto e os outros fechados; "Carga da semana" e "Fadiga" continuam no topo):
+- Título do bloco: `{MÊS} {ANO} · {N} treinos · {N} descansos · carga {TOTAL}` (com 1: `1 treino`, `1 descanso`)
+- Peças do título: `{N} treinos` · `{N} treino` · `{N} descansos` · `{N} descanso` · `{MÊS} {ANO} · {TREINOS} · {DESCANSOS} · carga {TOTAL}`

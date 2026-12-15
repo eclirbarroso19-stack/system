@@ -4,7 +4,7 @@ import { el, botao, mensagemSistema, levelUp } from "./ui.js";
 import { lerMeta, gravarMeta } from "./nucleo/db.js";
 import { lerCacador } from "./nucleo/cacador.js";
 import { servicoDungeon } from "./nucleo/dungeon.js";
-import { textoDoAviso } from "./nucleo/vencimento.js";
+import { textoDoAviso, pedidoDePagamento } from "./nucleo/vencimento.js";
 import { rotaAceitaAviso } from "./nucleo/backup.js";
 import { diaDoJogo } from "./nucleo/dia.js";
 import { celebrar } from "./monstros-ui.js";
@@ -34,10 +34,7 @@ function abrirTela(monstro, aviso, proximo) {
     await depois();
   };
   const jaPaguei = botao(textos.jaPaguei, "primario", () => sair(() => {
-    pagamentoPedido = {
-      monstroId: monstro.id, vencimento: aviso.venc,
-      valorCentavos: Math.min(monstro.parcelaCentavos || 0, monstro.hp), aoFechar: proximo,
-    };
+    pagamentoPedido = pedidoDePagamento(monstro, aviso, proximo);
     if (location.hash.startsWith("#ouro")) redesenharTela();
     else location.hash = "#ouro";
   }));

@@ -1,5 +1,8 @@
 // Relatório do Mês (Livro 6.3; textos-v2.md, etapa 2.6). Regras puras, sem DOM e sem banco.
-import { mesDoDia, somarMes, resumoPeriodo, ehRegistro } from "./ouro.js";
+import { mesDoDia, somarMes, resumoPeriodo, ehRegistro, nomeDoMes, categoriaPorId } from "./ouro.js";
+import { formatarReais } from "./formato.js";
+import { relatorio as textos } from "../textos-v2.js";
+import { preencher } from "../textos.js";
 import { saldoDoMes, temGuerraAtiva, temGuerraNoHistorico, BAUS_DE_GUARDAR, progressoDoAndar } from "./baus.js";
 import { quadroReserva } from "./reserva.js";
 import { nivelDe, MISSOES_V1, MISSOES_ZONA } from "./regras.js";
@@ -24,6 +27,12 @@ export function bausAvaliados(config, ym) {
   return ["necessidades", "liberdade", "educacao", "longoPrazo", "diversao", guerra ? "guerra" : "doacao"];
 }
 
+// % do Baú naquele mês (ajuste 2.6.1). Mês de antes de a Guerra ser desfeita usa as % de antes dela.
+export function percentualDoBau(config, bau, ym) {
+  const encerrada = config?.guerraEncerrada && mesDoDia(config.guerraEncerrada.dia) > ym;
+  return (encerrada ? config.guerraEncerrada.antes : config?.percentuais)?.[bau] || 0;
+}
+
 // Guardar e Guerra: cumprido = recebeu (ou pagou) o planejado. Os outros: não estourou.
 export function bauCumprido(bau, { planejado, usado }) {
   return BAUS_DE_GUARDAR.includes(bau) || bau === "guerra" ? usado >= planejado : usado <= planejado;
@@ -42,14 +51,22 @@ export const xpMetaBaus = (cumpridos) => ({ xp: cumpridos * XP_POR_BAU.xp, crist
 
 function secaoBaus(ym, { config, lancamentos, dias }) {
   const diasRegistrados = diasComRegistro(ym, lancamentos, dias);
-  if (!config || mesDoDia(config.criadoEm) > ym) return { existiam: false, diasRegistrados, liberada: false, itens: [], cumpridos: 0 };
+  if (!config || mesDoDia(config.criadoEm) > ym) return { existiam: false, diasRegistrados, liberada: false, itens: [], cumpridos: 0, total: 0 };
   const opcoes = { temGuerra: temGuerraNoHistorico(config) };
   const saldos = bausAvaliados(config, ym).map((id) => ({ id, ...saldoDoMes(id, ym, lancamentos, opcoes) }));
   // sem nenhuma entrada dividida não há plano: nenhum Baú conta como cumprido
   const planejou = saldos.some((s) => s.planejado > 0);
-  const itens = saldos.map((s) => ({ ...s, cumprido: planejou && bauCumprido(s.id, s) }));
+  // ajuste 2.6.1: Baú com 0% não entra na conta (nem como cumprido, nem no total da meta)
+  const itens = saldos.map((s) => {
+    const conta = percentualDoBau(config, s.id, ym) > 0;
+    return { ...s, conta, cumprido: conta && planejou && bauCumprido(s.id, s) };
+  });
   const liberada = metaLiberada(diasRegistrados);
-  return { existiam: true, diasRegistrados, liberada, itens, cumpridos: liberada ? itens.filter((i) => i.cumprido).length : 0 };
+  return {
+    existiam: true, diasRegistrados, liberada, itens,
+    cumpridos: liberada ? itens.filter((i) => i.cumprido).length : 0,
+    total: itens.filter((i) => i.conta).length,
+  };
 }
 
 // ---- Cortes ----
@@ -74,6 +91,14 @@ export function cortesSugeridos(lancamentos) {
     .filter((g) => g.corte > 0)
     .sort((a, b) => b.impulsos - a.impulsos || b.total - a.total || a.categoria.localeCompare(b.categoria))
     .slice(0, 3);
+}
+
+// A linha de um corte. No perfil Endividado o dinheiro cortado vai contra os monstros (ajuste 2.6.1).
+export function linhaDoCorte(corte, nomeDaCategoria, perfil) {
+  const modelo = perfil === "endividado" ? textos.corteEndividado : textos.corte;
+  return preencher(modelo, {
+    CATEGORIA: nomeDaCategoria, VALOR: formatarReais(corte.total), N: corte.impulsos, CORTE: formatarReais(corte.corte),
+  }).replace("(1 impulsos)", "(1 impulso)");
 }
 
 // Missão de corte no fim do mês: cumprida = gastou até o limite.
@@ -141,6 +166,44 @@ function secaoEvolucao(ym, { dias, eventos, treinos, checkins, cacador }) {
   };
 }
 
+// ---- Avaliação do Sistema (ajuste 2.6.1) ----
+// Uma linha escolhida por regra, na ordem: sem mês anterior · saiu mais do que entrou · sobrou mais · sobrou menos.
+// Devolve { tipo, ... } (os textos saem de textoDaAvaliacao).
+export function avaliarMes(ym, lancamentos, ouro) {
+  if (!ouro.anterior) return { tipo: "primeiro" };
+  if (ouro.saiu > ouro.entrou) return { tipo: "saiuMais" };
+  const mesAnterior = somarMes(ym, -1);
+  if (ouro.sobrou > ouro.anterior.sobrou) return { tipo: "mais", mesAnterior, dif: ouro.sobrou - ouro.anterior.sobrou };
+  // a maior brecha: a categoria com mais impulsos (empate: o maior valor de impulso; depois a ordem alfabética)
+  const grupos = {};
+  for (const l of doMes(lancamentos, ym).filter((x) => x.tipo === "saida" && x.impulso)) {
+    const g = (grupos[l.categoria] ||= { categoria: l.categoria, impulsos: 0, valor: 0 });
+    g.impulsos++;
+    g.valor += l.valorCentavos;
+  }
+  const brecha = Object.values(grupos).sort((a, b) => b.impulsos - a.impulsos || b.valor - a.valor || a.categoria.localeCompare(b.categoria))[0];
+  if (brecha) return { tipo: "menos", mesAnterior, categoria: brecha.categoria, impulsos: brecha.impulsos };
+  return { tipo: "menosSemImpulso", mesAnterior, categoria: ouro.porCategoria[0]?.categoria || null };
+}
+
+const nomeDaCategoria = (id) => categoriaPorId("saida", id)?.nome || id;
+
+export function textoDaAvaliacao(av) {
+  if (!av) return null;
+  const t = textos.avaliacao;
+  const base = {
+    "MÊS ANTERIOR": av.mesAnterior ? nomeDoMes(av.mesAnterior).split(" ")[0].toUpperCase() : "",
+    DIF: formatarReais(av.dif || 0),
+    CATEGORIA: av.categoria ? nomeDaCategoria(av.categoria).toUpperCase() : "",
+    N: av.impulsos,
+  };
+  // sem saída nenhuma o mês não tem "maior saída": a segunda frase some
+  if (av.tipo === "menosSemImpulso" && !av.categoria) {
+    return preencher(t.menosSemImpulso, base).replace(" A MAIOR SAÍDA FOI .", "");
+  }
+  return preencher(t[av.tipo], base).replace(": 1 IMPULSOS.", ": 1 IMPULSO.");
+}
+
 // Houve algum uso no mês? (sem isso não há relatório)
 export const temDadosNoMes = (ym, { lancamentos = [], dias = [] }) => doMes(lancamentos, ym).length > 0 || doMes(dias, ym).length > 0;
 
@@ -148,9 +211,12 @@ export const temDadosNoMes = (ym, { lancamentos = [], dias = [] }) => doMes(lanc
 // monstros, reserva, andar, progresso, missoes (de corte), hoje }.
 export function montarRelatorio(ym, dados) {
   const d = { lancamentos: [], dias: [], eventos: [], treinos: [], checkins: [], missoes: [], ...dados };
+  const ouro = secaoOuro(ym, d.lancamentos);
   return {
     ym,
-    ouro: secaoOuro(ym, d.lancamentos),
+    perfil: d.config?.perfil || null,
+    avaliacao: avaliarMes(ym, d.lancamentos, ouro),
+    ouro,
     baus: secaoBaus(ym, d),
     cortes: cortesSugeridos(doMes(d.lancamentos, ym)),
     missoes: d.missoes.filter((m) => m.tipo === "corte" && m.ym === ym)

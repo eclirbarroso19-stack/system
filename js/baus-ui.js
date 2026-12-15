@@ -5,7 +5,7 @@ import { dungeon as t, perfisBaus, espelho as textosEspelho, pergaminho, monstro
 import {
   BAUS, PERFIS, ANDARES, PERFIS_SIMBOLICOS, SIMBOLICO_CENTAVOS, PASSO_PERCENTUAL, BAUS_DE_GUARDAR,
   bausDoPerfil, bausDaConfig, temGuerraNoHistorico, validarPercentuais, distribuir, distribuicaoValida, semDistribuir,
-  saldoDoMes, acumulado, guerraNoMes, destinosDaSobra, progressoDoAndar,
+  saldoDoMes, acumulado, guerraNoMes, destinosDaSobra, progressoDoAndar, degrausDaEscada, textoDaEscada,
 } from "./nucleo/baus.js";
 import { servicoDungeon } from "./nucleo/dungeon.js";
 import { registrarMovimento, distribuirEntrada } from "./nucleo/diario.js";
@@ -37,11 +37,17 @@ export function cartaoAndar({ andar, progresso }) {
   const p = progressoDoAndar(andar, progresso);
   const comContagem = andar === 2 || (andar === 1 && progresso.dividas.total > 0);
   const contagem = comContagem ? ` (${p.feito}/${p.total})` : andar === 3 ? ` (${p.feito}%)` : "";
-  const itens = ANDARES.map((a) => {
-    const marca = a.cadeado ? "🔒" : a.numero < andar ? "✓" : a.numero === andar ? "▶" : "·";
-    const classe = a.numero === andar ? "atual" : a.cadeado ? "trancado" : "";
-    return el("li", { class: classe, texto: `${marca} ${a.numero} · ${a.nome}` });
-  });
+  const escada = el("ol", { class: "escada", role: "img", "aria-label": textoDaEscada(andar) }, degrausDaEscada(andar).map((d) => {
+    const degrau = el("div", { class: "degrau-bloco" }, [
+      el("span", { class: "degrau-marca", texto: d.marca }),
+      el("span", { class: "degrau-numero", texto: String(d.numero) }),
+    ]);
+    degrau.style.setProperty("--cor", d.cor);
+    degrau.style.height = `${36 + d.numero * 14}px`; // sobe da esquerda para a direita
+    const item = el("li", { class: `degrau ${d.estado}` }, [degrau, el("span", { class: "degrau-nome", texto: d.curto })]);
+    item.style.setProperty("--cor", d.cor);
+    return item;
+  }));
   const aberto = !ANDARES[andar - 1].cadeado;
   return el("div", { class: "cartao andar" }, [
     ...(aberto ? [
@@ -49,7 +55,7 @@ export function cartaoAndar({ andar, progresso }) {
       el("p", { class: "desc", texto: preencher(t.paraPassar, { "CONDIÇÃO": ANDARES[andar - 1].passa }) + contagem }),
     ] : []),
     ...(progresso.aguardando ? [el("p", { class: "aviso", texto: textosMonstros.aguardando })] : []),
-    el("ul", { class: "andares" }, itens),
+    escada,
     el("p", { class: "aviso", texto: `${t.bloqueado} ${t.abreCom}` }),
   ]);
 }

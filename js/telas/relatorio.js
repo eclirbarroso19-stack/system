@@ -8,6 +8,7 @@ import { formatarReais } from "../nucleo/formato.js";
 import { avisos, preencher } from "../textos.js";
 import { relatorio as t, dungeon as textosDungeon } from "../textos-v2.js";
 import { nomeDaCategoria, textoDaMissao } from "../relatorio-ui.js";
+import { linhaDoCorte, textoDaAvaliacao } from "../nucleo/relatorio.js";
 import { botaoCvv } from "../cvv-ui.js";
 import { carregarChart } from "../radar.js";
 
@@ -107,7 +108,8 @@ function secaoBaus(b) {
     return el("div", { class: "bau-relatorio" }, [
       el("div", { class: "linha-ajuste" }, [
         el("span", { texto: `${BAUS[i.id].emoji} ${BAUS[i.id].nome}` }),
-        el("span", { class: `selo-bau ${i.cumprido ? "bom" : "ruim"}`, texto: i.cumprido ? t.cumprido : t.naoCumprido }),
+        // Baú com 0% não entra na conta da meta: fica sem selo (ajuste 2.6.1)
+        ...(i.conta === false ? [] : [el("span", { class: `selo-bau ${i.cumprido ? "bom" : "ruim"}`, texto: i.cumprido ? t.cumprido : t.naoCumprido })]),
       ]),
       barraDoBau,
       desc(preencher(t.usado, { USADO: formatarReais(i.usado), PLANEJADO: formatarReais(i.planejado) })),
@@ -130,7 +132,7 @@ function secaoCortes(r, aceitas, podeAceitar) {
   ));
   const cortes = r.cortes.map((c) => {
     const bloco = el("div", { class: "corte" }, [
-      el("p", { class: "carta-linha", texto: preencher(t.corte, { CATEGORIA: nomeDaCategoria(c.categoria), VALOR: formatarReais(c.total), N: c.impulsos, CORTE: formatarReais(c.corte) }).replace("(1 impulsos)", "(1 impulso)") }),
+      el("p", { class: "carta-linha", texto: linhaDoCorte(c, nomeDaCategoria(c.categoria), r.perfil) }),
     ]);
     const aceito = () => el("p", { class: "desc bom", texto: `${t.aceita}: ${textoDaMissao({ categoria: c.categoria, limiteCentavos: c.limite })}` });
     if (aceitas.includes(c.categoria)) bloco.append(aceito());
@@ -189,12 +191,13 @@ export async function montar(elemento, ym) {
   const aceitas = await servicoRelatorio.aceitas(ym);
   elemento.replaceChildren(
     mensagemSistema(preencher(t.abertura, { "MÊS": nomeDoMes(ym).toUpperCase() })),
+    ...(r.avaliacao ? [mensagemSistema(textoDaAvaliacao(r.avaliacao))] : []), // relatório antigo (2.6) não guardou os dados
     secaoOuro(r),
     secaoBaus(r.baus),
     secaoCortes(r, aceitas, podeAceitar),
     secaoDungeon(r.dungeon),
     secaoEvolucao(r.evolucao),
-    mensagemSistema(preencher(t.fechamento, { X: r.baus.cumpridos, XP: r.baus.premio.xp })),
+    mensagemSistema(preencher(t.fechamento, { X: r.baus.cumpridos, N: r.baus.total ?? 6, XP: r.baus.premio.xp })),
     el("div", { class: "grupo-botoes" }, [botao(t.voltar, "primario", () => { location.hash = "#ouro"; })]),
     el("p", { class: "aviso", texto: avisos.financas }),
   );

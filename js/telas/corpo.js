@@ -3,7 +3,8 @@ import { el, botao, barra, mensagemSistema, modal, levelUp } from "../ui.js";
 import { lerCacador, lerDia } from "../nucleo/cacador.js";
 import { diaDoJogo } from "../nucleo/dia.js";
 import { formatarData } from "../nucleo/formato.js";
-import { treinoDoDia, diasTreinoEfetivos, cargaDaSemana, cargaTreino, podeDescansar, diasTreinoDoDia } from "../nucleo/treino.js";
+import { treinoDoDia, diasTreinoEfetivos, cargaDaSemana, cargaTreino, podeDescansar, diasTreinoDoDia, agruparPorMes, tituloDoMes } from "../nucleo/treino.js";
+import { mesDoDia } from "../nucleo/ouro.js";
 import {
   salvarParq, salvarDiasTreino, registrarTreino, registrarDescanso, treinosRecentes, fadigaAtual,
 } from "../nucleo/saude.js";
@@ -18,6 +19,7 @@ const SEMANA = [{ r: "S", d: 1, n: "segunda" }, { r: "T", d: 2, n: "terça" }, {
 export async function montar(elemento) {
   let mensagensTela = [];
   const marcados = new Set(); // exercícios marcados hoje (só visual)
+  const mesesAbertos = new Map(); // mês -> aberto? (o que a pessoa tocou vale até sair da tela; sem toque, só o mês atual abre)
 
   function passoParq() {
     const respostas = [];
@@ -151,7 +153,7 @@ export async function montar(elemento) {
     // Histórico, carga da semana e Fadiga
     const todos = (await listar("treinos")).filter((t) => !t.recuperacao);
     const fadiga = await fadigaAtual();
-    const historico = await treinosRecentes(14);
+    const meses = agruparPorMes(await listar("treinos"));
     const hist = el("div", { class: "cartao" }, [
       el("h2", { class: "subtitulo-azul", texto: "HISTÓRICO" }),
       el("div", { class: "linha-ajuste" }, [el("span", { texto: "Carga da semana" }), el("strong", { texto: String(cargaDaSemana(todos, hoje)) })]),
@@ -159,10 +161,20 @@ export async function montar(elemento) {
     ]);
     if (fadiga !== null) hist.append(barra(fadiga, 100, "xp"));
     if (fadiga !== null && fadiga > 80) hist.append(mensagemSistema(mensagens.fadigaAlta));
-    if (!historico.length) hist.append(el("p", { class: "desc", texto: "Nenhum treino registrado ainda." }));
-    for (const t of historico) {
-      const detalhe = t.recuperacao ? "Descanso planejado" : `${t.modalidade} · ${t.minutos} min · esforço ${t.esforco} · carga ${cargaTreino(t.esforco, t.minutos)}`;
-      hist.append(el("div", { class: "linha-hist" }, [el("span", { texto: formatarData(t.dia) }), el("span", { texto: detalhe })]));
+    if (!meses.length) hist.append(el("p", { class: "desc", texto: "Nenhum treino registrado ainda." }));
+    const mesAtual = mesDoDia(hoje);
+    for (const g of meses) {
+      // blocos que abrem e fecham no toque: o mês atual começa aberto e os outros, fechados
+      const bloco = el("details", { class: "mes-hist" }, [
+        el("summary", { class: "mes-hist-titulo", texto: tituloDoMes(g) }),
+        ...g.itens.map((t) => {
+          const detalhe = t.recuperacao ? "Descanso planejado" : `${t.modalidade} · ${t.minutos} min · esforço ${t.esforco} · carga ${cargaTreino(t.esforco, t.minutos)}`;
+          return el("div", { class: "linha-hist" }, [el("span", { texto: formatarData(t.dia) }), el("span", { texto: detalhe })]);
+        }),
+      ]);
+      bloco.open = mesesAbertos.get(g.ym) ?? g.ym === mesAtual;
+      bloco.addEventListener("toggle", () => mesesAbertos.set(g.ym, bloco.open));
+      hist.append(bloco);
     }
     partes.push(hist);
 

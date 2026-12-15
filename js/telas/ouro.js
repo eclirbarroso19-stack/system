@@ -23,6 +23,7 @@ import { mensagens, avisos, preencher } from "../textos.js";
 import { rascunhos } from "../nucleo/rascunho.js";
 import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
 import { pegarPagamento } from "../vencimento-ui.js";
+import { valorNoCampo } from "../nucleo/vencimento.js";
 import { servicoRelatorio } from "../nucleo/relatorio-servico.js";
 import { cartaoMissoesDeCorte, listaDeRelatorios } from "../relatorio-ui.js";
 
@@ -235,7 +236,7 @@ export async function montar(elemento) {
       };
       campo.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); });
       const alvo = pagamento && monstros.find((m) => m.id === pagamento.monstroId);
-      if (pagamento?.valorCentavos) campo.value = formatarReais(pagamento.valorCentavos).replace("R$ ", "");
+      if (pagamento?.valorCentavos) campo.value = valorNoCampo(pagamento.valorCentavos);
       j.corpo.replaceChildren(
         ...(alvo ? [el("p", { class: "pergunta-area", texto: `👹 ${alvo.nome} · ${categoriaPorId("saida", "dividas").nome}` })] : []),
         el("label", { class: "rotulo", texto: "Quanto foi? (R$)" }), campo,

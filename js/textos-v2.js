@@ -592,11 +592,12 @@ export const nomesBaus = {
 
 // "passa": a condição para sair do andar. 4 e 5 ficam com cadeado na v2.
 export const andaresDungeon = [
-  { numero: 1, nome: "Sair do Vermelho", passa: "todas as dívidas em dia" },
-  { numero: 2, nome: "Controle", passa: "3 meses seguidos fechando com sobra no Registro do Ouro" },
-  { numero: 3, nome: "Reserva", passa: "Missão da Reserva completa (meta do perfil)" },
-  { numero: 4, nome: "Investir", cadeado: true },
-  { numero: 5, nome: "Liberdade", cadeado: true },
+  // ajuste 2.6.1: "curto" é o nome embaixo de cada degrau da escada; "cor" é a cor do degrau
+  { numero: 1, nome: "Sair do Vermelho", curto: "Vermelho", cor: "#FF3B5C", passa: "todas as dívidas em dia" },
+  { numero: 2, nome: "Controle", curto: "Controle", cor: "#FF8A3D", passa: "3 meses seguidos fechando com sobra no Registro do Ouro" },
+  { numero: 3, nome: "Reserva", curto: "Reserva", cor: "#2BE38B", passa: "Missão da Reserva completa (meta do perfil)" },
+  { numero: 4, nome: "Investir", curto: "Investir", cor: "#00D4FF", cadeado: true },
+  { numero: 5, nome: "Liberdade", curto: "Liberdade", cor: "#FFD34D", cadeado: true },
 ];
 
 export const dungeon = {
@@ -611,6 +612,11 @@ export const dungeon = {
   bloqueado: "[ANDAR BLOQUEADO]",
   abreCom: "abre com um Portal Oculto, numa versão futura", // o nome fica escondido (Livro 9)
   paraPassar: "Para passar: {CONDIÇÃO}",
+  // texto alternativo da escada (ajuste 2.6.1)
+  escada: "Escada da Dungeon do Ouro. Você está no andar {N}: {NOME}.",
+  escadaConcluidos: "Andares concluídos: {LISTA}.",
+  escadaTrancados: "Andares trancados: {LISTA}.",
+  escadaNoTrancado: "Escada da Dungeon do Ouro. O andar {N}, {NOME}, está trancado.",
   distribuir: "[DISTRIBUIR NOS BAÚS?]",
   sim: "SIM",
   ajustar: "AJUSTAR",
@@ -741,6 +747,9 @@ export const vencimento = {
   // monstro sem parcela informada: o mesmo texto, sem o pedaço do valor
   emDiasSemParcela: "[ALERTA DO SISTEMA: {NOME} ATACA EM {N} DIAS. VENCE DIA {DD/MM}.]",
   amanhaSemParcela: "[ALERTA DO SISTEMA: {NOME} ATACA AMANHÃ.]",
+  // ajuste 2.6.1: no próprio dia do vencimento
+  hoje: "[ALERTA DO SISTEMA: {NOME} ATACA HOJE. PARCELA DE {VALOR}.]",
+  hojeSemParcela: "[ALERTA DO SISTEMA: {NOME} ATACA HOJE.]",
   passou: "[O PRAZO DE {NOME} PASSOU. VOCÊ PAGOU?]",
   jaPaguei: "JÁ PAGUEI",
   aindaNao: "AINDA NÃO",
@@ -796,6 +805,8 @@ export const relatorio = {
   bloqueada: "[META BLOQUEADA: O SISTEMA SÓ MEDE O QUE VOCÊ REGISTRA. {N}/20 DIAS.]",
   premio: "Meta dos Baús: +{XP} XP · +{CRISTAIS} Cristais",
   corte: "{CATEGORIA}: {VALOR} ({N} impulsos). Cortando 30% → {CORTE} a mais por mês na Liberdade.",
+  // ajuste 2.6.1: no perfil Endividado o corte vai contra os monstros
+  corteEndividado: "{CATEGORIA}: {VALOR} ({N} impulsos). Cortando 30% → {CORTE} a mais por mês contra os monstros.",
   semCortes: "Nenhum gasto não essencial para cortar.",
   aceitar: "ACEITAR COMO MISSÃO",
   aceita: "MISSÃO ACEITA",
@@ -819,7 +830,16 @@ export const relatorio = {
   humor: "Humor médio",
   sequencia: "Melhor sequência",
   sequenciaDias: "{N} dias com 3 ou mais missões",
-  fechamento: "[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/6. +{XP} XP.]",
+  // ajuste 2.6.1: N = só os Baús com % maior que zero
+  fechamento: "[RELATÓRIO CONCLUÍDO. META DOS BAÚS: {X}/{N}. +{XP} XP.]",
+  // ajuste 2.6.1: a avaliação do Sistema, logo abaixo da abertura (dura com a escolha, nunca com o caçador)
+  avaliacao: {
+    primeiro: "[AVALIAÇÃO DO SISTEMA: PRIMEIRO MÊS REGISTRADO. AGORA O SISTEMA CONHECE O SEU TERRENO.]",
+    saiuMais: "[AVALIAÇÃO DO SISTEMA: SAIU MAIS DO QUE ENTROU. ISSO VIRA MONSTRO SE NÃO FOR CORTADO AGORA.]",
+    mais: "[AVALIAÇÃO DO SISTEMA: VOCÊ FECHOU O MÊS MAIS FORTE QUE {MÊS ANTERIOR}: SOBRARAM {DIF} A MAIS.]",
+    menos: "[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR BRECHA FOI {CATEGORIA}: {N} IMPULSOS. O PRÓXIMO MÊS COMEÇA AGORA.]",
+    menosSemImpulso: "[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR SAÍDA FOI {CATEGORIA}. O PRÓXIMO MÊS COMEÇA AGORA.]",
+  },
   lista: "[RELATÓRIOS]",
   voltar: "VOLTAR AO OURO",
 };
@@ -832,4 +852,26 @@ export const exame = {
   dias: "14 dias com registro ({N}/14)",
   fazer: "FAZER O EXAME",
   concluido: "[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]",
+  // ajuste 2.6.1: cerimônia do rank (tela cheia)
+  cerimonia: "Você provou constância: 14 dias registrando a própria vida. Poucos passam do primeiro mês. Você passou.",
+  proximo: "PRÓXIMO EXAME: RANK {RANK} · nível {NÍVEL} · {CONDIÇÕES}",
+  continuar: "CONTINUAR",
+  rankAlcancado: "Rank {RANK}",
+};
+
+// Próximos exames (Livro 4.2): rank atual -> o que falta para o seguinte.
+export const proximosExames = {
+  D: { rank: "C", nivel: 25, condicoes: "4 áreas em D ou mais · 1º Soldado Sombra" },
+  C: { rank: "B", nivel: 45, condicoes: "5 áreas em C ou mais · Baú de Longo Prazo iniciado" },
+  B: { rank: "A", nivel: 70, condicoes: "6 áreas em B ou mais · 1 Portal Oculto concluído" },
+  A: { rank: "S", nivel: 100, condicoes: "7 áreas em A ou mais · Declaração de Propósito revisada" },
+};
+
+// ---- Ajuste 2.6.1: histórico do CORPO por mês ----
+export const corpoHistorico = {
+  mes: "{MÊS} {ANO} · {TREINOS} · {DESCANSOS} · carga {TOTAL}",
+  treinos: "{N} treinos",
+  treino: "{N} treino",
+  descansos: "{N} descansos",
+  descanso: "{N} descanso",
 };

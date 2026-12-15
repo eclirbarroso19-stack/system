@@ -10,6 +10,7 @@ import { testesAjuste241 } from "./testes-ajuste241.js";
 import { testesMonstros } from "./testes-monstros.js";
 import { testesAjuste251 } from "./testes-ajuste251.js";
 import { testesRelatorio } from "./testes-relatorio.js";
+import { testesAjuste261 } from "./testes-ajuste261.js";
 import { testesTeste } from "./testes-teste.js";
 import { testesTreino } from "./testes-treino.js";
 import { testesTeto } from "./testes-teto.js";
@@ -327,7 +328,7 @@ testes.push(
   } },
 );
 
-testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas, ...testesBaus, ...testesDungeon, ...testesAjuste241, ...testesMonstros, ...testesAjuste251, ...testesRelatorio);
+testes.push(...testesMigracao, ...testesTeste, ...testesFofa, ...testesEspelho, ...testesCartas, ...testesBaus, ...testesDungeon, ...testesAjuste241, ...testesMonstros, ...testesAjuste251, ...testesRelatorio, ...testesAjuste261);
 testes.push(...testesRaid);
 testes.push(...testesDeslocamento);
 testes.push(...testesOuro);

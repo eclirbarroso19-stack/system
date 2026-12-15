@@ -103,7 +103,7 @@ export const testesAjuste251 = [
     igual(chaves(visto, "2026-12-11"), "2026-12-12:1");
     igual(textoDoAviso(visto, avisosPendentes([visto], [], "2026-12-11")[0]), "[ALERTA DO SISTEMA: CARTÃO ATACA AMANHÃ. PARCELA DE R$ 150,00.]");
     igual(chaves(divida({ avisos: ["2026-12-12:5", "2026-12-12:1"] }), "2026-12-11"), "");
-    igual(chaves(divida(), "2026-12-12"), ""); // no próprio dia não há texto
+    igual(chaves(divida(), "2026-12-12"), "2026-12-12:0"); // ajuste 2.6.1: no próprio dia o aviso é o ATACA HOJE
     igual(chaves(divida({ vencimentoDia: undefined }), "2026-12-11"), "");
     igual(chaves(divida({ hp: 0 }), "2026-12-11"), "");
     igual(textoDoAviso(divida({ parcelaCentavos: 0 }), { tipo: "antes", dias: 1, venc: "2026-12-12" }), "[ALERTA DO SISTEMA: CARTÃO ATACA AMANHÃ.]");

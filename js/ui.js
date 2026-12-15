@@ -148,3 +148,19 @@ export function levelUp(nivel, texto) {
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   return { fechar };
 }
+
+// Cerimônia do Rank (ajuste 2.6.1): tela cheia no estilo do LEVEL UP, com a letra do novo rank grande, na cor dele.
+// Só o S brilha (Livro 16.3). linhas: [{ texto, classe }]. A letra sempre aparece escrita.
+export function cerimoniaDeRank(rank, { mensagem, texto, proximo, botaoTexto = "CONTINUAR" }) {
+  const fundo = el("div", { class: "levelup cerimonia-rank", role: "alertdialog", "aria-label": mensagem }, [
+    letraRank(rank, "cerimonia-letra"),
+    el("div", { class: "msg-sistema", texto: mensagem }),
+    ...(texto ? [el("p", { class: "cerimonia-texto", texto })] : []),
+    ...(proximo ? [el("p", { class: "cerimonia-proximo", texto: proximo })] : []),
+  ]);
+  const fechar = () => fundo.remove();
+  fundo.append(botao(botaoTexto, "primario", fechar));
+  document.body.append(fundo);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  return { fechar };
+}

@@ -1,6 +1,7 @@
 // Os 6 Baús do Caçador e a Dungeon do Ouro (Livro 7.1 e 7.1.1). Regras puras, sem DOM e sem banco.
 // Os Baús são envelopes de mentira: o app só anota de quem é cada pedaço. Dinheiro em centavos.
-import { nomesBaus, andaresDungeon } from "../textos-v2.js";
+import { nomesBaus, andaresDungeon, dungeon as textosDungeon } from "../textos-v2.js";
+import { preencher } from "../textos.js";
 import { resumoPeriodo, mesDoDia, somarMes } from "./ouro.js";
 
 export const BAUS = nomesBaus;
@@ -196,6 +197,28 @@ export const destinosDaSobra = (config) => ["liberdade", "longoPrazo", ...(temGu
 // ---- Dungeon do Ouro ----
 export const ANDARES = andaresDungeon;
 export const MESES_PARA_RESERVA = 3;
+
+// A escada da Dungeon (ajuste 2.6.1): 5 degraus. estado: "concluido" ✓ · "atual" ▶ · "proximo" (aberto, ainda não chegou)
+// · "trancado" 🔒 (4 e 5 na v2, mesmo quando o andar salvo já é 4: o degrau só destranca na versão futura).
+export function degrausDaEscada(andar) {
+  return ANDARES.map((a) => {
+    const estado = a.cadeado ? "trancado" : a.numero < andar ? "concluido" : a.numero === andar ? "atual" : "proximo";
+    return { numero: a.numero, curto: a.curto, cor: a.cor, estado, marca: { concluido: "✓", atual: "▶", trancado: "🔒", proximo: "" }[estado] };
+  });
+}
+
+// Texto alternativo da escada (quem não enxerga a cor nem a forma).
+export function textoDaEscada(andar) {
+  const degraus = degrausDaEscada(andar);
+  const atual = ANDARES[andar - 1];
+  if (atual?.cadeado) return preencher(textosDungeon.escadaNoTrancado, { N: atual.numero, NOME: atual.nome });
+  const lista = (estado) => degraus.filter((d) => d.estado === estado).map((d) => d.numero).join(", ");
+  return [
+    preencher(textosDungeon.escada, { N: andar, NOME: atual.nome }),
+    lista("concluido") && preencher(textosDungeon.escadaConcluidos, { LISTA: lista("concluido") }),
+    lista("trancado") && preencher(textosDungeon.escadaTrancados, { LISTA: lista("trancado") }),
+  ].filter(Boolean).join(" ");
+}
 
 // Quantos meses seguidos, terminando no mês passado, fecharam com sobra no Registro do Ouro.
 export function mesesComSobra(lancamentos, mesAtual) {

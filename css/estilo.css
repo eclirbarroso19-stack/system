@@ -142,6 +142,11 @@ body.sem-menu main#tela { padding-bottom: 32px; }
 .contagem { font-family: var(--fonte-titulo); font-size: 2rem; color: var(--azul); text-align: center; margin: 8px 0; }
 .levelup { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; background: radial-gradient(circle, #2a0f66ee, #0A0A12f2); animation: fade 300ms ease-out; }
 .levelup-numero { font-family: var(--fonte-titulo); font-size: 9rem; line-height: 1; color: var(--azul); text-shadow: 0 0 30px var(--azul), 0 0 70px var(--roxo); animation: crescer 900ms cubic-bezier(.2, 1.4, .4, 1); }
+/* Cerimônia do Rank (ajuste 2.6.1): a letra grande na cor do rank; só o S brilha */
+.levelup.cerimonia-rank { overflow-y: auto; text-align: center; }
+.rank-letra.cerimonia-letra { font-size: 9rem; line-height: 1; animation: crescer 900ms cubic-bezier(.2, 1.4, .4, 1); }
+.cerimonia-texto { margin: 0; max-width: 340px; font-size: 1.1rem; line-height: 1.4; }
+.cerimonia-proximo { margin: 0; max-width: 340px; font-size: 0.9rem; color: var(--texto2); letter-spacing: 0.5px; }
 @keyframes crescer { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .msg-fila { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 .msg-fila .msg-sistema { flex: 1; margin: 0; }
@@ -189,6 +194,12 @@ body.sem-menu main#tela { padding-bottom: 32px; }
 .slider { flex: 1; height: 48px; accent-color: var(--roxo); }
 .linha-hist { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #1d1d33; font-size: 0.95rem; }
 .linha-hist span:last-child { color: var(--texto2); text-align: right; }
+/* Histórico do CORPO por mês (ajuste 2.6.1) */
+.mes-hist { border-top: 1px solid #2a2a44; }
+.mes-hist-titulo { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 700; color: var(--texto); list-style: none; }
+.mes-hist-titulo::-webkit-details-marker { display: none; }
+.mes-hist-titulo::before { content: "▸"; color: var(--azul); flex-shrink: 0; }
+.mes-hist[open] > .mes-hist-titulo::before { content: "▾"; }
 a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .cvv { border: 0; cursor: pointer; max-width: calc(100vw - 24px); text-align: left; position: fixed; right: 12px; bottom: calc(var(--alt-menu) + 12px + env(safe-area-inset-bottom)); z-index: 12; display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--perigo); color: #fff; font-family: var(--fonte-titulo); font-size: 0.75rem; letter-spacing: 1px; text-decoration: none; box-shadow: 0 0 14px #FF3B5C88; }
 .humores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -248,9 +259,19 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 
 /* ---- Dungeon do Ouro e Baús (etapa 2.4) ---- */
 .andar .desc { margin: 8px 0; }
-.andares { list-style: none; margin: 0; padding: 0; }
-.andares li { padding: 3px 0; color: var(--texto2); }
-.andares li.atual { color: var(--azul); font-weight: 700; }
+/* Escada da Dungeon (ajuste 2.6.1): 5 degraus que sobem da esquerda para a direita (cabe em 320 px) */
+.escada { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; align-items: flex-end; gap: 4px; }
+.degrau { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 4px; }
+.degrau-bloco { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding-top: 4px; box-sizing: border-box;
+  border-radius: 6px 6px 0 0; background: #1b1b2e; background: color-mix(in srgb, var(--cor) 22%, #12121F); border: 2px solid var(--cor); border-bottom-width: 0; color: var(--texto); }
+.degrau-marca { min-height: 1.1em; font-size: 0.9rem; line-height: 1.1; }
+.degrau-numero { font-family: var(--fonte-titulo); font-size: 1.1rem; line-height: 1; }
+.degrau-nome { text-align: center; font-size: 0.7rem; font-weight: 700; line-height: 1.1; color: var(--texto2); overflow-wrap: anywhere; }
+.degrau.proximo .degrau-bloco { opacity: 0.6; }
+.degrau.concluido .degrau-bloco { background: color-mix(in srgb, var(--cor) 38%, #12121F); }
+.degrau.atual .degrau-bloco { background: color-mix(in srgb, var(--cor) 45%, #12121F); box-shadow: 0 0 12px var(--cor), 0 0 24px color-mix(in srgb, var(--cor) 55%, transparent); }
+.degrau.atual .degrau-nome { color: var(--texto); }
+.degrau.trancado { opacity: 0.4; }
 .andar .aviso { margin: 8px 0 0; font-size: 0.85rem; }
 .bau-valor { margin: 2px 0 8px; font-weight: 700; font-size: 1.2rem; }
 .bau-valor.negativo { color: var(--perigo); }

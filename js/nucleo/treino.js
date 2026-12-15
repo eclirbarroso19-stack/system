@@ -1,5 +1,8 @@
 // Regras de treino, Fadiga, MP e Checagem de Segurança (Livro 2.2, 6.1, 7.2). Lógica pura, sem DOM e sem banco.
 import { somarDias, diaDaSemana } from "./dia.js";
+import { mesDoDia, nomeDoMes } from "./ouro.js";
+import { corpoHistorico as textos } from "../textos-v2.js";
+import { preencher } from "../textos.js";
 
 // Dias padrão de treino: segunda, quarta e sexta (0 = domingo ... 6 = sábado).
 export const DIAS_TREINO_PADRAO = [1, 3, 5];
@@ -92,4 +95,32 @@ export function podeDescansar(diasTreino, dia) {
 export function faltouTreinoPlanejado(dia, diasTreino, treinosDoDia, teveDescanso = false) {
   const planejado = diasTreinoEfetivos(diasTreino).includes(diaDaSemana(dia));
   return planejado && (treinosDoDia || []).length === 0 && !teveDescanso;
+}
+
+// ---- Histórico por mês (ajuste 2.6.1) ----
+// Agrupa os registros (treinos e descansos) por mês, do mais novo ao mais antigo; dentro do mês, o mais recente primeiro.
+// Devolve [{ ym, itens, treinos, descansos, carga }]. Meses sem registro não aparecem.
+export function agruparPorMes(registros) {
+  const meses = new Map();
+  for (const t of registros || []) {
+    const ym = mesDoDia(t.dia);
+    const g = meses.get(ym) || { ym, itens: [], treinos: 0, descansos: 0, carga: 0 };
+    g.itens.push(t);
+    if (t.recuperacao) g.descansos++;
+    else { g.treinos++; g.carga += cargaTreino(t.esforco, t.minutos); }
+    meses.set(ym, g);
+  }
+  for (const g of meses.values()) g.itens.sort((a, b) => (b.dia < a.dia ? -1 : b.dia > a.dia ? 1 : (b.quando || 0) - (a.quando || 0)));
+  return [...meses.values()].sort((a, b) => (a.ym < b.ym ? 1 : -1));
+}
+
+// "Dezembro 2026 · 8 treinos · 2 descansos · carga 1.240" (com 1: "1 treino", "1 descanso")
+export function tituloDoMes(g) {
+  const [mes, , ano] = nomeDoMes(g.ym).split(" ");
+  return preencher(textos.mes, {
+    "MÊS": mes, ANO: ano,
+    TREINOS: preencher(g.treinos === 1 ? textos.treino : textos.treinos, { N: g.treinos }),
+    DESCANSOS: preencher(g.descansos === 1 ? textos.descanso : textos.descansos, { N: g.descansos }),
+    TOTAL: g.carga,
+  });
 }

@@ -1,5 +1,5 @@
 // Tela STATUS: ficha do caçador, radar, áreas e atributos.
-import { el, barra, botao, letraRank } from "../ui.js";
+import { el, barra, botao, letraRank, cerimoniaDeRank } from "../ui.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { lerMP } from "../nucleo/saude.js";
 import { nivelDe, AREAS, areasMaisFracas, aplicarTetoDiagnostico } from "../nucleo/regras.js";
@@ -11,8 +11,7 @@ import { radar } from "../radar.js";
 import { servicoFofa } from "../nucleo/fofa.js";
 import { secaoFofa } from "../fofa-ui.js";
 import { criarLigador } from "../rascunho-ui.js";
-import { servicoExame } from "../nucleo/exame.js";
-import { celebrar } from "../monstros-ui.js";
+import { servicoExame, EXAME_D, textoDoProximoExame } from "../nucleo/exame.js";
 import { preencher } from "../textos.js";
 
 const NOMES_ATRIBUTO = {
@@ -32,8 +31,10 @@ function cartaoExame({ condicoes, dias, liberado }, aoPromover) {
   const fazer = botao(textosExame.fazer, "primario", async () => {
     fazer.disabled = true;
     if (!(await servicoExame.fazer())) return;
-    celebrar("🏆", [textosExame.concluido]);
-    await aoPromover();
+    await aoPromover(); // o STATUS por baixo já mostra o novo rank
+    cerimoniaDeRank(EXAME_D.para, {
+      mensagem: textosExame.concluido, texto: textosExame.cerimonia, proximo: textoDoProximoExame(EXAME_D.para), botaoTexto: textosExame.continuar,
+    });
   });
   return el("div", { class: "cartao destaque-noite exame" }, [
     el("h2", { class: "subtitulo-azul", texto: textosExame.titulo }),

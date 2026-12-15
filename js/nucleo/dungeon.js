@@ -284,7 +284,7 @@ export function criarServicoDungeon(banco) {
     avisoVisto(id, chave) {
       return emOrdem(async () => {
         const m = await obterMonstro(id);
-        if (m) await banco.gravarJuntos({ dividas: [{ ...m, avisos: [...(m.avisos || []), chave].slice(-6) }] });
+        if (m) await banco.gravarJuntos({ dividas: [{ ...m, avisos: [...(m.avisos || []), chave].slice(-8) }] });
       });
     },
     // Só o jogador marca atraso (AINDA NÃO). Não conta como conferência do HP.
