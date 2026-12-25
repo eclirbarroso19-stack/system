@@ -1,10 +1,13 @@
-// Aviso de vencimento dos monstros (ajuste 2.5.1): tela cheia, um de cada vez.
+// Aviso de vencimento dos monstros (ajuste 2.5.1): tela cheia, um de cada vez. Depois deles, os Contratos (etapa 3.1):
+// todos juntos numa tela só, cada um com a frase e o JÁ PAGUEI, e um FECHAR no fim.
 // Só existe com o app aberto (sem notificação do celular, decisão da v1).
 import { el, botao, mensagemSistema, levelUp } from "./ui.js";
 import { lerMeta, gravarMeta } from "./nucleo/db.js";
 import { lerCacador } from "./nucleo/cacador.js";
 import { servicoDungeon } from "./nucleo/dungeon.js";
 import { textoDoAviso, pedidoDePagamento } from "./nucleo/vencimento.js";
+import { servicoContratos, textoDoAviso as textoDoAvisoContrato, pedidoDePagamento as pedidoDeContrato } from "./nucleo/contratos.js";
+import { telaDosContratos } from "./contratos-ui.js";
 import { rotaAceitaAviso } from "./nucleo/backup.js";
 import { diaDoJogo } from "./nucleo/dia.js";
 import { celebrar } from "./monstros-ui.js";
@@ -17,7 +20,7 @@ let ocupado = false; // há um aviso na tela (ou o + GASTO aberto por ele)
 let tela = null;
 let pagamentoPedido = null;
 
-// O JÁ PAGUEI pede o + GASTO; a tela OURO atende.
+// O JÁ PAGUEI pede o + GASTO; a tela OURO atende. Vale para monstros ({ monstroId, vencimento }) e contratos ({ contratoId, contratoVencimento }).
 export function pegarPagamento() {
   const pedido = pagamentoPedido;
   pagamentoPedido = null;
@@ -58,14 +61,41 @@ function abrirTela(monstro, aviso, proximo) {
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
 
+async function terminarFila() {
+  await gravarMeta(CHAVE_DIA_DOS_AVISOS, diaDoJogo());
+  ocupado = false;
+}
+
+// Os contratos que faltam, todos juntos. Sem nenhum, a fila termina. FECHAR marca como vistos os que estavam na tela.
+async function telaDeContratos() {
+  const avisos = await servicoContratos.avisosPendentes();
+  const { contratos } = avisos.length ? await servicoContratos.estado() : { contratos: [] };
+  if (!avisos.length || !avisos.some((a) => contratos.some((c) => c.id === a.id))) return terminarFila();
+  const sair = async (depois) => {
+    tela.remove();
+    tela = null;
+    await depois();
+  };
+  tela = telaDosContratos(avisos, contratos, textoDoAvisoContrato, {
+    aoPagar: (contrato, aviso) => sair(async () => {
+      pagamentoPedido = pedidoDeContrato(contrato, aviso.venc, telaDeContratos); // depois do + GASTO a tela volta com os que faltam
+      if (location.hash.startsWith("#ouro")) redesenharTela();
+      else location.hash = "#ouro";
+    }),
+    aoFechar: () => sair(async () => {
+      await servicoContratos.avisosVistos(avisos.map(({ id, chave }) => ({ id, chave })));
+      await terminarFila();
+    }),
+  });
+  tela.hidden = !rotaAceitaAviso(location.hash);
+  document.body.append(tela);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
 async function proximoDaFila() {
   const [aviso] = await servicoDungeon.avisosDeVencimento();
   const monstro = aviso && (await servicoDungeon.estado()).monstros.find((m) => m.id === aviso.id);
-  if (!monstro) {
-    await gravarMeta(CHAVE_DIA_DOS_AVISOS, diaDoJogo());
-    ocupado = false;
-    return;
-  }
+  if (!monstro) return telaDeContratos(); // primeiro os monstros, um por um; depois os contratos
   abrirTela(monstro, aviso, proximoDaFila);
 }
 

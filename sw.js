@@ -16,6 +16,8 @@ const ARQUIVOS = [
   "./js/ui.js",
   "./js/nucleo/dia.js",
   "./js/nucleo/maestria.js",
+  "./js/nucleo/contratos.js",
+  "./js/contratos-ui.js",
   "./js/nucleo/db.js",
   "./js/nucleo/migracoes.js",
   "./js/nucleo/baus.js",

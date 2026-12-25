@@ -63,7 +63,8 @@ export const SEM_PERGUNTA_DE_IMPULSO = ["doacao", "dividas"];
 // bau (só gasto) e distribuicao (só entrada) são guardados quando informados (etapa 2.4).
 // monstroId e dano (quanto do HP este gasto tirou) só existem em "Dívidas e parcelas" (etapa 2.5).
 // vencimento: a parcela que o JÁ PAGUEI do aviso quitou (ajuste 2.5.1).
-export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao, monstroId, dano, vencimento }, dia, quando) {
+// contratoId e contratoVencimento ("AAAA-MM-DD"): o gasto que paga um Contrato (etapa 3.1); um lançamento só, como qualquer gasto.
+export function criarLancamento({ tipo, valorCentavos, categoria, essencial = null, impulso = false, nota = "", bau, distribuicao, monstroId, dano, vencimento, contratoId, contratoVencimento }, dia, quando) {
   if (tipo !== "saida" && tipo !== "entrada") throw new Error("Tipo inválido.");
   if (!Number.isInteger(valorCentavos) || valorCentavos <= 0) throw new Error("Valor inválido.");
   const cat = categoriaPorId(tipo, categoria);
@@ -77,6 +78,7 @@ export function criarLancamento({ tipo, valorCentavos, categoria, essencial = nu
     ...(ehSaida && bau !== undefined ? { bau } : {}),
     ...(ehSaida && categoria === "dividas" && monstroId ? { monstroId, ...(dano === undefined ? {} : { dano }), ...(vencimento ? { vencimento } : {}) } : {}),
     ...(!ehSaida && distribuicao ? { distribuicao } : {}),
+    ...(ehSaida && contratoId && contratoVencimento ? { contratoId, contratoVencimento } : {}),
   };
 }
 
@@ -193,7 +195,8 @@ export function nomeDoMes(ym) {
 export function aplicarEdicao(atual, mudancas = {}) {
   const base = { ...atual };
   // outra categoria: o Baú volta a vir dela. Outro valor de entrada: a divisão antiga não vale mais.
-  if (mudancas.categoria && mudancas.categoria !== atual.categoria) delete base.bau;
+  // trocar a categoria também solta o gasto do Contrato que ele pagava (mudar valor, data ou nota mantém).
+  if (mudancas.categoria && mudancas.categoria !== atual.categoria) { delete base.bau; delete base.contratoId; delete base.contratoVencimento; }
   if (atual.tipo === "entrada" && mudancas.valorCentavos !== undefined && mudancas.valorCentavos !== atual.valorCentavos) delete base.distribuicao;
   if (mudancas.monstroId !== undefined && mudancas.monstroId !== atual.monstroId) delete base.vencimento;
   const dados = { ...base, ...mudancas };

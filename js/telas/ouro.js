@@ -3,10 +3,12 @@ import { el, botao, barra, mensagemSistema, toast, levelUp, telaCheia } from "..
 import { listarEntreDias } from "../nucleo/db.js";
 import { lerDia, lerCacador } from "../nucleo/cacador.js";
 import { espelhoDisponivel, servicoEspelho } from "../nucleo/espelho.js";
-import { espelho as textosEspelho, dungeon as textosDungeon, monstros as textosMonstros } from "../textos-v2.js";
+import { espelho as textosEspelho, dungeon as textosDungeon, monstros as textosMonstros, contratos as textosContratos } from "../textos-v2.js";
 import { vivo } from "../nucleo/monstros.js";
 import { msgDaRetirada } from "../nucleo/reserva.js";
 import { cartaoReserva } from "../reserva-ui.js";
+import { secaoContratos } from "../contratos-ui.js";
+import { servicoContratos, contratosEmAberto } from "../nucleo/contratos.js";
 import { secaoMonstros, cartaoConferencia, perguntaMonstro, celebrar } from "../monstros-ui.js";
 import { BAUS, bausDeGastoDaConfig, destinosDaSobra, bauDaCategoria, bauDoLancamento, temGuerraAtiva, temGuerraNoHistorico } from "../nucleo/baus.js";
 import { servicoDungeon } from "../nucleo/dungeon.js";
@@ -52,6 +54,7 @@ export async function montar(elemento) {
   let modo; // ordem de ataque
   let golpe = null; // último ataque: o HP desce animado no próximo desenho
   let reserva = null;
+  let contratos = { contratos: [], lancamentos: [] }; // os Contratos e os gastos (para saber o que já foi pago)
 
   // Mensagens do Sistema depois de salvar/editar/apagar.
   function mostrarResultado(r, lancamento) {
@@ -209,7 +212,7 @@ export async function montar(elemento) {
   }
 
   // Fluxo rápido: valor -> categoria -> (essencial e Baú se "Outros") -> impulso (só gasto).
-  // pagamento (JÁ PAGUEI do aviso de vencimento): já é Dívidas e parcelas naquele monstro, só falta o valor.
+  // pagamento (JÁ PAGUEI do aviso de vencimento): já é Dívidas e parcelas naquele monstro, ou o gasto de um Contrato, só falta o valor.
   function novoLancamento(tipo, pagamento = null) {
     const ehSaida = tipo === "saida";
     const j = telaCheia(ehSaida ? "NOVO GASTO" : "NOVA ENTRADA", pagamento?.aoFechar);
@@ -231,14 +234,16 @@ export async function montar(elemento) {
         }
         valorCentavos = v;
         dataEscolhida = data.value === hojeAgora ? null : data.value;
-        if (pagamento) salvar({ categoria: "dividas", monstroId: pagamento.monstroId, vencimento: pagamento.vencimento });
+        if (pagamento?.contratoId) salvar({ categoria: pagamento.categoria, impulso: false, contratoId: pagamento.contratoId, contratoVencimento: pagamento.contratoVencimento });
+        else if (pagamento) salvar({ categoria: "dividas", monstroId: pagamento.monstroId, vencimento: pagamento.vencimento });
         else passoCategoria();
       };
       campo.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); });
-      const alvo = pagamento && monstros.find((m) => m.id === pagamento.monstroId);
+      const alvo = pagamento && !pagamento.contratoId && monstros.find((m) => m.id === pagamento.monstroId);
       if (pagamento?.valorCentavos) campo.value = valorNoCampo(pagamento.valorCentavos);
       j.corpo.replaceChildren(
         ...(alvo ? [el("p", { class: "pergunta-area", texto: `👹 ${alvo.nome} · ${categoriaPorId("saida", "dividas").nome}` })] : []),
+        ...(pagamento?.contratoId ? [el("p", { class: "pergunta-area", texto: preencher(textosContratos.pagamento, { NOME: pagamento.nome, CATEGORIA: categoriaPorId("saida", pagamento.categoria).nome }) })] : []),
         el("label", { class: "rotulo", texto: "Quanto foi? (R$)" }), campo,
         el("label", { class: "rotulo", texto: "Data" }), data,
         erro, botao("OK", "primario", ok),
@@ -258,8 +263,28 @@ export async function montar(elemento) {
       j.corpo.replaceChildren(el("p", { class: "valor-grande", texto: formatarReais(valorCentavos) }), el("p", { class: "rotulo", texto: "Categoria" }), grade);
     }
 
+    // B7: contrato dessa categoria com vencimento em aberto? Pergunta antes do impulso.
     function escolheu(cat) {
       if (!ehSaida) return salvar({ categoria: cat.id });
+      const abertos = contratosEmAberto(contratos.contratos, contratos.lancamentos, cat.id, diaDoJogo());
+      if (abertos.length) return passoContrato(cat, abertos);
+      seguir(cat);
+    }
+
+    // [É O PAGAMENTO DE UM CONTRATO?]: um botão por contrato e "NÃO, É OUTRO GASTO" (o caminho normal).
+    // Escolheu um: grava como o JÁ PAGUEI, sem perguntar de impulso, no vencimento atrasado (se houver) ou no próximo.
+    function passoContrato(cat, abertos) {
+      const opcoes = abertos.map(({ contrato, aberto }) => {
+        const b = botao(preencher(textosContratos.contrato, { NOME: contrato.nome }), "", () => salvar({ categoria: cat.id, impulso: false, contratoId: contrato.id, contratoVencimento: aberto.venc }));
+        b.classList.add("opcao");
+        return b;
+      });
+      const outro = botao(textosContratos.outroGasto, "fantasma", () => seguir(cat));
+      outro.classList.add("opcao");
+      j.corpo.replaceChildren(mensagemSistema(textosContratos.pergunta), el("div", { class: "opcoes" }, [...opcoes, outro]));
+    }
+
+    function seguir(cat) {
       if (cat.essencialPadrao === null) return passoEssencial(cat);
       if (cat.id === "dividas" && config && monstros.some(vivo)) return passoMonstro(cat);
       if (SEM_PERGUNTA_DE_IMPULSO.includes(cat.id)) return salvar({ categoria: cat.id, impulso: false });
@@ -398,8 +423,11 @@ export async function montar(elemento) {
     if (await servicoDungeon.abrirSelado()) conquistas.push(textosDungeon.seladoAberto);
     const estado = await servicoDungeon.estado();
     ({ config, monstros, modo, reserva } = estado);
+    contratos = await servicoContratos.estado();
     return { virada, andar, estado };
   }
+
+  const doContrato = () => secaoContratos(contratos, { aoMudar: desenhar, aoPagar: (pedido) => novoLancamento("saida", pedido) });
 
   async function desenhar() {
     const { virada, andar, estado } = await lerDungeon();
@@ -432,9 +460,11 @@ export async function montar(elemento) {
     if (config) {
       partes.push(...secaoBaus(estado, { mudou: desenhar, movimento: aposMovimento }));
       partes.push(...secaoMonstros(estado, { aoMudar: aposMonstro, golpe }));
+      partes.push(...doContrato());
       const daReserva = cartaoReserva(estado, andar?.andar, { aoMudar: aposMonstro, movimento: aposMovimento });
       if (daReserva) partes.push(daReserva);
     }
+    if (!config) partes.push(...doContrato()); // sem os Baús não há Monstros: os Contratos ficam no mesmo lugar da tela
     const doEspelho = await cartaoEspelho();
     if (doEspelho) partes.push(doEspelho);
 

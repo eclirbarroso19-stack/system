@@ -1,10 +1,11 @@
 // Dados FICTÍCIOS para o modo de teste (?teste=1). Nunca roda no app real.
-import { obter, salvar, adicionar, apagar, listar, listarPorDia, gravarJuntos, emModoTeste } from "./db.js";
+import { obter, salvar, adicionar, apagar, listar, listarPorDia, gravarJuntos, emModoTeste, lerMeta, gravarMeta } from "./db.js";
 import { diaDoJogo, somarDias } from "./dia.js";
 import { criarDiaVazio, avaliarDia, MISSOES_V1 } from "./regras.js";
 import { criarLancamento, criarMovimento, ehMovimento, mesDoDia, somarMes, resumoPeriodo } from "./ouro.js";
 import { PERFIS, distribuir, bauDaCategoria, temGuerraAtiva, saldoDoMes } from "./baus.js";
 import { criarMonstro } from "./monstros.js";
+import { criarContrato, CHAVE_CONTRATOS } from "./contratos.js";
 import { podeDescansar } from "./treino.js";
 import { AREAS, nivelDe, xpParaProximo } from "./regras.js";
 import { novoRegistro, responder, aplicarPortalNoCacador, servicoTeste } from "./teste.js";
@@ -106,6 +107,36 @@ export function monstrosFicticios(hoje) {
     { nome: "Cartão (fictício)", tipo: "cartao", hp: 360000, parcelaCentavos: 50000, juros: 12, atrasada: true },
   ].map((m, i) => ({ ...criarMonstro(m, dia, horaDoDia(dia, 10 + i)), conferidoMes: mesDoDia(hoje) }))
     .map((m, i) => (i < VENCIMENTOS_FICTICIOS.length ? comVencimento(m, VENCIMENTOS_FICTICIOS[i], hoje) : m));
+}
+
+// 3 contratos fictícios (etapa 3.1) para testar a seção CONTRATOS e os avisos: "Curso" (Educação, vence em 5 dias, R$ 250,00),
+// "Internet" (Contas da casa, amanhã, R$ 100,00) e "Luz" (Contas da casa, amanhã, sem valor). Puro: nascem hoje.
+export function contratosFicticios(hoje) {
+  const dia = (emDias) => Number(somarDias(hoje, emDias).slice(8));
+  return [
+    { nome: "Curso", categoria: "educacao", vencimentoDia: dia(5), valorCentavos: 25000 },
+    { nome: "Internet", categoria: "contas", vencimentoDia: dia(1), valorCentavos: 10000 },
+    { nome: "Luz", categoria: "contas", vencimentoDia: dia(1), valorCentavos: 0 },
+  ].map((c, i) => criarContrato(c, hoje, i + 1));
+}
+
+// Cria os contratos que faltam; os que já existem (mesmo nome) só têm o vencimento renovado e os avisos zerados.
+async function gerarContratosFicticios(hoje) {
+  const novos = contratosFicticios(hoje);
+  const atuais = (await lerMeta(CHAVE_CONTRATOS)) || [];
+  let proximo = atuais.reduce((m, c) => Math.max(m, c.id || 0), 0) + 1;
+  let criados = 0;
+  const lista = atuais.map((c) => {
+    const f = novos.find((x) => x.nome === c.nome);
+    return f ? { ...c, vencimentoDia: f.vencimentoDia, vencimentoDesde: hoje, avisos: [] } : c;
+  });
+  for (const f of novos) {
+    if (atuais.some((c) => c.nome === f.nome)) continue;
+    lista.push({ ...f, id: proximo++ });
+    criados++;
+  }
+  await gravarMeta(CHAVE_CONTRATOS, lista);
+  return criados;
 }
 
 // Garante gasto em Necessidades e sobra nos 3 meses fechados, para a Dungeon chegar à Reserva.
@@ -211,7 +242,7 @@ export async function prepararExameFicticio() {
 }
 
 // Preenche os 30 dias anteriores a hoje, os Baús, 3 monstros e um teste completo pela metade. Só acrescenta
-// o que falta: tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, monstros, teste }.
+// o que falta: tocar de novo não duplica. Devolve { dias, ouro, treinos, checkins, monstros, contratos, teste }.
 export async function gerarDadosFicticios() {
   if (!emModoTeste()) throw new Error("Só no modo de teste.");
   const hoje = diaDoJogo();
@@ -238,6 +269,7 @@ export async function gerarDadosFicticios() {
   }
   await gerarBausFicticios(hoje);
   criados.monstros = await gerarMonstrosFicticios(hoje);
+  criados.contratos = await gerarContratosFicticios(hoje);
   await apagar("meta", "avisosVencimentoDia"); // a fila de avisos vale de novo hoje
   await apagar("meta", "ultimoRelatorio"); // e o mês passado é fechado de novo, agora com dados
   criados.teste = await gerarTesteFicticio(hoje);

@@ -378,3 +378,18 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .condicoes .marca { color: var(--perigo); font-weight: 700; }
 .condicoes li.ok .marca { color: #2BE38B; }
 .msg-sistema .maestria, .carta-linha .maestria { font-size: inherit; letter-spacing: inherit; }
+
+/* Contratos (etapa 3.1) */
+.contratos-topo { margin: 0 0 8px; }
+.cartao.contrato { cursor: pointer; margin-bottom: 8px; min-height: 48px; }
+.cartao.contrato.atrasado { border-color: var(--perigo); }
+.contrato-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.contrato-nome { min-width: 0; overflow-wrap: anywhere; }
+.contrato-topo .tag { margin: 0; white-space: nowrap; }
+.contrato-linha { margin: 4px 0 0; }
+.levelup.aviso-contratos { border-color: var(--azul); justify-content: flex-start; }
+.aviso-contratos .contratos-caixa { margin: auto 0; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.aviso-contratos .conquista-icone { align-self: center; }
+.titulo-contratos { margin: 0; text-align: center; font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.1rem; letter-spacing: 2px; color: var(--azul); }
+.contrato-aviso { display: flex; flex-direction: column; gap: 8px; }
+.contrato-aviso .msg-sistema { margin: 0; }
