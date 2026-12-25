@@ -6,7 +6,7 @@
 
 **Atualizado em:** 25/12/2026
 **Etapa atual:** 3.1 (v2 concluída)
-**Próximo passo:** planejar a v3, começando pela Maestria das áreas (`v3/esboco.md`). Antes de atualizar no celular, fazer backup
+**Próximo passo:** terminar a etapa 3.1 (Maestria + Contratos), partes A a D, conforme `v3/3.1-maestria-contratos.md`. Antes de atualizar no celular, fazer backup
 
 ---
 

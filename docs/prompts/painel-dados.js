@@ -4,7 +4,7 @@
 window.PAINEL = {
   atualizadoEm: "25/12/2026",
   etapaAtual: "3.1",
-  proximoPasso: "Planejar a v3, começando pela Maestria das áreas (v3/esboco.md). Antes de atualizar no celular, fazer backup",
+  proximoPasso: "Terminar a etapa 3.1 (Maestria + Contratos), partes A a D, conforme v3/3.1-maestria-contratos.md. Antes de atualizar no celular, fazer backup",
   versoes: [
     {
       id: "0", nome: "Etapa 0", subtitulo: "Preparação",
@@ -43,13 +43,14 @@ window.PAINEL = {
     {
       id: "3", nome: "v3", subtitulo: "Corpo + Gestão",
       etapas: [
-        { id: "3.1", nome: "Árvore do Corpo (6 × 6)", dias: 5, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.2", nome: "3 modos + tela de treino", dias: 4, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.3", nome: "Exame do Corpo + Fadiga", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.4", nome: "Árvore do Destino + WOOP", dias: 4, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.5", nome: "Missões Principais + Raid de Foco", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.6", nome: "Conselho de Sexta + Pontos de Foco", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
-        { id: "3.7", nome: "Uso real e ajustes", dias: 5, status: "aberto", arquivo: "v3/esboco.md" }
+        { id: "3.1", nome: "Maestria + Contratos", dias: 3, status: "andamento", arquivo: "v3/3.1-maestria-contratos.md" },
+        { id: "3.2", nome: "Escada por músculo + mapa do corpo", dias: 6, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.3", nome: "Tela de treino, 3 modos + cartão compartilhável", dias: 5, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.4", nome: "Exame do Corpo + Fadiga", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.5", nome: "Árvore do Destino + WOOP", dias: 4, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.6", nome: "Missões Principais + expediente", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.7", nome: "Conselho de Sexta + Pontos de Foco", dias: 3, status: "aberto", arquivo: "v3/esboco.md" },
+        { id: "3.8", nome: "Uso real e ajustes", dias: 5, status: "aberto", arquivo: "v3/esboco.md" }
       ]
     },
     {
