@@ -1,5 +1,6 @@
 // Radar das 7 áreas (Chart.js local, carregado só quando preciso).
 import { AREAS, corDoRank } from "./nucleo/regras.js";
+import { maestriaDoRank } from "./nucleo/maestria.js";
 import { fofa as textosFofa } from "./textos-v2.js";
 import { el } from "./ui.js";
 
@@ -94,6 +95,7 @@ export function graficoHumor(pontos) {
 }
 
 // ---- Carta EVOLUÇÃO (ajuste 2.3.1): linhas luminosas do ANTES ao HOJE ----
+// No eixo vai a Maestria em estrelas ("1★" a "6★"), na cor da faixa; a letra E–S fica só por dentro.
 const RANKS_NO_EIXO = [["E", 0, 20], ["D", 20, 40], ["C", 40, 60], ["B", 60, 75], ["A", 75, 90], ["S", 90, 100]];
 const SETAS = { subiu: "▲", caiu: "▼", igual: "" };
 
@@ -112,7 +114,7 @@ export function graficoEvolucao(pontos) {
     const semAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let progresso = semAnimacao ? 1 : 0; // quanto das linhas já foi desenhado, da esquerda para a direita
 
-    // Eixo Y: as faixas dos ranks, com a letra na cor do rank e a nota onde cada faixa começa.
+    // Eixo Y: as faixas das Maestrias, com as estrelas (1★ a 6★) na cor da faixa e a nota onde cada faixa começa.
     function eixoDosRanks({ ctx, chartArea: a, scales: { y } }) {
       ctx.save();
       ctx.textBaseline = "middle";
@@ -122,10 +124,10 @@ export function graficoEvolucao(pontos) {
         ctx.moveTo(a.left, y.getPixelForValue(de));
         ctx.lineTo(a.right, y.getPixelForValue(de));
         ctx.stroke();
-        ctx.font = "13px Audiowide, sans-serif";
+        ctx.font = "12px Audiowide, sans-serif";
         ctx.textAlign = "left";
         ctx.fillStyle = corDoRank(rank);
-        ctx.fillText(rank, 0, y.getPixelForValue((de + ate) / 2));
+        ctx.fillText(`${maestriaDoRank(rank).estrelas}★`, 0, y.getPixelForValue((de + ate) / 2));
         ctx.font = "10px Rajdhani, sans-serif";
         ctx.textAlign = "right";
         ctx.fillStyle = texto2;
@@ -195,7 +197,7 @@ export function graficoEvolucao(pontos) {
         maintainAspectRatio: false,
         animation: false,
         events: [],
-        layout: { padding: { left: 38, right: 44, top: 10 } },
+        layout: { padding: { left: 50, right: 44, top: 10 } },
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: {
           y: { min: 0, max: 100, display: false },

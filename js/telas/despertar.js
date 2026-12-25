@@ -1,5 +1,5 @@
 // Despertar Rápido: abertura, nome, honestidade, 7 perguntas e resultado.
-import { el, botao, barra, mensagemSistema, mensagemComRank } from "../ui.js";
+import { el, botao, barra, mensagemSistema, mensagemComRank, mensagemComMaestria } from "../ui.js";
 import { abertura, perguntasDespertar, resultadoDespertar, preencher } from "../textos.js";
 import { notaDaOpcao, notaDespertarRapido, aplicarTetoDiagnostico, rankDaNota, criarCacadorInicial, AREAS } from "../nucleo/regras.js";
 import { diaDoJogo } from "../nucleo/dia.js";
@@ -15,7 +15,7 @@ function ir(hash) {
   else location.hash = hash;
 }
 
-// arg === "refazer": só atualiza os ranks provisórios, sem mexer em XP, HP nem Cristais.
+// arg === "refazer": só atualiza as Maestrias provisórias, sem mexer em XP, HP nem Cristais.
 export async function montar(elemento, arg) {
   const refazer = arg === "refazer";
   const respostas = new Array(perguntasDespertar.length).fill(null);
@@ -144,7 +144,7 @@ export async function montar(elemento, arg) {
       const p = perguntasDespertar.find((q) => q.area === area);
       const dado = cacador.ranksArea[area];
       const modelo = dado.provisorio ? resultadoDespertar.area : resultadoDespertar.area.replace(" (PROVISÓRIO)", "");
-      lista.append(mensagemComRank(preencher(modelo, { "ÁREA": p.nome.toUpperCase(), RANK: "\u0001" }), dado.rank));
+      lista.append(mensagemComMaestria(preencher(modelo, { "ÁREA": p.nome.toUpperCase(), MAESTRIA: "\u0001" }), dado.rank));
       if (semAgendar) return;
       if (lista.children.length < AREAS.length) temporizador = setTimeout(revelarProxima, reduzido ? 300 : 1200);
       else temporizador = setTimeout(revelarFinal, reduzido ? 300 : 1200);

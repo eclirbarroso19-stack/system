@@ -1,5 +1,7 @@
 import { sistema } from "./textos.js";
 import { corDoRank } from "./nucleo/regras.js";
+import { maestriaDoRank } from "./nucleo/maestria.js";
+import { maestria as textosMaestria } from "./textos-v2.js";
 
 // Componentes reutilizáveis da interface.
 
@@ -120,6 +122,30 @@ export function mensagemComRank(texto, rank) {
   partes.forEach((p, i) => {
     caixa.append(p);
     if (i < partes.length - 1) caixa.append(letraRank(rank));
+  });
+  return caixa;
+}
+
+// Maestria de uma área (Livro 4.1): nome + 6 estrelas na cor de corDoRank, sem quebrar linha no meio.
+// Só a LENDA brilha (o mesmo brilho do S). Rank estranho: elemento vazio. estrelas:false mostra só o nome.
+export function seloMaestria(rank, { estrelas = true } = {}) {
+  const m = maestriaDoRank(rank);
+  const s = el("span", { class: `maestria sem-quebra${rank === "S" ? " rank-s" : ""}` });
+  if (!m) return s;
+  s.textContent = estrelas ? `${m.nome} ${m.texto}` : m.nome;
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", textosMaestria.aria.replace("{NOME}", m.nome).replace("{N}", String(m.estrelas)));
+  s.style.color = corDoRank(rank);
+  return s;
+}
+
+// Mensagem do Sistema em que o marcador \u0001 vira a Maestria (nome + estrelas) colorida. Para as áreas.
+export function mensagemComMaestria(texto, rank) {
+  const caixa = el("div", { class: "msg-sistema", role: "status" });
+  const partes = texto.split("\u0001");
+  partes.forEach((p, i) => {
+    caixa.append(p);
+    if (i < partes.length - 1) caixa.append(seloMaestria(rank));
   });
   return caixa;
 }

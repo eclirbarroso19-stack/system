@@ -1,5 +1,5 @@
 // Cartas da FOFA e carta do vilão pessoal (usadas no resultado do teste e no STATUS).
-import { el, botao, cartaNeon, letraRank, mensagemSistema } from "./ui.js";
+import { el, botao, cartaNeon, seloMaestria, mensagemSistema } from "./ui.js";
 import { botaoCvv } from "./cvv-ui.js";
 import { avisos, perguntasDespertar, preencher } from "./textos.js";
 import { fofa as t, espelho as textosEspelho } from "./textos-v2.js";
@@ -16,7 +16,8 @@ import { avisoRascunho } from "./rascunho-ui.js";
 export const dadosArea = (area) => perguntasDespertar.find((p) => p.area === area);
 const nomeArea = (area) => `${dadosArea(area).emoji} ${dadosArea(area).nome}`;
 const linha = (texto, classe = "") => el("p", { class: `carta-linha ${classe}`.trim(), texto });
-const linhaArea = ({ area, rank }) => el("p", { class: "carta-linha forte" }, [`${nomeArea(area)} · `, el("span", { class: "sem-quebra" }, ["RANK ", letraRank(rank)])]);
+// "{emoji} {Área} · VETERANO ★★★★☆☆": nome + estrelas descem juntos para a linha de baixo se faltar espaço (Livro 4.1).
+const linhaArea = ({ area, rank }) => el("p", { class: "carta-linha forte" }, [`${nomeArea(area)} · `, seloMaestria(rank)]);
 
 // Campo opcional: rascunho automático enquanto digita e grava ao sair do campo.
 function campoFofa(nome, rotulo, exemplos, valor, ligar) {
@@ -89,10 +90,10 @@ export function cartaViloes(f, ligar) {
 
 export const mensagemDerrota = (id) => mensagemSistema(msgDerrota(id));
 
-// "{ÁREA}: {R1} → {R2}. ..." com cada letra na cor do rank.
+// "{ÁREA}: {R1} → {R2}. ..." com o nome de cada Maestria na cor dela (só o nome, sem estrelas).
 function linhaMudanca({ area, caso, r1, r2 }) {
   const texto = preencher(t.mudancas[caso], { "ÁREA": dadosArea(area).nome.toUpperCase(), R1: "\u0001", R2: "\u0002" });
-  const partes = texto.split(/([\u0001\u0002])/).map((p) => (p === "\u0001" ? letraRank(r1) : p === "\u0002" ? letraRank(r2) : p));
+  const partes = texto.split(/([\u0001\u0002])/).map((p) => (p === "\u0001" ? seloMaestria(r1, { estrelas: false }) : p === "\u0002" ? seloMaestria(r2, { estrelas: false }) : p));
   return el("p", { class: "mudanca" }, partes);
 }
 

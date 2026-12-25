@@ -50,7 +50,7 @@
 - 3: Tranquilidade na maior parte do tempo.
 - 4: Segurança. Tenho um plano e estou seguindo.
 
-**Fechamento:** `[PORTAL DAS FINANÇAS CONCLUÍDO. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DAS FINANÇAS CONCLUÍDO. MAESTRIA: {MAESTRIA}.]`
 
 ## Portal 2: Corpo (inspirado nas recomendações de atividade física da OMS e em hábitos de saúde)
 
@@ -100,7 +100,7 @@
 - 3: Com energia na maioria dos dias.
 - 4: Com energia e disposição quase sempre.
 
-**Fechamento:** `[PORTAL DO CORPO CONCLUÍDO. FORÇA {F} · AGILIDADE {A} · VITALIDADE {V}. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DO CORPO CONCLUÍDO. FORÇA {F} · AGILIDADE {A} · VITALIDADE {V}. MAESTRIA: {MAESTRIA}.]`
 
 ## Portal 3: Mente (inspirado no WHO-5: bem-estar, e na inteligência emocional de Goleman) — APROVADO 04/12
 
@@ -151,7 +151,7 @@
 - 3: Fico chateado, mas volto logo.
 - 4: Vejo o que aprendi, ajusto e tento de novo.
 
-**Fechamento:** `[PORTAL DA MENTE CONCLUÍDO. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DA MENTE CONCLUÍDO. MAESTRIA: {MAESTRIA}.]`
 
 **Fechamento com cuidado (nota ≤ 25 ou p1/p2 = 0):** `[O SISTEMA PERCEBEU QUE SUA MENTE ESTÁ CARREGANDO PESO. ISSO NÃO É FRAQUEZA, É UMA FERIDA DE BATALHA. CONVERSAR AJUDA.]` + botão CVV 188 + `[CONTINUAR]`.
 
@@ -203,7 +203,7 @@
 - 3: Venço na maioria das vezes.
 - 4: Já tenho controle, ou não tenho hábito que me prende.
 
-**Fechamento:** `[PORTAL DA GESTÃO CONCLUÍDO. DISCIPLINA {D}. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DA GESTÃO CONCLUÍDO. DISCIPLINA {D}. MAESTRIA: {MAESTRIA}.]`
 
 ## Portal 5: Profissional (inspirado na Escala de Adaptabilidade de Carreira de Savickas: preocupação, controle, curiosidade e confiança) — APROVADO 04/12
 
@@ -253,7 +253,7 @@
 - 3: Começo a me preparar.
 - 4: Vejo como oportunidade e já estou me adaptando.
 
-**Fechamento:** `[PORTAL PROFISSIONAL CONCLUÍDO. INTELIGÊNCIA {I}. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL PROFISSIONAL CONCLUÍDO. INTELIGÊNCIA {I}. MAESTRIA: {MAESTRIA}.]`
 
 ## Portal 6: Relacionamentos (inspirado na Roda da Vida: família, amizades, vida amorosa e vida social) — APROVADO 04/12
 
@@ -303,7 +303,7 @@
 - 3: Alguns momentos bons.
 - 4: Vários momentos, e eu fiz questão deles.
 
-**Fechamento:** `[PORTAL DOS RELACIONAMENTOS CONCLUÍDO. CARISMA {C}. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DOS RELACIONAMENTOS CONCLUÍDO. CARISMA {C}. MAESTRIA: {MAESTRIA}.]`
 
 ## Portal 7: Espiritualidade (inspirado no Questionário de Sentido de Vida de Steger: presença e busca de sentido) — APROVADO 04/12
 
@@ -353,11 +353,11 @@
 - 3: Encontro força na minha fé, nos meus valores ou nas pessoas.
 - 4: Encontro força e consigo tirar um aprendizado da dor.
 
-**Fechamento:** `[PORTAL DO ESPÍRITO CONCLUÍDO. ESPÍRITO {E}. RANK: {RANK}.]`
+**Fechamento:** `[PORTAL DO ESPÍRITO CONCLUÍDO. ESPÍRITO {E}. MAESTRIA: {MAESTRIA}.]`
 
 **Fechamento com cuidado (p1 = 0 ou p6 = 0):** mesma mensagem calma do Portal da Mente + botão CVV 188 + `[CONTINUAR]`.
 
-**Fim do teste:** `[TESTE DO DESPERTAR CONCLUÍDO. 7 PORTAIS ATRAVESSADOS. SEUS RANKS NÃO SÃO MAIS PROVISÓRIOS.]` → tela com os 7 ranks.
+**Fim do teste:** `[TESTE DO DESPERTAR CONCLUÍDO. 7 PORTAIS ATRAVESSADOS. SUAS MAESTRIAS NÃO SÃO MAIS PROVISÓRIAS.]` → tela com as 7 Maestrias (etapa 3.1: `[{ÁREA}: {MAESTRIA}]`).
 
 ## Pausa e retomada do teste — APROVADO 04/12
 
@@ -435,13 +435,13 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 
 - Subtítulo das cartas: ANTES → *Onde você estava há 90 dias.* · DEPOIS → *Onde você está hoje.*
 - **Resumo no topo:** `[EM 90 DIAS: {N} ÁREAS SUBIRAM · {M} CAÍRAM · {K} FICARAM IGUAIS.]`
-- **Uma linha por área que mudou** (ordem fixa das áreas), com a letra antiga → nova na cor do rank:
+- **Uma linha por área que mudou** (ordem fixa das áreas), com o nome da Maestria antiga → nova, cada um na cor dela (etapa 3.1: só o NOME, sem estrelas; {R1} e {R2} são os nomes):
   - Subiu e saiu das BRECHAS para as ARMAS: `{ÁREA}: {R1} → {R2}. A BRECHA VIROU ARMA.`
   - Saiu das BRECHAS subindo de rank: `{ÁREA}: {R1} → {R2}. BRECHA FECHADA. O GOLPE NÃO ENTRA MAIS POR AQUI.`
   - Subiu, sem mudar de carta: `{ÁREA}: {R1} → {R2}. VOCÊ GANHOU TERRENO.`
   - Caiu de rank: `{ÁREA}: {R1} → {R2}. O INIMIGO AVANÇOU AQUI. A BATALHA NÃO ACABOU: REAJA.`
   - Entrou nas BRECHAS sem cair de rank: `{ÁREA} VIROU BRECHA: NÃO PIOROU, AS OUTRAS SUBIRAM. AGORA É A VEZ DELA.`
-- **Nenhum rank mudou:** `[NENHUM RANK MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]`
+- **Nenhum rank mudou:** `[NENHUMA MAESTRIA MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]`
 
 ## Ajuste 2.3.1: cartas que dizem o que significam — APROVADO 05/12
 
@@ -449,8 +449,8 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 - Ex.: 🩸 *As dívidas: "estão atrasadas e crescendo"* · ⚔️ *O imprevisto: "tiro da reserva de emergência e reponho…"*
 
 **2. Dois blocos com nome dentro das cartas:**
-- ⚔️ ARMAS: `ÁREAS` (área + rank) e `PONTOS FORTES` (respostas com 4).
-- 🩸 BRECHAS: `ÁREAS` (área + rank) e `PONTOS FRACOS` (respostas com 0 ou 1, primeiro os 0).
+- ⚔️ ARMAS: `ÁREAS` (área + Maestria, ex.: `💰 Finanças · VETERANO ★★★★☆☆`) e `PONTOS FORTES` (respostas com 4).
+- 🩸 BRECHAS: `ÁREAS` (área + Maestria) e `PONTOS FRACOS` (respostas com 0 ou 1, primeiro os 0).
 
 **3. Limite de verdade:**
 - Área só é **brecha** com rank **E, D ou C** (nota abaixo de 60). Área só é **arma** com rank **B ou mais**. Continua no máximo 2 de cada.
@@ -467,7 +467,7 @@ O portal aparece com cadeado e a condição para abrir. Empate: vale a ordem fix
 - Corrige a classificação: área que **subiu e virou arma** (rank B+ agora e não era arma antes) usa `A BRECHA VIROU ARMA.`, mesmo que ainda seja a mais baixa entre iguais.
 
 **5. Gráfico de linhas luminosas** (Chart.js local, no estilo neon):
-- Eixo X com 2 pontos: ANTES e HOJE. Eixo Y com os ranks E, D, C, B, A, S (a nota de 0 a 100 por baixo).
+- Eixo X com 2 pontos: ANTES e HOJE. Eixo Y com as Maestrias 1★ a 6★ (etapa 3.1; por dentro continuam E a S), na cor de cada faixa (a nota de 0 a 100 por baixo).
 - Uma linha por área (7), com o emoji da área no ponto final.
 - **Subiu:** linha azul neon `#00D4FF` com brilho. **Caiu:** linha vermelha `#FF3B5C` com brilho. **Igual:** cinza `#8A9BB0`, tracejada, sem brilho.
 - A cor nunca é a única informação: o ponto final mostra ▲ ou ▼ e as linhas de texto continuam embaixo.
@@ -780,10 +780,10 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 - Sobrou menos: `[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR BRECHA FOI {CATEGORIA}: {N} IMPULSOS. O PRÓXIMO MÊS COMEÇA AGORA.]`
 - Sobrou menos, sem impulsos: `[AVALIAÇÃO DO SISTEMA: O MÊS FOI MAIS PESADO QUE {MÊS ANTERIOR}. A MAIOR SAÍDA FOI {CATEGORIA}. O PRÓXIMO MÊS COMEÇA AGORA.]`
 
-**g) Cerimônia do Rank** (tela cheia depois de FAZER O EXAME, no estilo do LEVEL UP, com a letra do novo rank grande na cor do rank):
+**g) Cerimônia do Rank** (tela cheia depois de FAZER O EXAME, no estilo do LEVEL UP, com a letra do novo rank grande na cor do rank; é o rank do Caçador, que continua com letra):
 - `[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]`
 - `Você provou constância: 14 dias registrando a própria vida. Poucos passam do primeiro mês. Você passou.`
-- `PRÓXIMO EXAME: RANK {RANK} · nível {NÍVEL} · {CONDIÇÕES}`, com os dados da tabela 4.2 do Livro: D → `RANK C · nível 25 · 4 áreas em D ou mais · 1º Soldado Sombra`; C → `RANK B · nível 45 · 5 áreas em C ou mais · Baú de Longo Prazo iniciado`; B → `RANK A · nível 70 · 6 áreas em B ou mais · 1 Portal Oculto concluído`; A → `RANK S · nível 100 · 7 áreas em A ou mais · Declaração de Propósito revisada`.
+- `PRÓXIMO EXAME: RANK {RANK} · nível {NÍVEL} · {CONDIÇÕES}`, com os dados da tabela 4.2 do Livro: D → `RANK C · nível 25 · 4 áreas em APRENDIZ ou mais · 1º Soldado Sombra`; C → `RANK B · nível 45 · 5 áreas em ADEPTO ou mais · Baú de Longo Prazo iniciado`; B → `RANK A · nível 70 · 6 áreas em VETERANO ou mais · 1 Portal Oculto concluído`; A → `RANK S · nível 100 · 7 áreas em MESTRE ou mais · Declaração de Propósito revisada` (etapa 3.1: as condições falam em Maestria; o rank do Caçador continua com letra).
 - Botão: `CONTINUAR`
 
 **h) Dungeon do Ouro em escada** (5 degraus subindo da esquerda para a direita, número e nome curto embaixo):
@@ -803,7 +803,7 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 **Partes (botões do cartão HOJE, em dia de treino):** `SUPERIORES` · `TRONCO` · `INFERIORES`
 - Ajuda: `Escolha 1 ou 2 partes para treinar hoje. TRONCO é abdômen e costas.`
 - Sugestão: `SUGESTÃO DE HOJE: {PARTE}`
-- Título de cada parte ligada: `TREINO DO RANK {RANK} · {PARTE}` (ex.: `TREINO DO RANK E · SUPERIORES`)
+- Título de cada parte ligada: `TREINO DE {MAESTRIA} · {PARTE}` (etapa 3.1, só o nome: `TREINO DE NOVATO · SUPERIORES`)
 - Antes da lista: `Toque para marcar:`
 - No histórico, as partes aparecem escritas assim: `Inferiores + Superiores · Calistenia · 45 min · esforço 7 · carga 315` (números de 1.000 para cima com ponto: `carga 1.410`).
 
@@ -813,3 +813,42 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 - Erros: `Escreva o nome do exercício (até 40 letras).` · `Séries: use um número inteiro maior que zero.` · `Repetições ou segundos: use um número inteiro maior que zero.` · `Carga: use um número maior que zero, ou deixe vazio.`
 - ✕ ao lado de cada exercício criado: `TIRAR EXERCÍCIO` · `Tirar {NOME} dos seus exercícios?` · `SIM` / `NÃO` (os treinos antigos não mudam).
 
+
+---
+
+# Etapa 3.1: Maestria das áreas e Contratos — APROVADO 25/12/2026
+
+## Maestria (as 7 áreas deixam de mostrar a letra E–S)
+
+Por dentro a Maestria continua gravada como letra (`ranksArea[área].rank`); a tradução é só na hora de mostrar. A letra fica na tela só no Rank do Caçador (Exame de Promoção e cerimônia) e nos MONSTROS das dívidas.
+
+| Nota | Letra por dentro | Maestria | Estrelas |
+|---|---|---|---|
+| 0–19 | E | NOVATO | ★☆☆☆☆☆ |
+| 20–39 | D | APRENDIZ | ★★☆☆☆☆ |
+| 40–59 | C | ADEPTO | ★★★☆☆☆ |
+| 60–74 | B | VETERANO | ★★★★☆☆ |
+| 75–89 | A | MESTRE | ★★★★★☆ |
+| 90–100 | S | LENDA | ★★★★★★ |
+
+**STATUS, cada área (ordem fixa):** linha 1 emoji + nome (e `⚠ MAIS FRACA` embaixo); linha 2 `VETERANO ★★★★☆☆` (e a etiqueta `PROVISÓRIO`); linha 3, menor e em cor secundária, a frase abaixo.
+
+**Frase "faltam X pontos":**
+- `faltam {N} pontos para {PRÓXIMA}` · com 1 ponto: `falta 1 ponto para {PRÓXIMA}` (N = nota mínima da próxima Maestria menos a nota atual, para cima; mínimas: APRENDIZ 20, ADEPTO 40, VETERANO 60, MESTRE 75)
+- Em MESTRE: `LENDA não se mede em teste. Se conquista com o tempo.`
+- Em LENDA e em área PROVISÓRIA: sem frase.
+
+**Textos trocados:**
+- Despertar Rápido: `[{ÁREA}: {MAESTRIA} (PROVISÓRIO)]` (a linha `[RANK DO CAÇADOR: E · ...]` não muda)
+- Fechamento dos 7 portais: `MAESTRIA: {MAESTRIA}.` no lugar de `RANK: {RANK}.`
+- Lista no fim do teste: `[{ÁREA}: {MAESTRIA}]`
+- `[TESTE DO DESPERTAR CONCLUÍDO. 7 PORTAIS ATRAVESSADOS. SUAS MAESTRIAS NÃO SÃO MAIS PROVISÓRIAS.]`
+- Cartas ARMAS e BRECHAS: `{emoji} {Área} · VETERANO ★★★★☆☆`
+- Carta EVOLUÇÃO: `CORPO: ADEPTO → VETERANO. A BRECHA VIROU ARMA.` (só os nomes, na cor) e `[NENHUMA MAESTRIA MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]`
+- Gráfico da EVOLUÇÃO: eixo com `1★` a `6★`
+- CORPO: `TREINO DE {MAESTRIA} · {PARTE}` (ex.: `TREINO DE VETERANO · SUPERIORES`)
+- Ajustes: `Atualiza só as Maestrias provisórias. Não mexe em XP, HP nem Cristais.`
+- Próximos exames: `4 áreas em APRENDIZ ou mais` · `5 áreas em ADEPTO ou mais` · `6 áreas em VETERANO ou mais` · `7 áreas em MESTRE ou mais`
+- Cadeados dos portais: `CARISMA em ADEPTO + MP médio ≥ 60 por 30 dias` · `Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA em ADEPTO` · `Exame do Corpo em VETERANO`
+- Leitor de tela: `VETERANO, 4 de 6 estrelas`
+- Não mudam: `NENHUM CAÇADOR SOBE DE RANK SOZINHO`, a cerimônia, o cartão do Exame, `Rank D` do Caçador e o RANK dos monstros.

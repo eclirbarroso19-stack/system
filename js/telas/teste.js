@@ -1,6 +1,6 @@
 // Teste do Despertar completo: 7 portais, 1 desafio por tela, com pausa e retomada.
 // Privacidade: nenhuma resposta vai para console ou log; só IndexedDB e backup.
-import { el, botao, barra, mensagemSistema, mensagemComRank } from "../ui.js";
+import { el, botao, barra, mensagemSistema, mensagemComMaestria } from "../ui.js";
 import { botaoCvv } from "../cvv-ui.js";
 import { avisos, mensagens, perguntasDespertar, preencher } from "../textos.js";
 import { portaisTeste, testeCompleto as t, fofa as textosFofa } from "../textos-v2.js";
@@ -115,14 +115,14 @@ export async function montar(elemento, arg) {
     const area = PORTAIS[i];
     const { rank, atributos: a } = notaDoPortal(area, registro.portais[area].respostas);
     const texto = preencher(portaisTeste[area].fechamento, {
-      RANK: "\u0001",
+      MAESTRIA: "\u0001",
       F: a.forca, A: a.agilidade, V: a.vitalidade,
       D: a.disciplina, I: a.inteligencia, C: a.carisma, E: a.espirito,
     });
     const ultimo = i === PORTAIS.length - 1;
     mostrar(
       tituloArea(area),
-      mensagemComRank(texto, rank),
+      mensagemComMaestria(texto, rank),
       el("div", { class: "grupo-botoes" }, ultimo
         ? [botao(t.continuar, "primario", () => fim(registro))]
         : [pausar(), botao(t.proximoPortal, "primario", () => abertura(i + 1, registro))]),
@@ -130,7 +130,7 @@ export async function montar(elemento, arg) {
     );
   }
 
-  // Fim do teste: os 7 ranks um por um (um toque pula) e depois o resultado.
+  // Fim do teste: as 7 Maestrias uma por uma (um toque pula) e depois o resultado.
   async function fim(registro) {
     const atual = await lerCacador();
     const lista = el("div", { class: "revelacao" });
@@ -143,8 +143,8 @@ export async function montar(elemento, arg) {
 
     function revelarProxima() {
       const area = AREAS[lista.children.length];
-      const texto = preencher(t.rankArea, { "ÁREA": dadosArea(area).nome.toUpperCase(), RANK: "\u0001" });
-      lista.append(mensagemComRank(texto, atual.ranksArea[area].rank));
+      const texto = preencher(t.rankArea, { "ÁREA": dadosArea(area).nome.toUpperCase(), MAESTRIA: "\u0001" });
+      lista.append(mensagemComMaestria(texto, atual.ranksArea[area].rank));
     }
 
     function revelarFinal() {

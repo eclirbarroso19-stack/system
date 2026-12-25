@@ -4,7 +4,7 @@
 export const portaisTeste = {
   financas: {
     abertura: "[PORTAL DAS FINANÇAS ABERTO. 6 DESAFIOS. RESPONDA COM HONESTIDADE: O SISTEMA NÃO JULGA, SÓ MEDE.]",
-    fechamento: "[PORTAL DAS FINANÇAS CONCLUÍDO. RANK: {RANK}.]",
+    fechamento: "[PORTAL DAS FINANÇAS CONCLUÍDO. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "As contas do fim do mês",
         cena: "O mês está acabando e chegam as contas de luz e internet. Como você fica?",
@@ -64,7 +64,7 @@ export const portaisTeste = {
   },
   corpo: {
     abertura: "[PORTAL DO CORPO ABERTO. 6 DESAFIOS. O CORPO É A ARMA DO CAÇADOR.]",
-    fechamento: "[PORTAL DO CORPO CONCLUÍDO. FORÇA {F} · AGILIDADE {A} · VITALIDADE {V}. RANK: {RANK}.]",
+    fechamento: "[PORTAL DO CORPO CONCLUÍDO. FORÇA {F} · AGILIDADE {A} · VITALIDADE {V}. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "O movimento da semana",
         cena: "Somando caminhada, treino, futebol, trabalho pesado, bicicleta… quanto você se mexe por semana (de um jeito que acelera a respiração)?",
@@ -124,7 +124,7 @@ export const portaisTeste = {
   },
   mente: {
     abertura: "[PORTAL DA MENTE ABERTO. 6 DESAFIOS. AQUI NÃO EXISTE RESPOSTA CERTA, SÓ A VERDADEIRA.]",
-    fechamento: "[PORTAL DA MENTE CONCLUÍDO. RANK: {RANK}.]",
+    fechamento: "[PORTAL DA MENTE CONCLUÍDO. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "O despertar",
         cena: "Pensando nas últimas 2 semanas, quando você acorda de manhã:",
@@ -184,7 +184,7 @@ export const portaisTeste = {
   },
   gestao: {
     abertura: "[PORTAL DA GESTÃO ABERTO. 6 DESAFIOS. QUEM GOVERNA A SI MESMO GOVERNA O JOGO.]",
-    fechamento: "[PORTAL DA GESTÃO CONCLUÍDO. DISCIPLINA {D}. RANK: {RANK}.]",
+    fechamento: "[PORTAL DA GESTÃO CONCLUÍDO. DISCIPLINA {D}. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "O alarme",
         cena: "O despertador toca no horário que você mesmo escolheu:",
@@ -244,7 +244,7 @@ export const portaisTeste = {
   },
   profissional: {
     abertura: "[PORTAL PROFISSIONAL ABERTO. 6 DESAFIOS. TODO CAÇADOR PRECISA DE UMA GUILDA E DE UM OFÍCIO.]",
-    fechamento: "[PORTAL PROFISSIONAL CONCLUÍDO. INTELIGÊNCIA {I}. RANK: {RANK}.]",
+    fechamento: "[PORTAL PROFISSIONAL CONCLUÍDO. INTELIGÊNCIA {I}. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "O rio à frente",
         cena: "Quando você pensa no seu trabalho daqui a 3 anos:",
@@ -304,7 +304,7 @@ export const portaisTeste = {
   },
   relacionamentos: {
     abertura: "[PORTAL DOS RELACIONAMENTOS ABERTO. 6 DESAFIOS. NENHUM CAÇADOR SOBE DE RANK SOZINHO.]",
-    fechamento: "[PORTAL DOS RELACIONAMENTOS CONCLUÍDO. CARISMA {C}. RANK: {RANK}.]",
+    fechamento: "[PORTAL DOS RELACIONAMENTOS CONCLUÍDO. CARISMA {C}. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "A casa",
         cena: "Pensando na sua família (quem mora com você ou a família mais próxima):",
@@ -364,7 +364,7 @@ export const portaisTeste = {
   },
   espiritualidade: {
     abertura: "[PORTAL DO ESPÍRITO ABERTO. 6 DESAFIOS. O ÚLTIMO PORTAL É O DE DENTRO.]",
-    fechamento: "[PORTAL DO ESPÍRITO CONCLUÍDO. ESPÍRITO {E}. RANK: {RANK}.]",
+    fechamento: "[PORTAL DO ESPÍRITO CONCLUÍDO. ESPÍRITO {E}. MAESTRIA: {MAESTRIA}.]",
     desafios: [
       { titulo: "O porquê",
         cena: "Se alguém te perguntar \"pelo que você vive?\":",
@@ -435,8 +435,8 @@ export const testeCompleto = {
   voltar: "VOLTAR",
   proximoPortal: "PRÓXIMO PORTAL",
   cuidado: "[O SISTEMA PERCEBEU QUE SUA MENTE ESTÁ CARREGANDO PESO. ISSO NÃO É FRAQUEZA, É UMA FERIDA DE BATALHA. CONVERSAR AJUDA.]",
-  concluido: "[TESTE DO DESPERTAR CONCLUÍDO. 7 PORTAIS ATRAVESSADOS. SEUS RANKS NÃO SÃO MAIS PROVISÓRIOS.]",
-  rankArea: "[{ÁREA}: RANK {RANK}]",
+  concluido: "[TESTE DO DESPERTAR CONCLUÍDO. 7 PORTAIS ATRAVESSADOS. SUAS MAESTRIAS NÃO SÃO MAIS PROVISÓRIAS.]",
+  rankArea: "[{ÁREA}: {MAESTRIA}]",
   titulo: "Desperto",
   entrar: "ENTRAR",
 };
@@ -500,7 +500,7 @@ export const fofa = {
     caiuSensivel: "{ÁREA}: {R1} → {R2}. FASE PESADA. NÃO É FRAQUEZA: É HORA DE CUIDAR DE VOCÊ.",
     virouBrecha: "{ÁREA} VIROU BRECHA: NÃO PIOROU, AS OUTRAS SUBIRAM. AGORA É A VEZ DELA.",
   },
-  nenhumRank: "[NENHUM RANK MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]",
+  nenhumRank: "[NENHUMA MAESTRIA MUDOU EM 90 DIAS. O SISTEMA NÃO MENTE: SEM LUTA, NÃO HÁ EVOLUÇÃO. A PRÓXIMA MEDIÇÃO É SUA CHANCE.]",
 };
 
 // "representa": Livro 8. "missao": etapa 2.2 (como enfraquecer).
@@ -521,9 +521,9 @@ export const textosViloes = {
 export const cadeadosPortais = {
   alquimista: "Espelho do Dinheiro feito + 30 dias de Registro do Ouro + 1º depósito na Liberdade",
   silencio: "66 dias de check-in (soldado Comandante)",
-  corte: "CARISMA Rank C + MP médio ≥ 60 por 30 dias",
-  fundador: "Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA Rank C",
-  guerreiro: "Exame do Corpo em Rank B",
+  corte: "CARISMA em ADEPTO + MP médio ≥ 60 por 30 dias",
+  fundador: "Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA em ADEPTO",
+  guerreiro: "Exame do Corpo em VETERANO",
 };
 
 // ---- Etapa 2.3: Espelho do Dinheiro ----
@@ -861,10 +861,10 @@ export const exame = {
 
 // Próximos exames (Livro 4.2): rank atual -> o que falta para o seguinte.
 export const proximosExames = {
-  D: { rank: "C", nivel: 25, condicoes: "4 áreas em D ou mais · 1º Soldado Sombra" },
-  C: { rank: "B", nivel: 45, condicoes: "5 áreas em C ou mais · Baú de Longo Prazo iniciado" },
-  B: { rank: "A", nivel: 70, condicoes: "6 áreas em B ou mais · 1 Portal Oculto concluído" },
-  A: { rank: "S", nivel: 100, condicoes: "7 áreas em A ou mais · Declaração de Propósito revisada" },
+  D: { rank: "C", nivel: 25, condicoes: "4 áreas em APRENDIZ ou mais · 1º Soldado Sombra" },
+  C: { rank: "B", nivel: 45, condicoes: "5 áreas em ADEPTO ou mais · Baú de Longo Prazo iniciado" },
+  B: { rank: "A", nivel: 70, condicoes: "6 áreas em VETERANO ou mais · 1 Portal Oculto concluído" },
+  A: { rank: "S", nivel: 100, condicoes: "7 áreas em MESTRE ou mais · Declaração de Propósito revisada" },
 };
 
 // ---- Ajuste 2.6.1: histórico do CORPO por mês ----
@@ -881,7 +881,7 @@ export const corpoTreino = {
   partes: { superiores: "SUPERIORES", tronco: "TRONCO", inferiores: "INFERIORES" },
   escolher: "Escolha 1 ou 2 partes para treinar hoje. TRONCO é abdômen e costas.",
   sugestao: "SUGESTÃO DE HOJE: {PARTE}",
-  titulo: "TREINO DO RANK {RANK} · {PARTE}",
+  titulo: "TREINO DE {MAESTRIA} · {PARTE}",
   marcar: "Toque para marcar:",
   outro: "+ OUTRO EXERCÍCIO",
   janela: {
@@ -904,4 +904,13 @@ export const corpoTreino = {
     },
   },
   tirar: { titulo: "TIRAR EXERCÍCIO", pergunta: "Tirar {NOME} dos seus exercícios?", sim: "SIM", nao: "NÃO", rotuloX: "Tirar {NOME} da lista" },
+};
+
+// ---- Etapa 3.1: Maestria das 7 áreas (a letra E–S fica só no Caçador e nos monstros) ----
+export const maestria = {
+  faltam: "faltam {N} pontos para {PRÓXIMA}",
+  falta1: "falta 1 ponto para {PRÓXIMA}",
+  mestre: "LENDA não se mede em teste. Se conquista com o tempo.",
+  aria: "{NOME}, {N} de 6 estrelas",
+  ajustesRefazer: "Atualiza só as Maestrias provisórias. Não mexe em XP, HP nem Cristais.",
 };

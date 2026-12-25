@@ -1,6 +1,7 @@
 import { el, botao, modal, toast } from "../ui.js";
 import { VERSAO_APP, VERSAO_DADOS } from "../config.js";
 import { avisos, checagemSeguranca } from "../textos.js";
+import { maestria } from "../textos-v2.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { marcarLiberadoMedico, salvarParqVazio } from "../nucleo/saude.js";
 import { lerMeta, limparTudo, emModoTeste } from "../nucleo/db.js";
@@ -79,7 +80,7 @@ export async function montar(elemento) {
   // Depois do Teste do Despertar completo, o Rápido não tem mais o que atualizar.
   const despertar = cacador?.testeCompleto ? null : el("div", { class: "cartao" }, [
     botao("Refazer Despertar Rápido", "fantasma", () => { location.hash = "#despertar/refazer"; }),
-    el("p", { class: "aviso", texto: "Atualiza só os ranks provisórios. Não mexe em XP, HP nem Cristais." }),
+    el("p", { class: "aviso", texto: maestria.ajustesRefazer }),
   ]);
 
   // Só no modo de teste: avança N dias, avalia o que virou e abre a tela pedida.

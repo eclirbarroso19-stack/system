@@ -1,5 +1,6 @@
 // Tela STATUS: ficha do caçador, radar, áreas e atributos.
-import { el, barra, botao, letraRank, cerimoniaDeRank } from "../ui.js";
+import { el, barra, botao, letraRank, cerimoniaDeRank, seloMaestria } from "../ui.js";
+import { faltaParaProxima } from "../nucleo/maestria.js";
 import { lerCacador } from "../nucleo/cacador.js";
 import { lerMP } from "../nucleo/saude.js";
 import { nivelDe, AREAS, areasMaisFracas, aplicarTetoDiagnostico } from "../nucleo/regras.js";
@@ -80,10 +81,12 @@ export async function montar(elemento) {
     const r = ranksArea[a];
     const nome = el("span", { class: "nome" }, [`${p.emoji} ${p.nome}`]);
     if (fracas.includes(a)) nome.append(el("span", { class: "mais-fraca", texto: "⚠ MAIS FRACA" }));
-    const selo = el("span", { class: "selo" }, r
-      ? [el("strong", {}, ["RANK ", letraRank(r.rank)]), ...(r.provisorio ? [el("span", { class: "tag", texto: "PROVISÓRIO" })] : [])]
+    // Maestria (nome + estrelas) e, embaixo, quanto falta para a próxima. A letra E–S não aparece (Livro 4.1).
+    const selo = el("div", { class: "area-maestria" }, r
+      ? [el("strong", {}, [seloMaestria(r.rank)]), ...(r.provisorio ? [el("span", { class: "tag", texto: "PROVISÓRIO" })] : [])]
       : [el("strong", { texto: "—" })]);
-    return el("div", { class: "area-linha" }, [nome, selo]);
+    const falta = r ? faltaParaProxima(r) : null;
+    return el("div", { class: "area-linha" }, [nome, selo, ...(falta ? [el("div", { class: "area-falta", texto: falta })] : [])]);
   }));
 
   const atributos = el("div", { class: "cartao" }, Object.keys(NOMES_ATRIBUTO).map((k) => {

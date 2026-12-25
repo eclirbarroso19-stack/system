@@ -17,8 +17,8 @@
 ## 2. Despertar Rápido (7 perguntas, 1 por área)
 
 - Cada pergunta tem 5 opções e vale **0, 25, 50, 75 ou 100** pontos (da primeira para a última).
-- A nota vira o **rank provisório** da área (tabela do Livro, seção 4.1).
-- Esses ranks ficam marcados como **"provisório"** até o Teste do Despertar completo (v2) ou o Exame do Corpo.
+- A nota vira a **Maestria provisória** da área (tabela do Livro, seção 4.1; etapa 3.1: nome + estrelas, a letra E–S fica só por dentro).
+- Essas Maestrias ficam marcadas como **"provisório"** até o Teste do Despertar completo (v2) ou o Exame do Corpo.
 
 ### 💰 Finanças
 **Chega o fim do mês. Como costuma ficar o seu dinheiro?**
@@ -62,7 +62,7 @@
 
 ### Resultado
 - `[ANÁLISE CONCLUÍDA.]`
-- Revelação área por área (uma de cada vez): `[FINANÇAS: RANK D (PROVISÓRIO)]`
+- Revelação área por área (uma de cada vez): `[FINANÇAS: APRENDIZ ★★☆☆☆☆ (PROVISÓRIO)]` (etapa 3.1; antes: `[FINANÇAS: RANK D (PROVISÓRIO)]`)
 - Radar com as 7 áreas.
 - `[RANK DO CAÇADOR: E · TÍTULO: O MAIS FRACO DE TODOS]`
 - `[SUA JORNADA COMEÇA AGORA.]`

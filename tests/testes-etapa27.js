@@ -279,7 +279,7 @@ export const testesEtapa27 = [
   } },
   { nome: "2.7-3 Textos novos existem e batem com o texto aprovado", rodar() {
     igual(json(corpoTreino.partes), json({ superiores: "SUPERIORES", tronco: "TRONCO", inferiores: "INFERIORES" }));
-    igual(corpoTreino.titulo, "TREINO DO RANK {RANK} · {PARTE}");
+    igual(corpoTreino.titulo, "TREINO DE {MAESTRIA} · {PARTE}");
     igual(corpoTreino.outro, "+ OUTRO EXERCÍCIO");
     igual(corpoTreino.tirar.pergunta, "Tirar {NOME} dos seus exercícios?");
     igual(corpoTreino.janela.repeticoesBotao, "REPETIÇÕES");

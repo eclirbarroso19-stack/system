@@ -16,6 +16,7 @@ import {
   salvarParq, salvarDiasTreino, registrarTreino, registrarDescanso, fadigaAtual, criarExercicio, tirarExercicio,
 } from "../nucleo/saude.js";
 import { listar } from "../nucleo/db.js";
+import { nomeDaMaestria } from "../nucleo/maestria.js";
 import { checagemSeguranca, mensagens, avisos, preencher, msgMissaoConcluida, diaDeTreino, mudancaAmanha } from "../textos.js";
 
 const MODALIDADES = ["Calistenia", "Academia", "Caminhada/Corrida", "Esporte", "Outro"];
@@ -260,7 +261,7 @@ export async function montar(elemento) {
       hojeCartao.append(el("p", { class: "aviso", texto: preencher(corpoTreino.sugestao, { PARTE: corpoTreino.partes[sugerida] }) }));
       hojeCartao.append(el("p", { class: "desc", texto: corpoTreino.marcar }));
       for (const parte of ligadas) {
-        hojeCartao.append(el("h3", { class: "titulo-parte", texto: preencher(corpoTreino.titulo, { RANK: rank, PARTE: corpoTreino.partes[parte] }) }));
+        hojeCartao.append(el("h3", { class: "titulo-parte", texto: preencher(corpoTreino.titulo, { MAESTRIA: nomeDaMaestria(rank), PARTE: corpoTreino.partes[parte] }) }));
         for (const texto of exerciciosDaParte(rank, parte)) hojeCartao.append(linhaExercicio(chaveTabela(parte, texto), texto));
         for (const ex of extras[parte]) hojeCartao.append(linhaExercicio(chaveExtra(parte, ex.id), textoDoExtra(ex), () => perguntarTirar(parte, ex)));
         hojeCartao.append(botao(corpoTreino.outro, "fantasma", () => abrirJanelaExtra(parte, rank)));

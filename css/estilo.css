@@ -117,10 +117,12 @@ body.sem-menu main#tela { padding-bottom: 32px; }
 .rank-s { text-shadow: 0 0 8px currentColor, 0 0 18px currentColor; animation: brilho-s 2s ease-in-out infinite; }
 @keyframes brilho-s { 0%, 100% { text-shadow: 0 0 6px currentColor; } 50% { text-shadow: 0 0 10px currentColor, 0 0 26px currentColor; } }
 .rank-letra.gigante:not(.rank-s) { text-shadow: none; }
-.area-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 0; font-size: 1rem; }
+.area-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 0; font-size: 1rem; }
 .area-linha .nome { min-width: 0; }
-.area-linha .selo { white-space: nowrap; flex-shrink: 0; text-align: right; }
-.area-linha .selo .tag { margin-left: 6px; }
+.area-maestria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.area-maestria .tag { margin-left: 0; }
+.area-falta { font-size: 0.85rem; color: var(--texto2); }
+.maestria { font-family: var(--fonte-titulo); font-size: 0.9rem; letter-spacing: 1px; }
 .mais-fraca { display: block; color: var(--perigo); font-size: 0.8rem; letter-spacing: 1px; }
 
 /* Missões */
@@ -375,3 +377,4 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .condicoes li.ok { color: var(--texto); font-weight: 700; }
 .condicoes .marca { color: var(--perigo); font-weight: 700; }
 .condicoes li.ok .marca { color: #2BE38B; }
+.msg-sistema .maestria, .carta-linha .maestria { font-size: inherit; letter-spacing: inherit; }

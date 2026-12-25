@@ -156,10 +156,10 @@ export const testesAjuste261 = [
     igual(Object.keys(textosRelatorio.avaliacao).length, 5);
   } },
   { nome: "2.6.1g: cerimônia do Rank mostra o próximo exame pela tabela 4.2 do Livro", rodar() {
-    igual(textoDoProximoExame("D"), "PRÓXIMO EXAME: RANK C · nível 25 · 4 áreas em D ou mais · 1º Soldado Sombra");
-    igual(textoDoProximoExame("C"), "PRÓXIMO EXAME: RANK B · nível 45 · 5 áreas em C ou mais · Baú de Longo Prazo iniciado");
-    igual(textoDoProximoExame("B"), "PRÓXIMO EXAME: RANK A · nível 70 · 6 áreas em B ou mais · 1 Portal Oculto concluído");
-    igual(textoDoProximoExame("A"), "PRÓXIMO EXAME: RANK S · nível 100 · 7 áreas em A ou mais · Declaração de Propósito revisada");
+    igual(textoDoProximoExame("D"), "PRÓXIMO EXAME: RANK C · nível 25 · 4 áreas em APRENDIZ ou mais · 1º Soldado Sombra");
+    igual(textoDoProximoExame("C"), "PRÓXIMO EXAME: RANK B · nível 45 · 5 áreas em ADEPTO ou mais · Baú de Longo Prazo iniciado");
+    igual(textoDoProximoExame("B"), "PRÓXIMO EXAME: RANK A · nível 70 · 6 áreas em VETERANO ou mais · 1 Portal Oculto concluído");
+    igual(textoDoProximoExame("A"), "PRÓXIMO EXAME: RANK S · nível 100 · 7 áreas em MESTRE ou mais · Declaração de Propósito revisada");
     igual(textoDoProximoExame("S"), null);
     igual(textosExame.concluido, "[EXAME DE PROMOÇÃO CONCLUÍDO. RANK DO CAÇADOR: D.]");
     igual(textosExame.cerimonia, "Você provou constância: 14 dias registrando a própria vida. Poucos passam do primeiro mês. Você passou.");

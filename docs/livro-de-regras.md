@@ -157,10 +157,10 @@ Chegar no nível mínimo **libera o Exame de Promoção**.
 |---|---|---|
 | E | 1 | (início) |
 | D | 10 | Teste do Despertar completo + 14 dias de registro |
-| C | 25 | 4 áreas em D ou mais + 1º Soldado Sombra |
-| B | 45 | 5 áreas em C ou mais + Baú de Longo Prazo iniciado |
-| A | 70 | 6 áreas em B ou mais + 1 Portal Oculto concluído |
-| S | 100 | 7 áreas em A ou mais + Declaração de Propósito revisada |
+| C | 25 | 4 áreas em APRENDIZ ou mais + 1º Soldado Sombra |
+| B | 45 | 5 áreas em ADEPTO ou mais + Baú de Longo Prazo iniciado |
+| A | 70 | 6 áreas em VETERANO ou mais + 1 Portal Oculto concluído |
+| S | 100 | 7 áreas em MESTRE ou mais + Declaração de Propósito revisada |
 | **S Nacional** | — | propósito de vida declarado como alcançado |
 
 ### 4.3 Avaliações (só 3 tipos)
@@ -395,10 +395,10 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 |---|---|---|---|---|---|---|
 | 1 | ⚗️ **Alquimista** | Espelho do Dinheiro feito + 30 dias de Registro do Ouro + 1º depósito na Liberdade | transformar 5 pensamentos sabotadores em ações cumpridas | **O Alquimista** | [Ativa] **Transmutação** | Fraquezas |
 | 2 | 🌑 **Silêncio** | 66 dias de check-in (soldado Comandante) | 7 dias de 20 min de prática + 1 gatilho vencido | **Mente Inabalável** | [Ativa+Passiva] **Olho da Tempestade** (modo crise de 3 min + MP máx. 120) | Fraquezas |
-| 3 | 🎭 **Corte Oculta** | CARISMA Rank C + MP médio ≥ 60 por 30 dias | 10 cenários de táticas + plano de defesa real | **O Monarca** | [Ativa] **Olhar do Monarca** | Ameaças |
+| 3 | 🎭 **Corte Oculta** | CARISMA em ADEPTO + MP médio ≥ 60 por 30 dias | 10 cenários de táticas + plano de defesa real | **O Monarca** | [Ativa] **Olhar do Monarca** | Ameaças |
 | 4 | 💰 **Mercador** | Alquimista concluído + meta de reserva do perfil atingida | plano de investimento + 3 meses de aportes | **Barão do Ouro** | [Ativa] **Profecia do Ouro** (simulador) | Oportunidades |
-| 5 | 🏛️ **Fundador** | Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA Rank C | 1ª venda ou contrato real | **Arquiteto de Impérios** | [Domínio] **Domínio do Império** (painel do negócio) | Oportunidades |
-| 6 | ⚔️ **Guerreiro Ancestral** | Exame do Corpo em Rank B | Exame em Rank A ou 30 dias numa modalidade nova | **Titã Ancestral** | [Passiva] **Forja Ancestral** | Forças |
+| 5 | 🏛️ **Fundador** | Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA em ADEPTO | 1ª venda ou contrato real | **Arquiteto de Impérios** | [Domínio] **Domínio do Império** (painel do negócio) | Oportunidades |
+| 6 | ⚔️ **Guerreiro Ancestral** | Exame do Corpo em VETERANO | Exame em Rank A ou 30 dias numa modalidade nova | **Titã Ancestral** | [Passiva] **Forja Ancestral** | Forças |
 
 ### 9.1 Conteúdo dos portais
 

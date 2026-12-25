@@ -43,7 +43,7 @@ export const perguntasDespertar = [
 
 export const resultadoDespertar = {
   concluida: "[ANÁLISE CONCLUÍDA.]",
-  area: "[{ÁREA}: RANK {RANK} (PROVISÓRIO)]",
+  area: "[{ÁREA}: {MAESTRIA} (PROVISÓRIO)]",
   rankCacador: "[RANK DO CAÇADOR: E · TÍTULO: O MAIS FRACO DE TODOS]",
   jornada: "[SUA JORNADA COMEÇA AGORA.]",
 };
