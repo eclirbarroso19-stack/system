@@ -875,3 +875,33 @@ export const corpoHistorico = {
   descansos: "{N} descansos",
   descanso: "{N} descanso",
 };
+
+// ---- Etapa 2.7: treino do CORPO em 3 partes + "+ OUTRO EXERCÍCIO" ----
+export const corpoTreino = {
+  partes: { superiores: "SUPERIORES", tronco: "TRONCO", inferiores: "INFERIORES" },
+  escolher: "Escolha 1 ou 2 partes para treinar hoje. TRONCO é abdômen e costas.",
+  sugestao: "SUGESTÃO DE HOJE: {PARTE}",
+  titulo: "TREINO DO RANK {RANK} · {PARTE}",
+  marcar: "Toque para marcar:",
+  outro: "+ OUTRO EXERCÍCIO",
+  janela: {
+    titulo: "OUTRO EXERCÍCIO",
+    nome: "Nome",
+    nomeDica: "Ex.: Remada com mochila",
+    series: "Séries",
+    repeticoes: "Repetições",
+    segundos: "Segundos",
+    repeticoesBotao: "REPETIÇÕES",
+    segundosBotao: "SEGUNDOS",
+    kg: "Carga em kg (opcional)",
+    adicionar: "ADICIONAR",
+    cancelar: "Cancelar",
+    erros: {
+      nome: "Escreva o nome do exercício (até 40 letras).",
+      series: "Séries: use um número inteiro maior que zero.",
+      valor: "Repetições ou segundos: use um número inteiro maior que zero.",
+      kg: "Carga: use um número maior que zero, ou deixe vazio.",
+    },
+  },
+  tirar: { titulo: "TIRAR EXERCÍCIO", pergunta: "Tirar {NOME} dos seus exercícios?", sim: "SIM", nao: "NÃO", rotuloX: "Tirar {NOME} da lista" },
+};

@@ -31,7 +31,7 @@ export function criarRascunhos({
     return emOrdem(() => (p.texto === p.base ? apagar(chave) : gravar(chave, { texto: p.texto, dia: p.dia })));
   }
 
-  return {
+  const api = {
     // Chamar a cada tecla: grava depois de 1 s sem digitar. base = valor já salvo do campo.
     digitar(chave, texto, base = "") {
       esquecerPendente(chave);
@@ -68,7 +68,23 @@ export function criarRascunhos({
         }
       });
     },
+    // Escolhas por toque (humor, partes do treino...): o objeto vai como JSON e é gravado na hora,
+    // sem esperar a pausa. Vale só no dia do jogo, como o rascunho de texto.
+    guardar(chave, objeto) {
+      api.digitar(chave, JSON.stringify(objeto));
+      return api.gravarTudo();
+    },
+    // O objeto guardado hoje, ou null (nada guardado, outro dia ou JSON estragado).
+    async recuperarEscolhas(chave) {
+      const texto = await api.recuperar(chave);
+      if (texto === null) return null;
+      try {
+        const obj = JSON.parse(texto);
+        return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : null;
+      } catch { return null; }
+    },
   };
+  return api;
 }
 
 // O que o app usa, ligado ao IndexedDB.

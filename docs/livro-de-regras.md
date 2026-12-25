@@ -185,7 +185,26 @@ Chegar no nível mínimo **libera o Exame de Promoção**.
 | 4 | Registro do Ouro sem impulso | registrou os gastos e nenhum foi marcado como impulso |
 | 5 | Dormir antes das 23h | marcado na manhã seguinte |
 
-A intensidade se ajusta ao rank. No Rank E: 10 flexões, 15 agachamentos e 15 min de caminhada.
+**Treino pelo rank do CORPO, em 3 partes** (aprovado em 19/12/2026, etapa 2.7):
+
+- O treino do dia segue o **rank do CORPO** mostrado no STATUS (já com o teto do diagnóstico). Sem rank = E.
+- Cada rank tem 3 treinos: **SUPERIORES**, **TRONCO** (abdômen e costas) e **INFERIORES** (o cardio fica no fim). Em dia de treino o jogador liga **1 ou 2** partes (juntar).
+- **Sugestão da parte do dia:** já vem ligada a parte treinada há mais tempo (ou nunca treinada), nunca a que foi treinada no dia do jogo anterior. Empate segue SUPERIORES → TRONCO → INFERIORES.
+- **+ OUTRO EXERCÍCIO:** o jogador cria exercícios próprios em cada parte (nome de até 40 letras, séries, repetições ou segundos, carga em kg opcional; séries já preenchidas pelo rank: E 2, D 3, C 3, B 4, A 4, S 5; repetições 12). Ficam guardados na parte para os próximos treinos e podem ser tirados da lista no ✕ (os treinos já registrados não mudam).
+- O registro do treino guarda as partes treinadas. Quem tem Checagem de Segurança com SIM (sem liberação do médico) continua só com a caminhada leve.
+
+**Tabela do treino (séries × repetições; "s" = segundos):**
+
+| Rank | SUPERIORES | TRONCO (abdômen e costas) | INFERIORES |
+|---|---|---|---|
+| **E** | 2×8 flexões (pode apoiar os joelhos) · 2×10 mergulhos no banco · 2×10 roscas com mochila | 2×20s prancha · 2×8 remadas invertidas (joelhos dobrados) · 2×10 superman | 2×12 agachamentos · 2×8 afundos por perna · 2×12 panturrilhas · 15 min caminhada |
+| **D** | 3×10 flexões · 3×10 mergulhos no banco · 3×12 roscas com mochila | 3×20s prancha · 3×8 remadas invertidas · 3×12 superman · 3×12 abdominais curtos | 3×15 agachamentos · 3×10 afundos por perna · 3×15 pontes de glúteo · 3×15 panturrilhas · 20 min caminhada |
+| **C** | 3×12 flexões · 3×8 flexões diamante · 3×12 mergulhos no banco · 3×12 roscas com mochila | 3×30s prancha · 3×10 remadas invertidas · 3×20s prancha lateral por lado · 3×12 elevações de joelhos deitado | 3×20 agachamentos · 3×10 afundos por perna · 3×15 pontes de glúteo · 3×20 panturrilhas · 20 min caminhada ou trote |
+| **B** | 4×15 flexões · 4×10 flexões diamante · 3×15 mergulhos no banco (ou 3×8 nas paralelas) · 3×8 barras supinadas | 3×45s prancha · 4×12 remadas invertidas · 3×6 barras fixas · 3×12 elevações de pernas deitado · 3×30s prancha lateral por lado | 4×20 agachamentos · 3×12 afundos por perna · 3×10 búlgaros por perna · 3×10 pontes com uma perna · 4×20 panturrilhas · 20 min corrida leve |
+| **A** | 4×12 flexões pés elevados · 4×12 flexões diamante · 4×10 mergulhos nas paralelas · 4×10 barras supinadas · 3×8 flexões pike | 3×60s prancha · 4×8 barras fixas · 4×12 elevações de joelhos na barra · 3×15 remadas invertidas pés elevados | 4×15 agachamentos com salto · 4×12 búlgaros por perna · 3×12 pontes com uma perna · 4×15 panturrilhas com uma perna · 25 min corrida |
+| **S** | 5×6 flexões arqueiro por lado · 5×15 mergulhos nas paralelas · 5×12 barras supinadas · 4×8 flexões pike pés elevados | 4×12 barras fixas · 4×15 elevações de pernas na barra · 3×30s canoa (hollow) · 3×20s L-sit | 5×6 agachamentos numa perna (com apoio) por perna · 4×15 búlgaros por perna · 4×20 panturrilhas com uma perna · 30 min corrida |
+
+O número da **carga** do treino aparece com ponto de milhar a partir de 1.000 (ex.: carga 1.410).
 
 ### 5.2 Penalidades
 
@@ -479,6 +498,10 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - **Gráfico de evolução no tempo** (05/12/2026): com 3+ reavaliações, a carta EVOLUÇÃO mostra todos os pontos (1 linha por área ao longo dos anos). Base para o Rank S (4 reavaliações seguidas).
 - **Alertas de comodismo** (05/12/2026, para a v3 Gestão): perceber dias seguidos sem missão, missão do vilão recusada por semanas, e mostrar o vilão "ganhando força", sempre seguindo o princípio 10.
 - Lembretes/notificações do app (exige servidor; na v1, usar o alarme do celular: 8h missões, 21h Ritual da Noite).
+- **Maestria + estrelas** (aprovado 19/12/2026, início da v3): as 7 áreas deixam de usar a letra E–S e passam a usar Maestria com nome + estrelas: Novato (E) → Aprendiz (D) → Adepto (C) → Veterano (B) → Mestre (A) → Lenda (S), ex.: CORPO · ADEPTO ★★★☆☆☆. A letra E–S fica só para o rank do Caçador. O treino do Corpo vira "Treino de {Maestria}" e o Exame de Promoção passa a dizer "4 áreas em Aprendiz". Mexe no Livro, nos textos e no código; fica na versão comercial.
+- **Progressão por músculo com mapa muscular** (19/12/2026): cada músculo com a sua escada de exercícios do fácil ao difícil (ex.: peito: flexão com joelho → flexão → diamante → arqueiro), ligada à árvore de 6 ramos e à progressão dupla; as 3 partes do treino (Superiores, Tronco, Inferiores) se encaixam nos ramos. O mapa muscular é um desenho original do corpo (frente e costas) em SVG, no visual neon do SYSTEM, que acende os músculos trabalhados no treino do dia.
+- **Cartão de fim de treino compartilhável** (19/12/2026): botões COMEÇAR/TERMINAR, data, tempo, início e fim, semana S–D marcada, rank e XP ganho, no visual do SYSTEM, pronto para postar no status.
+- **Aviso de vencimento para contas fixas que não são dívida** (19/12/2026, ex.: mensalidade da faculdade), sem virar monstro.
 
 ---
 

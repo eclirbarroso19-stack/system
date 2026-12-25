@@ -189,6 +189,16 @@ body.sem-menu main#tela { padding-bottom: 32px; }
 .bolinha.ligada { background: var(--grad); color: var(--texto); border-color: var(--azul); }
 .exercicio { display: block; width: 100%; min-height: 48px; margin-bottom: 8px; padding: 0 12px; text-align: left; background: var(--fundo); border: 1px solid #2a2a44; border-radius: 10px; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
 .exercicio.feito { border-color: var(--azul); color: var(--azul); }
+.partes-treino { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; }
+.partes-treino .botao { padding: 0 4px; font-size: 0.7rem; letter-spacing: 0; min-width: 0; }
+.partes-treino .botao.ligado { background: var(--grad); color: var(--texto); border-color: var(--azul); }
+.titulo-parte { margin: 14px 0 8px; font-family: var(--fonte-titulo); font-size: 0.85rem; font-weight: 400; color: var(--azul); }
+.linha-exercicio { display: flex; gap: 6px; margin-bottom: 8px; }
+.linha-exercicio .exercicio { flex: 1; min-width: 0; margin-bottom: 0; }
+.tirar-exercicio { flex: 0 0 48px; min-height: 48px; border-radius: 10px; border: 1px solid #2a2a44; background: var(--fundo); color: var(--texto2); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.janela-extra { max-height: 92vh; overflow-y: auto; }
+.janela-extra .rotulo { margin: 10px 0 4px; }
+.janela-extra .botao.ligado { background: var(--grad); color: var(--texto); }
 .linha-minutos { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .minutos { font-family: var(--fonte-titulo); font-size: 1.3rem; color: var(--azul); min-width: 64px; text-align: center; }
 .slider { flex: 1; height: 48px; accent-color: var(--roxo); }

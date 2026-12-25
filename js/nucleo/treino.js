@@ -3,6 +3,8 @@ import { somarDias, diaDaSemana } from "./dia.js";
 import { mesDoDia, nomeDoMes } from "./ouro.js";
 import { corpoHistorico as textos } from "../textos-v2.js";
 import { preencher } from "../textos.js";
+import { formatarNumero } from "./formato.js";
+import { textoDasPartes } from "./exercicios.js";
 
 // Dias padrão de treino: segunda, quarta e sexta (0 = domingo ... 6 = sábado).
 export const DIAS_TREINO_PADRAO = [1, 3, 5];
@@ -121,6 +123,27 @@ export function tituloDoMes(g) {
     "MÊS": mes, ANO: ano,
     TREINOS: preencher(g.treinos === 1 ? textos.treino : textos.treinos, { N: g.treinos }),
     DESCANSOS: preencher(g.descansos === 1 ? textos.descanso : textos.descansos, { N: g.descansos }),
-    TOTAL: g.carga,
+    TOTAL: formatarNumero(g.carga),
   });
+}
+
+// Linha do histórico do CORPO (ajuste 2.7): "Inferiores + Superiores · Calistenia · 45 min · esforço 7 · carga 315".
+// Treino antigo, sem "partes", continua válido e aparece sem elas.
+export function detalheDoTreino(t) {
+  if (t.recuperacao) return "Descanso planejado";
+  const partes = textoDasPartes(t.partes);
+  return `${partes ? `${partes} · ` : ""}${t.modalidade} · ${t.minutos} min · esforço ${t.esforco} · carga ${formatarNumero(cargaTreino(t.esforco, t.minutos))}`;
+}
+
+// Ritual da Noite (ajuste 2.7): confere as escolhas que voltam do rascunho do dia antes de usar.
+// Humor 1–5, emoção da lista, intensidade 1–10, sono só se a pergunta aparece. Qualquer coisa estranha vira "sem escolha".
+export function escolhasDoRitual(salvo, { emocoes = [], perguntarSono = false } = {}) {
+  const e = salvo && typeof salvo === "object" ? salvo : {};
+  const inteiro = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
+  return {
+    humor: inteiro(e.humor, 1, 5),
+    emocao: emocoes.includes(e.emocao) ? e.emocao : null,
+    intensidade: inteiro(e.intensidade, 1, 10) ?? 5,
+    dormiu: perguntarSono && typeof e.dormiu === "boolean" ? e.dormiu : null,
+  };
 }

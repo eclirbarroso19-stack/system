@@ -795,3 +795,21 @@ Explicação dos Baús para quem nunca ouviu falar deles. Texto próprio, inspir
 **i) CORPO, Histórico por mês** (blocos que abrem e fecham no toque; o mês atual começa aberto e os outros fechados; "Carga da semana" e "Fadiga" continuam no topo):
 - Título do bloco: `{MÊS} {ANO} · {N} treinos · {N} descansos · carga {TOTAL}` (com 1: `1 treino`, `1 descanso`)
 - Peças do título: `{N} treinos` · `{N} treino` · `{N} descansos` · `{N} descanso` · `{MÊS} {ANO} · {TREINOS} · {DESCANSOS} · carga {TOTAL}`
+
+---
+
+## Etapa 2.7: treino do CORPO em 3 partes e + OUTRO EXERCÍCIO (aprovado em 19/12/2026)
+
+**Partes (botões do cartão HOJE, em dia de treino):** `SUPERIORES` · `TRONCO` · `INFERIORES`
+- Ajuda: `Escolha 1 ou 2 partes para treinar hoje. TRONCO é abdômen e costas.`
+- Sugestão: `SUGESTÃO DE HOJE: {PARTE}`
+- Título de cada parte ligada: `TREINO DO RANK {RANK} · {PARTE}` (ex.: `TREINO DO RANK E · SUPERIORES`)
+- Antes da lista: `Toque para marcar:`
+- No histórico, as partes aparecem escritas assim: `Inferiores + Superiores · Calistenia · 45 min · esforço 7 · carga 315` (números de 1.000 para cima com ponto: `carga 1.410`).
+
+**+ OUTRO EXERCÍCIO** (botão no fim de cada parte ligada):
+- Janela: `OUTRO EXERCÍCIO` · campos `Nome` · `Séries` · `Repetições` (ou `Segundos`) · `Carga em kg (opcional)` · seletor `REPETIÇÕES` / `SEGUNDOS` · botões `ADICIONAR` e `Cancelar`.
+- Séries já preenchidas pelo rank (E 2, D 3, C 3, B 4, A 4, S 5) e repetições 12.
+- Erros: `Escreva o nome do exercício (até 40 letras).` · `Séries: use um número inteiro maior que zero.` · `Repetições ou segundos: use um número inteiro maior que zero.` · `Carga: use um número maior que zero, ou deixe vazio.`
+- ✕ ao lado de cada exercício criado: `TIRAR EXERCÍCIO` · `Tirar {NOME} dos seus exercícios?` · `SIM` / `NÃO` (os treinos antigos não mudam).
+

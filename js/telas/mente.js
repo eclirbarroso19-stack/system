@@ -9,6 +9,7 @@ import { graficoHumor } from "../radar.js";
 import { avisos, mensagens, preencher } from "../textos.js";
 import { rascunhos } from "../nucleo/rascunho.js";
 import { criarLigador, avisoRascunho } from "../rascunho-ui.js";
+import { escolhasDoRitual } from "../nucleo/treino.js";
 
 const HUMORES = [
   { v: 1, emoji: "😞", nome: "Péssimo" },
@@ -17,6 +18,7 @@ const HUMORES = [
   { v: 4, emoji: "🙂", nome: "Bom" },
   { v: 5, emoji: "😄", nome: "Ótimo" },
 ];
+const CHAVE_ESCOLHAS = "ritual:escolhas";
 const EMOCOES = ["Alegria", "Confiança", "Medo", "Surpresa", "Tristeza", "Aversão", "Raiva", "Expectativa"];
 
 function botoesDeHumor(aoEscolher, atual = null) {
@@ -73,17 +75,22 @@ export async function montar(elemento) {
     if (noite) {
       cartaoNoite.append(el("p", { class: "desc", texto: "✓ Ritual da Noite feito hoje. Descanse, Caçador." }));
     } else {
-      const estado = { humor: null, emocao: null, dormiu: null };
+      const estado = { humor: null, emocao: null, dormiu: null, intensidade: 5 };
       const perguntarSono = !dia.missoes.sono && dia.sonoRespondido !== "nao";
-      const intensidade = el("input", { type: "range", min: "1", max: "10", value: "5", class: "slider", "aria-label": "Intensidade da emoção de 1 a 10" });
-      const valorInt = el("strong", { class: "minutos", texto: "5" });
-      intensidade.addEventListener("input", () => { valorInt.textContent = intensidade.value; });
+      // as 4 escolhas do dia (humor, emoção, intensidade, sono) voltam se o app foi fechado em segundo plano
+      const salvo = await rascunhos.recuperarEscolhas(CHAVE_ESCOLHAS);
+      if (salvo) Object.assign(estado, escolhasDoRitual(salvo, { emocoes: EMOCOES, perguntarSono }));
+      const guardarEscolhas = () => rascunhos.guardar(CHAVE_ESCOLHAS, estado);
+      const intensidade = el("input", { type: "range", min: "1", max: "10", value: String(estado.intensidade), class: "slider", "aria-label": "Intensidade da emoção de 1 a 10" });
+      const valorInt = el("strong", { class: "minutos", texto: String(estado.intensidade) });
+      intensidade.addEventListener("input", () => { valorInt.textContent = intensidade.value; estado.intensidade = Number(intensidade.value); guardarEscolhas(); });
       const emocaoBotoes = el("div", { class: "emocoes" }, EMOCOES.map((nome) => {
-        const b = el("button", { class: "botao", type: "button", texto: nome });
+        const b = el("button", { class: `botao${estado.emocao === nome ? " ligado" : ""}`, type: "button", texto: nome });
         b.addEventListener("click", () => {
           emocaoBotoes.querySelectorAll(".botao").forEach((x) => x.classList.remove("ligado"));
           b.classList.add("ligado");
           estado.emocao = nome;
+          guardarEscolhas();
         });
         return b;
       }));
@@ -96,7 +103,7 @@ export async function montar(elemento) {
 
       cartaoNoite.append(
         el("p", { class: "rotulo", texto: "1. Como foi o seu humor hoje?" }),
-        botoesDeHumor((v) => { estado.humor = v; }),
+        botoesDeHumor((v) => { estado.humor = v; guardarEscolhas(); }, estado.humor),
         el("p", { class: "rotulo", texto: "2. Qual emoção mais forte?" }),
         emocaoBotoes,
         el("p", { class: "rotulo", texto: "Intensidade (1 fraca – 10 forte)" }),
@@ -105,11 +112,13 @@ export async function montar(elemento) {
         ...boas,
         el("p", { class: "rotulo", texto: "4. Qual foi o seu motivo para levantar hoje?" }),
         motivo,
-        ...(recuperados.some(Boolean) ? [avisoRascunho()] : []),
+        ...(recuperados.some(Boolean) || salvo ? [avisoRascunho()] : []),
       );
       if (perguntarSono) {
-        const sim = botao("SIM", "primario", () => { estado.dormiu = true; sim.classList.add("ligado"); nao.classList.remove("ligado"); });
-        const nao = botao("NÃO", "fantasma", () => { estado.dormiu = false; nao.classList.add("ligado"); sim.classList.remove("ligado"); });
+        const sim = botao("SIM", "primario", () => { estado.dormiu = true; sim.classList.add("ligado"); nao.classList.remove("ligado"); guardarEscolhas(); });
+        const nao = botao("NÃO", "fantasma", () => { estado.dormiu = false; nao.classList.add("ligado"); sim.classList.remove("ligado"); guardarEscolhas(); });
+        if (estado.dormiu === true) sim.classList.add("ligado");
+        if (estado.dormiu === false) nao.classList.add("ligado");
         cartaoNoite.append(el("p", { class: "rotulo", texto: "5. Dormi antes das 23h ontem?" }), el("div", { class: "grupo-botoes" }, [sim, nao]));
       }
       cartaoNoite.append(erro, botao("CONCLUIR RITUAL", "primario", async () => {
@@ -117,12 +126,12 @@ export async function montar(elemento) {
         const r = await registrarRitualNoite({
           humor: estado.humor,
           emocao: estado.emocao,
-          intensidade: estado.emocao ? Number(intensidade.value) : null,
+          intensidade: estado.emocao ? estado.intensidade : null,
           coisasBoas: boas.map((b) => b.value.trim()).filter(Boolean),
           motivo: motivo.value.trim(),
           dormiu: perguntarSono ? estado.dormiu : null,
         });
-        await rascunhos.descartar(...chaves);
+        await rascunhos.descartar(...chaves, CHAVE_ESCOLHAS);
         mensagensTela = r ? [mensagens.ritualNoite] : [];
         await desenhar();
         for (const n of r?.subiuPara || []) levelUp(n, preencher(mensagens.levelUp, { N: n }));

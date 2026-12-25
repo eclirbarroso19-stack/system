@@ -9,6 +9,14 @@ export function formatarReais(centavos) {
   return `${neg ? "-" : ""}R$ ${reais},${cents}`;
 }
 
+// 1410 -> "1.410" · 12.5 -> "12,5" (padrão brasileiro; sem ponto de milhar abaixo de 1.000)
+export function formatarNumero(n) {
+  if (!Number.isFinite(n)) return String(n);
+  const [inteiro, frac] = String(Math.abs(n)).split(".");
+  const milhar = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${n < 0 ? "-" : ""}${milhar}${frac ? `,${frac}` : ""}`;
+}
+
 // "12,50" -> 1250 · aceita vírgula ou ponto, ignora "R$" e espaços. Inválido -> null.
 export function lerReais(texto) {
   let t = String(texto).replace(/R\$/gi, "").replace(/\s/g, "");

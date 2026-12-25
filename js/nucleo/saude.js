@@ -5,6 +5,7 @@ import { diaDoJogo, somarDias, agora } from "./dia.js";
 import { ganhar, lerCacador, lerDia } from "./cacador.js";
 import { concluirMissao, registrarSono } from "./diario.js";
 import { RECOMPENSAS } from "./regras.js";
+import { montarRegistroTreino, validarExtra, incluirExtra, retirarExtra, lerExtras, PARTES } from "./exercicios.js";
 import { avaliarParq, calcularMP, calcularFadiga, podeDescansar, diasTreinoDoDia, fixarDiasTreino } from "./treino.js";
 
 // ---- Corpo ----
@@ -35,15 +36,39 @@ export async function salvarDiasTreino(dias) {
 
 // Registra um treino. Cumpre a missão 1 (+30 XP +3 Cristais) se ainda não estava cumprida.
 // Devolve { registro, concluida (resultado de concluirMissao ou null) }.
-export async function registrarTreino({ modalidade, minutos, esforco, exercicios = [], nota = "" }) {
-  const dia = diaDoJogo();
-  const registro = {
-    dia, quando: agora().getTime(), modalidade, minutos, esforco, recuperacao: false,
-    exercicios, nota,
-  };
+// partes: ["superiores", "tronco", "inferiores"] treinadas (campo novo da 2.7; treino sem partes segue válido).
+export async function registrarTreino({ modalidade, minutos, esforco, exercicios = [], nota = "", partes = [] }) {
+  const registro = montarRegistroTreino({
+    dia: diaDoJogo(), quando: agora().getTime(), modalidade, minutos, esforco, exercicios, nota, partes,
+  });
   registro.id = await adicionar("treinos", registro);
   const concluida = await concluirMissao("treino");
   return { registro, concluida };
+}
+
+// Exercícios criados pelo jogador ("+ OUTRO EXERCÍCIO"): ficam guardados no caçador, por parte do treino
+// (entram no backup junto com ele). Devolve { superiores: [], tronco: [], inferiores: [] }.
+export async function exerciciosCriados() {
+  return lerExtras(await lerCacador());
+}
+
+// Valida e guarda. Devolve { ok: true, exercicio } ou { ok: false, erro } (erro = campo com problema).
+export async function criarExercicio(parte, entrada) {
+  if (!PARTES.includes(parte)) return { ok: false, erro: "parte" };
+  const v = validarExtra(entrada);
+  if (!v.ok) return v;
+  const cacador = await lerCacador();
+  const id = `x${agora().getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  cacador.exerciciosCriados = incluirExtra(cacador.exerciciosCriados, parte, v.exercicio, id);
+  await salvar("cacador", cacador);
+  return { ok: true, exercicio: { ...v.exercicio, id } };
+}
+
+// Tira da lista daquela parte. Os treinos já registrados não mudam.
+export async function tirarExercicio(parte, id) {
+  const cacador = await lerCacador();
+  cacador.exerciciosCriados = retirarExtra(cacador.exerciciosCriados, parte, id);
+  await salvar("cacador", cacador);
 }
 
 export async function treinosRecentes(n = 14) {
