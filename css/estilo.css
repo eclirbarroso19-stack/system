@@ -393,3 +393,7 @@ a.botao { display: inline-flex; align-items: center; justify-content: center; te
 .titulo-contratos { margin: 0; text-align: center; font-family: var(--fonte-titulo); font-weight: 400; font-size: 1.1rem; letter-spacing: 2px; color: var(--azul); }
 .contrato-aviso { display: flex; flex-direction: column; gap: 8px; }
 .contrato-aviso .msg-sistema { margin: 0; }
+
+/* Ajuste 3.1.C: 16 px entre + OUTRO EXERCÍCIO e o que vem depois (REGISTRAR TREINO ou o título da parte seguinte) */
+.botao.outro-exercicio { margin-bottom: 16px; }
+.botao.outro-exercicio + .titulo-parte { margin-top: 0; }

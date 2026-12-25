@@ -264,7 +264,9 @@ export async function montar(elemento) {
         hojeCartao.append(el("h3", { class: "titulo-parte", texto: preencher(corpoTreino.titulo, { MAESTRIA: nomeDaMaestria(rank), PARTE: corpoTreino.partes[parte] }) }));
         for (const texto of exerciciosDaParte(rank, parte)) hojeCartao.append(linhaExercicio(chaveTabela(parte, texto), texto));
         for (const ex of extras[parte]) hojeCartao.append(linhaExercicio(chaveExtra(parte, ex.id), textoDoExtra(ex), () => perguntarTirar(parte, ex)));
-        hojeCartao.append(botao(corpoTreino.outro, "fantasma", () => abrirJanelaExtra(parte, rank)));
+        const outro = botao(corpoTreino.outro, "fantasma", () => abrirJanelaExtra(parte, rank));
+        outro.classList.add("outro-exercicio");
+        hojeCartao.append(outro);
       }
       hojeCartao.append(botao("REGISTRAR TREINO", "primario", () => abrirRegistro(30, "Calistenia", {
         partes: ligadas, exercicios: exerciciosMarcados({ marcados: [...escolhas.marcados], partes: ligadas, rank, extras }),
