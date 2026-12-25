@@ -852,3 +852,33 @@ Por dentro a Maestria continua gravada como letra (`ranksArea[área].rank`); a t
 - Cadeados dos portais: `CARISMA em ADEPTO + MP médio ≥ 60 por 30 dias` · `Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA em ADEPTO` · `Exame do Corpo em VETERANO`
 - Leitor de tela: `VETERANO, 4 de 6 estrelas`
 - Não mudam: `NENHUM CAÇADOR SOBE DE RANK SOZINHO`, a cerimônia, o cartão do Exame, `Rank D` do Caçador e o RANK dos monstros.
+
+## Contratos (contas fixas que não são dívida) — APROVADO 25/12/2026
+
+Não é monstro: sem HP, letra, FÚRIA nem XP próprio. Fica na tela OURO, logo abaixo dos MONSTROS (ou no lugar deles, para quem ainda não criou os Baús).
+
+**Seção:**
+- Título: `CONTRATOS`
+- Sem nenhum: `Contas fixas do mês, como faculdade, luz e internet. Não são dívidas: são acordos que você mantém.`
+- No topo: `SEUS CONTRATOS: {VALOR} POR MÊS`; se algum não tem valor, embaixo `+ {N} com valor que varia`; se nenhum tem valor, só `{N} com valor que varia`.
+- Cada contrato (por dia do vencimento): `📜 nome` · emoji e nome da categoria · `vence dia {DD}` · valor, ou `valor varia`.
+- Marcas: `PAGO ✓` (azul) · `ATRASADO` (vermelho; ganha de PAGO).
+- Botão: `+ NOVO CONTRATO`. Tocar num contrato abre a edição.
+
+**Cadastro e edição (1 tela):** `NOVO CONTRATO` / `EDITAR CONTRATO`
+- `Nome` (até 40 letras; exemplo `Ex.: Faculdade`), obrigatório: `Escreva o nome do contrato.`
+- `Categoria`: as de saída, menos "Dívidas e parcelas" e "Outros".
+- `Dia do vencimento`, obrigatório: `O dia do vencimento vai de 1 a 31.`
+- `Valor por mês (R$)`, opcional (exemplo `vazio se varia`): `Digite um valor maior que zero ou deixe vazio.`
+- `SALVAR` e, na edição, `APAGAR`: `Apagar este contrato? Os gastos já registrados continuam no Ouro.` (`SIM` / `NÃO`). Na edição, com vencimento em aberto, também `JÁ PAGUEI`.
+
+**Aviso de vencimento** (só com o app aberto; depois dos monstros; todos os contratos juntos numa tela só, título `CONTRATOS DO MÊS`, cada um com a frase e `JÁ PAGUEI`, e um `FECHAR` no fim):
+- `[CONTRATO: {NOME} VENCE EM {N} DIAS. {VALOR}, DIA {DD/MM}.]`
+- `[CONTRATO: {NOME} VENCE AMANHÃ. {VALOR}.]`
+- `[CONTRATO: {NOME} VENCE HOJE. {VALOR}.]`
+- `[CONTRATO: {NOME} VENCEU DIA {DD/MM}. VOCÊ PAGOU?]`
+- Sem valor, a mesma frase sem o pedaço do valor: `[CONTRATO: LUZ VENCE EM 3 DIAS, DIA 10/01.]` · `[CONTRATO: LUZ VENCE AMANHÃ.]` · `[CONTRATO: LUZ VENCE HOJE.]`
+
+**+ GASTO:**
+- JÁ PAGUEI abre o passo do valor com `📜 {Nome} · {Categoria}` em cima, o valor do contrato preenchido (editável) e a data.
+- Gasto lançado à mão, depois de escolher a categoria, se há contrato dela em aberto: `[É O PAGAMENTO DE UM CONTRATO?]` com um botão `📜 {Nome}` por contrato e `NÃO, É OUTRO GASTO`.

@@ -5,8 +5,8 @@
 > Status: ✅ concluído · 🔄 em andamento · ⬜ aberto
 
 **Atualizado em:** 25/12/2026
-**Etapa atual:** 3.1 (v2 concluída)
-**Próximo passo:** terminar a etapa 3.1 (Maestria + Contratos), partes A a D, conforme `v3/3.1-maestria-contratos.md`. Antes de atualizar no celular, fazer backup
+**Etapa atual:** 3.2 (a 3.1 está concluída)
+**Próximo passo:** desenhar a 3.2 (Escada por músculo + mapa do corpo) com o Claude no projeto. Antes de atualizar no celular, fazer backup
 
 ---
 
@@ -17,11 +17,11 @@
 | Etapa 0: Preparação | 4/4 | ██████████ 100% |
 | v1: Primeiro SYSTEM no celular | 8/8 | ██████████ 100% |
 | v2: Diagnóstico + Dinheiro | 7/7 | ██████████ 100% |
-| v3: Corpo + Gestão | 0/7 | ░░░░░░░░░░ 0% |
+| v3: Corpo + Gestão | 1/8 | █░░░░░░░░░ 9% |
 | v4: Mente + Sombras + Relacionamentos | 0/6 | ░░░░░░░░░░ 0% |
 | v5: Profissional + Espiritualidade + Progressão | 0/7 | ░░░░░░░░░░ 0% |
 | v6: Portais Ocultos + Arte e Som | 0/6 | ░░░░░░░░░░ 0% |
-| **Geral** | **19/45** | **███░░░░░░░ 33%** |
+| **Geral** | **20/46** | **███░░░░░░░ 34%** |
 
 > O progresso é pesado pelos dias de cada etapa (🔄 conta metade). O painel visual (`painel.html`) calcula sozinho.
 
@@ -49,12 +49,12 @@
 | ✅ | 1.7 | Instalar e fechar a v1 | 2 | `v1/1.7-publicar.md` |
 | ✅ | 1.8 | Uso real e ajustes (5 dias) | 5 | `v1/B-modelo-conserto.md` |
 
-### Sub-passos da etapa em andamento
+### Sub-passos da etapa 3.1
 
-- ✅ 2.6.a regras puras do relatório
-- ✅ 2.6.b tela do relatório
-- ✅ 2.6.c Exame de Promoção (Rank D)
-- ✅ 2.6.d fechamento da v2
+- ✅ 3.1.A Maestria das 7 áreas
+- ✅ 3.1.B Contratos
+- ✅ 3.1.C ajuste visual do CORPO
+- ✅ 3.1.D documentos e fechamento
 
 ## v2: Diagnóstico completo + Dinheiro
 
@@ -68,9 +68,22 @@
 | ✅ | 2.6 | Relatório do Mês + Exame Rank D | 3 | `v2/2.6-relatorio-mes.md` |
 | ✅ | 2.7 | Uso real e ajustes (5 dias) | 5 | `v2/2.7-uso-real.md` |
 
-## v3 a v6 (em esboço)
+## v3: Corpo + Gestão (ordem aprovada em 25/12/2026)
 
-Os nomes das etapas estão em `painel-dados.js` e os esboços em `v3/` … `v6/esboco.md`.
+| | # | Etapa | Dias | Arquivo |
+|---|---|---|---|---|
+| ✅ | 3.1 | Maestria + Contratos | 3 | `v3/3.1-maestria-contratos.md` |
+| ⬜ | 3.2 | Escada por músculo + mapa do corpo | 6 | `v3/esboco.md` |
+| ⬜ | 3.3 | Tela de treino, 3 modos + cartão compartilhável | 5 | `v3/esboco.md` |
+| ⬜ | 3.4 | Exame do Corpo + Fadiga | 3 | `v3/esboco.md` |
+| ⬜ | 3.5 | Árvore do Destino + WOOP | 4 | `v3/esboco.md` |
+| ⬜ | 3.6 | Missões Principais + expediente | 3 | `v3/esboco.md` |
+| ⬜ | 3.7 | Conselho de Sexta + Pontos de Foco | 3 | `v3/esboco.md` |
+| ⬜ | 3.8 | Uso real e ajustes | 5 | `v3/esboco.md` |
+
+## v4 a v6 (em esboço)
+
+Os nomes das etapas estão em `painel-dados.js` e os esboços em `v4/` … `v6/esboco.md`.
 
 ---
 
@@ -84,6 +97,7 @@ Os nomes das etapas estão em `painel-dados.js` e os esboços em `v3/` … `v6/e
 
 | Data | O que aconteceu |
 |---|---|
+| 25/12/2026 | Etapa 3.1 concluída (v3.0.0), aprovada pelo Eclir em 25/12/2026: (A) Maestria das 7 áreas: o STATUS mostra nome + 6 estrelas (NOVATO a LENDA) e a frase "faltam N pontos para ..." no lugar da letra; Despertar Rápido, fechamento dos portais, lista do teste, cartas ARMAS/BRECHAS/EVOLUÇÃO, eixo do gráfico (1★ a 6★), título do treino do CORPO, Ajustes, próximos exames e cadeados dos portais passaram a falar em Maestria; a letra E–S continua só no Rank do Caçador e nos monstros e, por dentro, gravada como antes (sem migração, VERSAO_DADOS 2, backup da v2.6.0 restaura); (B) Contratos: contas fixas que não são dívida, na meta (chave contratos), seção CONTRATOS no OURO abaixo dos MONSTROS (ou no lugar deles sem os Baús), cadastro em 1 tela com rascunho, aviso 5 dias, 1 dia, no dia e depois do vencimento, todos juntos numa tela depois dos monstros, JÁ PAGUEI (no aviso e na edição), pergunta [É O PAGAMENTO DE UM CONTRATO?] no + GASTO, gasto com contratoId e contratoVencimento, 3 contratos nos dados fictícios; (C) 16 px entre + OUTRO EXERCÍCIO e o que vem depois no CORPO; (D) Livro, textos-v1/v2, CLAUDE.md e a nova ordem da v3 (3.1 a 3.8). 342 testes (Node e Chrome); telas conferidas no Chrome sem janela em 360 px. Decisões: a frase "faltam" usa o rank gravado para achar a próxima Maestria e a nota para contar os pontos, arredondando para cima; contrato atrasado olha só o último vencimento (como os monstros) e só de vencimentoDesde em diante; pagamento de um mês conta para o vencimento daquele mês mesmo se o dia do contrato mudou depois; o gasto lançado à mão paga o atrasado primeiro, senão o próximo em até 10 dias, e o valor é o que o jogador digitou; JÁ PAGUEI do aviso quita o vencimento daquele aviso; FECHAR marca como vistos só os marcos que estavam na tela e ✕ do + GASTO devolve a tela com os que faltam; o contrato só aceita as 10 categorias de saída sem Dívidas e Outros (Doação entra); apagar o contrato pergunta com SIM/NÃO numa janela; nome com mais de 40 letras é cortado; nos dados fictícios os contratos nascem hoje (sem atraso) e, se já existem, só renovam o dia e zeram os avisos; a tabela de treino do Livro continua pela letra de dentro; margem esquerda do gráfico da EVOLUÇÃO passou de 38 para 50 px para caber "6★". Próximo passo: desenhar a 3.2 (Escada por músculo + mapa do corpo) com o Claude no projeto. |
 | 25/12/2026 | Etapa 2.7 concluída (v2.6.0), fecha a v2 depois de 5 dias de uso real da 2.5.1: (1) o Ritual da Noite guarda humor, emoção, intensidade e "Dormi antes das 23h?" no rascunho do dia (chave ritual:escolhas, gravado a cada toque e ao sair do app) e devolve tudo ao lugar; (2) o treino do CORPO segue o rank do CORPO do STATUS e se divide em SUPERIORES, TRONCO e INFERIORES (tabela nova em js/nucleo/exercicios.js, ranks E a S), com 1 ou 2 partes ligadas, sugestão da parte treinada há mais tempo e registro com o campo partes; (3) botão + OUTRO EXERCÍCIO em cada parte, com janela no rascunho, exercício guardado no caçador (entra no backup) e ✕ para tirar da lista; (4) carga com ponto de milhar (1.410) no histórico, no título do mês e na carga da semana (formatarNumero em formato.js); (5) documentos: Livro (treino por rank, tabela e Baú de Ideias), esboço da v3 com a Maestria como primeira etapa, textos-v2.md. 303 testes. Decisões: a sugestão exclui só a parte treinada no dia do jogo anterior (ontem) e treino antigo, sem partes, não conta; ligar uma terceira parte troca a mais antiga e a última parte ligada não desliga; tocar fora da janela do + OUTRO EXERCÍCIO não fecha (só Cancelar ou ADICIONAR), para não perder o que foi digitado; trocar de tela fecha a janela mas o rascunho a reabre na volta; o exercício criado vai para o registro com nome, séries, repetições ou segundos e kg, e o texto da tabela vai como texto; os exercícios criados ficam no campo exerciciosCriados do caçador (sem migração, caçador antigo sem o campo vale como vazio); o título do mês no histórico também ganhou o ponto de milhar; a janela e os rótulos novos estão em textos-v2.md (seção Etapa 2.7). Próximo passo: planejar a v3, começando pela Maestria das áreas. |
 | 14/12/2026 | Ajuste 2.6.1 (v2.5.1), aprovado pelo Eclir em 14/12: (a) cortes do relatório no perfil Endividado dizem "contra os monstros"; (b) JÁ PAGUEI abre o + GASTO com o valor da parcela preenchido e editável; (c) aviso no dia do vencimento [ALERTA DO SISTEMA: {NOME} ATACA HOJE. PARCELA DE {VALOR}.]; (d) pagamento lançado depois de um vencimento sem pagamento cobre esse vencimento atrasado, e o aviso do mês seguinte continua; (e) Baú com 0% não entra na meta, o fechamento mostra META DOS BAÚS: X/N; (f) linha [AVALIAÇÃO DO SISTEMA] logo abaixo da abertura do relatório, escolhida por regra; (g) cerimônia de tela cheia com a letra do novo rank depois do Exame de Promoção, com o próximo exame (tabela 4.2 do Livro); (h) Dungeon do Ouro em escada de 5 degraus coloridos; (i) histórico do CORPO em blocos por mês que abrem e fecham no toque. Textos em textos-v2.md (seção "Ajuste 2.6.1"); textos da 2.6 marcados como APROVADOS; 279 testes. Decisões: no dia do vencimento sai só o aviso de hoje (os de 5 e 1 dia antes já passaram) e isso troca a decisão da 2.5.1 de não avisar nesse dia; sem parcela informada o aviso de hoje vem sem o valor; o gasto lançado à mão cobre o vencimento anterior só se ele ficou sem pagamento e já valia quando o campo foi preenchido (olha só um ciclo para trás), senão paga o próximo; o JÁ PAGUEI já abria o + GASTO com a parcela, então só foi coberto por teste (o valor é o menor entre a parcela e o que falta pagar; sem parcela o campo fica vazio); o perfil Endividado vem do perfil gravado no relatório (relatório da 2.6 sem ele continua "na Liberdade"); Baú com 0% continua na lista do relatório, mas sem o selo CUMPRIDO/NÃO CUMPRIDO, e relatório antigo sem o total mostra /6; avaliação: vale a primeira regra da lista, sobra igual ao mês anterior cai em "mais pesado", a maior brecha é a categoria com mais impulsos (empate: maior valor) e aparece com o nome completo da categoria, relatório da 2.6 não tem a linha; cerimônia: a letra não brilha, só o S (Livro 16.3), e o texto de 14 dias é só do Rank D; escada: o andar 4 e o 5 ficam sempre trancados, mesmo que o andar salvo seja o 4; os degraus abertos que ainda não foram alcançados aparecem mais fracos; histórico do CORPO: lista todos os registros (antes eram os 14 últimos), mês sem registro não aparece, o toque do jogador vale até sair da tela, a carga vem sem ponto de milhar. |
 | 07/12/2026 | Etapa 2.6 concluída (v2.5.0), fecha a v2: Relatório do Mês (#relatorio) que abre sozinho no mês novo, com ouro, Baús, 3 cortes, Dungeon e evolução; meta mensal dos Baús com trava de 20 dias; histórico [RELATÓRIOS] e missões de corte no OURO; Exame de Promoção para o Rank D no STATUS; botão PREPARAR O EXAME no modo de teste; 269 testes (Node e navegador), telas conferidas no Chrome sem janela em 360 e 320 px. Decisões: sem nenhuma entrada dividida nos Baús no mês, nenhum Baú conta como cumprido (senão pagaria 300 XP por nada); com a meta bloqueada o fechamento mostra 0/6; Baú com 0% planejado segue a regra ao pé da letra (conta como cumprido); mês anterior aos Baús não tem meta; app sem nenhum dado no mês não gera relatório; quem já usa o app verá o relatório de novembro ao atualizar; só o relatório do mês passado vira missão de corte; o resultado da missão de corte aparece no relatório seguinte; melhor sequência = dias seguidos com 3 ou mais missões; a % de dias completos conta a partir do primeiro dia do app no mês; o cartão do humor leva o aviso de psicólogo e o CVV 188. Textos novos da 2.6 no textos-v2.md (aprovados em 14/12). |

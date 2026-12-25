@@ -30,7 +30,9 @@
 | **Ouro** | Sempre **dinheiro real** (Registro do Ouro, Dungeon do Ouro). Nunca é moeda do jogo. |
 | **Pontos de Foco** | Ganhos ao subir de nível. Escolhem a área que o Sistema vai priorizar. |
 | **Boss Semanal** | Meta grande que **o próprio jogador cria** para a semana. |
-| **Monstros** | Contas e dívidas reais. |
+| **Monstros** | Dívidas reais. |
+| **Maestria** | A medida das 7 áreas, em nome + 6 estrelas (NOVATO ★☆☆☆☆☆ até LENDA ★★★★★★). A letra E–S fica só no Rank do Caçador e nos monstros. |
+| **Contratos** | Contas fixas do mês (faculdade, luz, internet). Não são dívida: não viram monstro. |
 | **Vilões** | Comportamentos que atrapalham (impulso, distração, sono ruim...). |
 | **Soldado Sombra** | Hábito/sequência mantida. |
 | **Portal Oculto** | Área extra com cadeado, aberta por uma conquista marcante. |
@@ -130,21 +132,25 @@ O nível 100 leva cerca de **1,5 a 2 anos** de uso consistente (~153 mil XP). Co
 
 ## 4. Ranks
 
-### 4.1 Rank por área
+### 4.1 Maestria por área
+
+As 7 áreas mostram **Maestria** (nome + 6 estrelas), não letra (aprovado em 25/12/2026, etapa 3.1). **Por dentro, a Maestria é gravada como letra E–S** (`ranksArea[área].rank`): a troca é só na hora de mostrar, e os dados e backups antigos continuam valendo.
 
 | Nota | 0–19 | 20–39 | 40–59 | 60–74 | 75–89 | 90–100 |
 |---|---|---|---|---|---|---|
-| Rank | E | D | C | B | A | S |
+| Maestria | NOVATO | APRENDIZ | ADEPTO | VETERANO | MESTRE | LENDA |
+| Estrelas | ★☆☆☆☆☆ | ★★☆☆☆☆ | ★★★☆☆☆ | ★★★★☆☆ | ★★★★★☆ | ★★★★★★ |
+| Letra por dentro | E | D | C | B | A | S |
 
-O rank do Corpo é a média de FORÇA, AGILIDADE e VITALIDADE.
+A Maestria do Corpo é a média de FORÇA, AGILIDADE e VITALIDADE. No STATUS, cada área mostra o nome e as estrelas e, embaixo, quanto falta para a próxima ("faltam N pontos para ADEPTO"). Em MESTRE a frase é "LENDA não se mede em teste. Se conquista com o tempo."; em LENDA e nas áreas provisórias (Despertar Rápido) não há frase.
 
 **Prazos realistas (aprovado em 23/11/2026).** Diagnóstico nunca dá S (seção 12). Nas áreas:
 
-| Rank | O que significa | Tempo típico partindo do zero |
+| Maestria | O que significa | Tempo típico partindo do zero |
 |---|---|---|
-| A | área organizada e estável | 1 a 2 anos |
-| **S** | excelência **sustentada**: nota 90+ em **4 reavaliações seguidas** (1 ano no topo) **+ um marco concreto** da área | 3 a 5 anos |
-| **S Nacional** | o propósito alcançado (ex.: liberdade financeira) | 10 anos ou mais |
+| MESTRE (A) | área organizada e estável | 1 a 2 anos |
+| **LENDA (S)** | excelência **sustentada**: nota 90+ em **4 reavaliações seguidas** (1 ano no topo) **+ um marco concreto** da área | 3 a 5 anos |
+| **LENDA Nacional (S Nacional)** | o propósito alcançado (ex.: liberdade financeira) | 10 anos ou mais |
 
 - Marco de Finanças: reserva de emergência completa e investindo todo mês. Os marcos das outras 6 áreas serão definidos com o Eclir na v2, área por área.
 - Base: hábito leva em média 66 dias para ficar automático (Lally, 2009); organizar as finanças leva de 6 a 18 meses e a reserva mais 1 a 3 anos; liberdade financeira pela regra dos 4% leva de 17 a 50 anos, conforme a taxa de poupança.
@@ -185,9 +191,9 @@ Chegar no nível mínimo **libera o Exame de Promoção**.
 | 4 | Registro do Ouro sem impulso | registrou os gastos e nenhum foi marcado como impulso |
 | 5 | Dormir antes das 23h | marcado na manhã seguinte |
 
-**Treino pelo rank do CORPO, em 3 partes** (aprovado em 19/12/2026, etapa 2.7):
+**Treino pela Maestria do CORPO, em 3 partes** (aprovado em 19/12/2026, etapa 2.7; título trocado na etapa 3.1):
 
-- O treino do dia segue o **rank do CORPO** mostrado no STATUS (já com o teto do diagnóstico). Sem rank = E.
+- O treino do dia segue a **Maestria do CORPO** mostrada no STATUS (já com o teto do diagnóstico). Sem Maestria = NOVATO (E). O título é **"Treino de {Maestria} · {PARTE}"**, só o nome (ex.: TREINO DE VETERANO · SUPERIORES). A tabela abaixo continua pela letra de dentro.
 - Cada rank tem 3 treinos: **SUPERIORES**, **TRONCO** (abdômen e costas) e **INFERIORES** (o cardio fica no fim). Em dia de treino o jogador liga **1 ou 2** partes (juntar).
 - **Sugestão da parte do dia:** já vem ligada a parte treinada há mais tempo (ou nunca treinada), nunca a que foi treinada no dia do jogo anterior. Empate segue SUPERIORES → TRONCO → INFERIORES.
 - **+ OUTRO EXERCÍCIO:** o jogador cria exercícios próprios em cada parte (nome de até 40 letras, séries, repetições ou segundos, carga em kg opcional; séries já preenchidas pelo rank: E 2, D 3, C 3, B 4, A 4, S 5; repetições 12). Ficam guardados na parte para os próximos treinos e podem ser tirados da lista no ✕ (os treinos já registrados não mudam).
@@ -287,6 +293,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - **5 andares:** Sair do vermelho → Controle (o mês fecha com sobra) → Reserva → Investir → Liberdade. O diagnóstico define o andar.
 - **Registro do Ouro em 3 toques:** valor, categoria e "essencial ou impulso?".
 - **Monstros:** cada dívida vira um monstro, quitado pela bola de neve (da menor para a maior). A avalanche fica como opção.
+- **Contratos (etapa 3.1):** conta fixa do mês que **não é dívida** (faculdade, luz, internet). Fica na tela OURO, abaixo dos Monstros. Não tem HP, letra, FÚRIA nem XP próprio e não mexe no andar, na conferência do dia 1º nem na soma das parcelas. Cada contrato tem nome, categoria (todas as de saída, menos "Dívidas e parcelas" e "Outros"), dia do vencimento (1 a 31; mês curto vale o último dia) e valor por mês (opcional: vazio = varia). O app avisa, só com o app aberto, 5 dias antes, 1 dia antes, no dia e depois do vencimento sem pagamento, todos os contratos juntos numa tela só. Não há castigo: o atrasado só ganha a marca ATRASADO. Pagar (JÁ PAGUEI, ou o gasto lançado à mão com a pergunta "É o pagamento de um contrato?") grava um gasto comum, na categoria e no Baú dela, sem pergunta de impulso, ligado ao vencimento que quitou. Apagar o gasto deixa o vencimento em aberto de novo.
 - **Espelho do Dinheiro (no diagnóstico):** perfil de roteiro de dinheiro (Klontz): evita, idolatra, status ou vigilante. Define o vilão financeiro pessoal.
 - **O app não recomenda produto financeiro específico** (regra da CVM).
 
@@ -308,7 +315,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - **Quitou as dívidas:** o Baú de Guerra vira Liberdade e Longo Prazo sozinho, com a mensagem *[ANDAR CONCLUÍDO]*.
 - **Meta de reserva** = 6× o custo essencial (organizado) ou uma meta menor definida pelo perfil.
 - **Missão da Reserva (opcional):** o prazo é calculado pela sobra real. Cada 25% conquistado é um mini-chefe.
-- **"Administre o pouco":** no Rank E, a missão é R$1/dia na Liberdade. O hábito vale mais que o valor.
+- **"Administre o pouco":** com Finanças em NOVATO, a missão é R$1/dia na Liberdade. O hábito vale mais que o valor.
 - **Compromissos de ação** no lugar de afirmações ("hoje guardo 10%", e não "sou milionário").
 
 ### 7.2 Corpo: Raid
@@ -398,7 +405,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 | 3 | 🎭 **Corte Oculta** | CARISMA em ADEPTO + MP médio ≥ 60 por 30 dias | 10 cenários de táticas + plano de defesa real | **O Monarca** | [Ativa] **Olhar do Monarca** | Ameaças |
 | 4 | 💰 **Mercador** | Alquimista concluído + meta de reserva do perfil atingida | plano de investimento + 3 meses de aportes | **Barão do Ouro** | [Ativa] **Profecia do Ouro** (simulador) | Oportunidades |
 | 5 | 🏛️ **Fundador** | Alquimista concluído + 1ª Dungeon de carreira + INTELIGÊNCIA em ADEPTO | 1ª venda ou contrato real | **Arquiteto de Impérios** | [Domínio] **Domínio do Império** (painel do negócio) | Oportunidades |
-| 6 | ⚔️ **Guerreiro Ancestral** | Exame do Corpo em VETERANO | Exame em Rank A ou 30 dias numa modalidade nova | **Titã Ancestral** | [Passiva] **Forja Ancestral** | Forças |
+| 6 | ⚔️ **Guerreiro Ancestral** | Exame do Corpo em VETERANO | Exame em MESTRE ou 30 dias numa modalidade nova | **Titã Ancestral** | [Passiva] **Forja Ancestral** | Forças |
 
 ### 9.1 Conteúdo dos portais
 
@@ -444,8 +451,8 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 ## 12. Diagnóstico (Teste do Despertar)
 
 - **Despertar Rápido:** 1 pergunta por área, para começar no 1º minuto (v1).
-- **Teto do diagnóstico (23/11/2026):** questionário mede a opinião da pessoa sobre si, não o resultado. Por isso o Despertar Rápido dá no máximo **Rank B** por área e o teste completo no máximo **Rank A**. O **Rank S** de uma área nunca vem de diagnóstico: só é conquistado com o tempo (ver seção 4.1, "Prazos realistas").
-- **Teste completo:** 7 portais de ~2 min, 1 pergunta por tela, toque único, perguntas em forma de cena. O rank de cada área é revelado com animação. Dá para pausar.
+- **Teto do diagnóstico (23/11/2026):** questionário mede a opinião da pessoa sobre si, não o resultado. Por isso o Despertar Rápido dá no máximo **VETERANO (★★★★☆☆)** por área e o teste completo no máximo **MESTRE (★★★★★☆)**. A **LENDA** de uma área nunca vem de diagnóstico: só é conquistado com o tempo (ver seção 4.1, "Prazos realistas").
+- **Teste completo:** 7 portais de ~2 min, 1 pergunta por tela, toque único, perguntas em forma de cena. A Maestria de cada área é revelada com animação. Dá para pausar.
 - **Bases:**
   - Finanças: I-SFB + Espelho do Dinheiro (Klontz)
   - Corpo: PAR-Q+ (os testes físicos ficam no Exame do Corpo, em dia separado)
@@ -455,7 +462,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
   - Relacionamentos: Roda da Vida
   - Espiritualidade: Sentido de Vida (Steger)
 - **Resultado:** radar das áreas + **FOFA em jogo** (Forças = armas, Fraquezas = brechas, Oportunidades = portais, Ameaças = vilões) + vilão pessoal + perfil dos Baús.
-- **Brecha e arma de verdade (05/12/2026):** área só é brecha com rank E, D ou C, e só é arma com rank B ou mais. Cada ponto mostra a resposta do jogador, não só o título. Na reavaliação, a carta **EVOLUÇÃO** mostra um gráfico de linhas (sobe azul, cai vermelho) e as respostas que trocaram de lado.
+- **Brecha e arma de verdade (05/12/2026):** área só é brecha com Maestria NOVATO, APRENDIZ ou ADEPTO, e só é arma com VETERANO ou mais. Cada ponto mostra a resposta do jogador, não só o título. Na reavaliação, a carta **EVOLUÇÃO** mostra um gráfico de linhas (sobe azul, cai vermelho) e as respostas que trocaram de lado.
 
 ---
 
@@ -495,13 +502,12 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 - Modo profissional: personal/educador físico monta o treino do aluno dentro do app (parceria com academias).
 - Poderes Ativos gastarem MP.
 - Arte ilustrada dos vilões.
-- **Gráfico de evolução no tempo** (05/12/2026): com 3+ reavaliações, a carta EVOLUÇÃO mostra todos os pontos (1 linha por área ao longo dos anos). Base para o Rank S (4 reavaliações seguidas).
+- **Gráfico de evolução no tempo** (05/12/2026): com 3+ reavaliações, a carta EVOLUÇÃO mostra todos os pontos (1 linha por área ao longo dos anos). Base para a LENDA (4 reavaliações seguidas).
 - **Alertas de comodismo** (05/12/2026, para a v3 Gestão): perceber dias seguidos sem missão, missão do vilão recusada por semanas, e mostrar o vilão "ganhando força", sempre seguindo o princípio 10.
 - Lembretes/notificações do app (exige servidor; na v1, usar o alarme do celular: 8h missões, 21h Ritual da Noite).
-- **Maestria + estrelas** (aprovado 19/12/2026, início da v3): as 7 áreas deixam de usar a letra E–S e passam a usar Maestria com nome + estrelas: Novato (E) → Aprendiz (D) → Adepto (C) → Veterano (B) → Mestre (A) → Lenda (S), ex.: CORPO · ADEPTO ★★★☆☆☆. A letra E–S fica só para o rank do Caçador. O treino do Corpo vira "Treino de {Maestria}" e o Exame de Promoção passa a dizer "4 áreas em Aprendiz". Mexe no Livro, nos textos e no código; fica na versão comercial.
 - **Progressão por músculo com mapa muscular** (19/12/2026): cada músculo com a sua escada de exercícios do fácil ao difícil (ex.: peito: flexão com joelho → flexão → diamante → arqueiro), ligada à árvore de 6 ramos e à progressão dupla; as 3 partes do treino (Superiores, Tronco, Inferiores) se encaixam nos ramos. O mapa muscular é um desenho original do corpo (frente e costas) em SVG, no visual neon do SYSTEM, que acende os músculos trabalhados no treino do dia.
 - **Cartão de fim de treino compartilhável** (19/12/2026): botões COMEÇAR/TERMINAR, data, tempo, início e fim, semana S–D marcada, rank e XP ganho, no visual do SYSTEM, pronto para postar no status.
-- **Aviso de vencimento para contas fixas que não são dívida** (19/12/2026, ex.: mensalidade da faculdade), sem virar monstro.
+- *Saíram do papel na etapa 3.1 (25/12/2026): a Maestria das áreas (seção 4.1) e os Contratos, o aviso de contas fixas que não são dívida (seção 7.1).*
 
 ---
 
@@ -548,7 +554,7 @@ O caminho é sempre o mesmo: situação → pensamento → emoção → reação
 | Texto claro | `#E8F7FF` |
 | Fonte de títulos | Audiowide (trocada em 22/11/2026: o til da Orbitron parecia crase) |
 | Fonte de texto | Rajdhani |
-| Cores dos ranks (23/11/2026) | só a letra muda de cor, numa escada que "esquenta": E cinza, D verde, C azul, B roxo, A laranja, S dourado com brilho. Áreas em ordem fixa; marca "⚠ mais fraca" só na área de rank mais baixo |
+| Cores dos ranks (23/11/2026; 25/12/2026) | a cor vai só no **nome e nas estrelas da Maestria** das áreas e na **letra** do Rank do Caçador e dos monstros, numa escada que "esquenta": E/NOVATO cinza, D/APRENDIZ verde, C/ADEPTO azul, B/VETERANO roxo, A/MESTRE laranja, S/LENDA dourado com brilho (só a LENDA e o S brilham). A cor nunca é a única informação: o nome ou a letra sempre aparecem escritos. Áreas em ordem fixa; marca "⚠ mais fraca" só na área de Maestria mais baixa |
 | Mensagens do Sistema | caixa com borda azul neon, texto em MAIÚSCULAS entre colchetes |
 | Logo / ícone | portal em losango com a runa "S" (aprovado em 21/11/2026), arquivos em `design/` |
 

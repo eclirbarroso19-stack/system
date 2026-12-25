@@ -55,16 +55,20 @@ Quando o Claude não consegue fazer algo (ex.: ilustração artística), ele ori
 
 **Precisa:** revisão dos textos do quiz pelo Eclir.
 
-## v3: Corpo + Gestão (~22 dias + 5)
+## v3: Corpo + Gestão (~32 dias + 5)
 
+Ordem aprovada em 25/12/2026:
+
+- **3.1 Maestria + Contratos (3 dias):** as 7 áreas mostram nome + estrelas no lugar da letra; Contratos = contas fixas que não são dívida.
 - **Corpo:**
-  - Árvore de 6 ramos × 6 níveis, com versão calistenia e academia.
-  - 3 modos de treino e a tela de treino completa.
-  - Exame do Corpo (Boiúna), Fadiga e PAR-Q+.
+  - 3.2 Escada por músculo + mapa do corpo (6 dias): árvore de 6 ramos × 6 níveis, versão calistenia e academia.
+  - 3.3 Tela de treino, 3 modos + cartão compartilhável (5 dias).
+  - 3.4 Exame do Corpo (Boiúna) + Fadiga e PAR-Q+ (3 dias).
 - **Gestão:**
-  - Árvore do Destino com WOOP.
-  - Missões Principais e Secundárias, com cronômetro.
-  - Conselho de Sexta e horário de expediente.
+  - 3.5 Árvore do Destino + WOOP (4 dias).
+  - 3.6 Missões Principais e Secundárias, com cronômetro, e horário de expediente (3 dias).
+  - 3.7 Conselho de Sexta + Pontos de Foco (3 dias).
+- 3.8 Uso real e ajustes (5 dias).
 
 **Precisa:** lista de exercícios com descrições (Claude monta).
 

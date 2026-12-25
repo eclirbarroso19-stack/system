@@ -73,10 +73,10 @@ Textos que aparecem no app vêm **literalmente** de `docs/textos-v1.md` (v1) e `
 | Perigo / HP baixo | `#FF3B5C` |
 | Títulos | Audiowide |
 | Texto corrido | Rajdhani |
-| Cor da letra do rank | E `#8A9BB0` · D `#2BE38B` · C `#00D4FF` · B `#B57BFF` · A `#FF8A3D` · S `#FFD34D` com brilho pulsante (só o S brilha) |
+| Cor do rank | E/NOVATO `#8A9BB0` · D/APRENDIZ `#2BE38B` · C/ADEPTO `#00D4FF` · B/VETERANO `#B57BFF` · A/MESTRE `#FF8A3D` · S/LENDA `#FFD34D` com brilho pulsante (só o S/LENDA brilha). Sempre via `corDoRank` |
 
 - **Mensagens do Sistema:** caixa com borda azul neon, brilho suave (`box-shadow`), texto em MAIÚSCULAS entre colchetes, aparecendo com uma animação curta de "digitação" ou fade.
-- **Ranks:** a cor vai só na letra do rank, nunca no cartão ou no nome da área. A letra sempre aparece escrita (a cor não pode ser a única informação). Na lista de áreas, a ordem é fixa (nunca ordenar por rank) e só a área de rank mais baixo ganha a marca `⚠ MAIS FRACA` (em empate, todas as empatadas, e nenhuma se todas tiverem o mesmo rank).
+- **Ranks e Maestria (etapa 3.1):** as **7 áreas mostram Maestria** (nome + 6 estrelas: E NOVATO ★☆☆☆☆☆ · D APRENDIZ · C ADEPTO · B VETERANO · A MESTRE · S LENDA ★★★★★★), nunca a letra. A **letra E–S** aparece só no **Rank do Caçador** (com o Exame de Promoção e a cerimônia) e nos **monstros** das dívidas. A cor vai só no nome e nas estrelas da Maestria (`seloMaestria` em `js/ui.js`) e na letra do rank (`letraRank`), nunca no cartão ou no nome da área. O texto sempre aparece escrito (a cor não pode ser a única informação). Na lista de áreas, a ordem é fixa (nunca ordenar por rank) e só a área de Maestria mais baixa ganha a marca `⚠ MAIS FRACA` (em empate, todas as empatadas, e nenhuma se todas tiverem a mesma Maestria). Por dentro continua a letra gravada: a tradução é só na hora de mostrar (`js/nucleo/maestria.js`).
 - **Barras** de XP, HP e MP com gradiente roxo → azul (o HP fica vermelho abaixo de 30).
 - O estilo lembra uma interface de jogo, sem copiar telas de anime nenhum.
 - **Ícones** já prontos em `design/`. O `icon-512.png` serve como "any" e "maskable", porque o desenho está dentro da zona segura.
@@ -100,6 +100,8 @@ system/
 │  │  ├─ dia.js            # diaDoJogo(), virada às 4h, horasAteVirada()
 │  │  ├─ regras.js         # XP, nível, rank, HP, penalidades, MP
 │  │  ├─ db.js             # IndexedDB (abrir, ler, gravar, listar)
+│  │  ├─ maestria.js       # Maestria das áreas (nome + estrelas) a partir da letra E–S
+│  │  ├─ contratos.js      # Contratos: contas fixas que não são dívida (etapa 3.1)
 │  │  ├─ migracoes.js      # migração por VERSAO_DADOS
 │  │  └─ backup.js         # exportar / validar / importar
 │  └─ telas/               # uma tela por arquivo: missoes.js, status.js, ouro.js, corpo.js, mente.js, ajustes.js, despertar.js
@@ -117,11 +119,11 @@ O banco IndexedDB se chama `system`. A versão dos dados é `VERSAO_DADOS = 1` n
 
 | Store | Chave | Conteúdo principal | Usada a partir de |
 |---|---|---|---|
-| `meta` | `chave` | `versaoDados`, `ultimoBackup`, `ultimaAbertura`, `ultimoDiaAvaliado`, `instaladoEm` | v1 |
+| `meta` | `chave` | `versaoDados`, `ultimoBackup`, `ultimaAbertura`, `ultimoDiaAvaliado`, `instaladoEm`; chave `contratos` (etapa 3.1): lista `[{ id, nome, categoria, vencimentoDia (1–31), valorCentavos (0 = varia), criadoEm, vencimentoDesde, avisos: [] }]` | v1 |
 | `cacador` | `id` = `"eu"` | nome, nivel, xpTotal, hp, cristais, rankCacador, titulo, classe, pontosFoco, ranksArea{area:{nota,rank,provisorio}}, atributos{forca,agilidade,vitalidade,financas,disciplina,inteligencia,carisma,espirito: null ou 0–100}, parq{respondido, temRisco, liberadoMedico}, diasTreino[0–6], zona{ativa, diasCumpridos} | v1 |
 | `dias` | `dia` ("AAAA-MM-DD") | missoes{treino,agua,principal,ouro,sono: bool}, principalTexto, semGastos, punicao{ativa,feita}, xpDia, avaliado, resultado | v1 |
 | `eventos` | auto | dia, quando, tipo, xp, cristais, hp, descricao (histórico de tudo que mexe em XP/HP/Cristais) | v1 |
-| `ouro` | auto | dia, quando, tipo ("saida"/"entrada"), valorCentavos, categoria, essencial, impulso, nota | v1 |
+| `ouro` | auto | dia, quando, tipo ("saida"/"entrada"), valorCentavos, categoria, essencial, impulso, nota; no gasto que paga um Contrato: `contratoId` e `contratoVencimento` ("AAAA-MM-DD") | v1 |
 | `treinos` | auto | dia, quando, modalidade, minutos, esforco (1–10), recuperacao (bool), exercicios[], nota | v1 |
 | `checkins` | auto | dia, quando, periodo ("manha"/"noite"), humor (1–5), emocao, intensidade, coisasBoas[3], motivo | v1 |
 | `diagnosticos` | auto | tipo ("rapido"/"completo"/"corpo"), quando, respostas, notasArea | v1 |
@@ -146,8 +148,9 @@ O banco IndexedDB se chama `system`. A versão dos dados é `VERSAO_DADOS = 1` n
   - O nível é calculado a partir do `xpTotal`. **XP nunca diminui.**
   - Limite de **300 XP por dia** (o Boss, a meta mensal e as conquistas do Ouro ficam fora do limite).
 - **Recompensas:** tabela do Livro 3.1.
-- **Rank da área** pela nota:
-  - 0–19 E · 20–39 D · 40–59 C · 60–74 B · 75–89 A · 90–100 S.
+- **Rank (Maestria) da área** pela nota:
+  - 0–19 E · 20–39 D · 40–59 C · 60–74 B · 75–89 A · 90–100 S (na tela: NOVATO · APRENDIZ · ADEPTO · VETERANO · MESTRE · LENDA).
+  - **Contratos** (etapa 3.1): contas fixas que não são dívida; não têm HP nem XP e não mexem na Dungeon. O gasto que paga um contrato é um lançamento comum, com `contratoId` e `contratoVencimento`.
   - O Rank do Caçador começa em E e só muda pelo Exame de Promoção (v2 em diante).
 - **Subiu de nível:** +3 Pontos de Foco. Na v1 eles só acumulam e aparecem no Status; a distribuição chega na v3.
 - **5 missões diárias** (Livro 5.1):
